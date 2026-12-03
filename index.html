@@ -108,7 +108,11 @@ button{cursor:pointer;border:0;background:none}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:30;display:none;align-items:flex-end;justify-content:center}
 .scrim.on{display:flex}
 .sheet{width:min(600px,100%);max-height:92%;overflow:auto;border-radius:30px 30px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));background:var(--glass2);animation:up .32s cubic-bezier(.2,.9,.25,1)}
-.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px;position:relative}
+.grab::before{content:'';position:absolute;inset:-12px -60px}
+.sheet.drag{transition:none!important}
+.sheet.snap{transition:transform .28s cubic-bezier(.2,.9,.25,1)}
+.scrim.dragging{transition:none}
 .sheet h3{font-size:22px;margin:0 0 14px;letter-spacing:-.01em}
 .amt{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:16px 0}
 .amt input{width:5.2ch;field-sizing:content;min-width:2.6ch;max-width:100%;text-align:center;border:0;background:none;font:800 52px/1.1 -apple-system,"SF Pro Display","Inter",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -1083,6 +1087,23 @@ function mountPet(){const h=$('.petimg');if(!h)return;try{const I=NeritoRig.moun
 const scrim=$('#scrim'),sheet=$('#sheet');
 function open(html){sheet.innerHTML='<div class="grab"></div>'+html;scrim.classList.add('on');const a=sheet.querySelector('[autofocus]');if(a)setTimeout(()=>a.focus(),60)}
 function close(){scrim.classList.remove('on')}
+/* deslizar hacia abajo para cerrar */
+(()=>{let y0=0,x0=0,dy=0,t0=0,on=false,dec=false;
+  const reset=()=>{sheet.classList.remove('drag');sheet.style.transform='';scrim.style.background=''};
+  sheet.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];y0=t.clientY;x0=t.clientX;dy=0;t0=Date.now();on=false;
+    dec=sheet.scrollTop<=0||!!e.target.closest('.grab')},{passive:true});
+  sheet.addEventListener('touchmove',e=>{if(!dec)return;const t=e.touches[0],d=t.clientY-y0,dx=t.clientX-x0;
+    if(!on){if(Math.abs(d)<8&&Math.abs(dx)<8)return;if(d<=0||Math.abs(dx)>d){dec=false;return}on=true;sheet.classList.remove('snap');sheet.classList.add('drag');
+      const a=document.activeElement;if(a&&sheet.contains(a)&&a.blur)a.blur()}
+    dy=Math.max(0,d);e.preventDefault();sheet.style.transform=`translateY(${dy}px)`;
+    scrim.style.background=`rgba(0,0,0,${.28*Math.max(0,1-dy/(sheet.offsetHeight||1))})`},{passive:false});
+  const end=()=>{if(!on){dec=false;return}on=false;dec=false;const v=dy/Math.max(1,Date.now()-t0),h=sheet.offsetHeight;
+    sheet.classList.remove('drag');sheet.classList.add('snap');
+    if(dy>h*.3||(v>.5&&dy>40)){sheet.style.transform='translateY(100%)';scrim.style.background='rgba(0,0,0,0)';
+      setTimeout(()=>{close();sheet.classList.remove('snap');reset()},260)}
+    else{sheet.style.transform='';scrim.style.background='';setTimeout(()=>sheet.classList.remove('snap'),300)}};
+  sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',end);
+})();
 const num=v=>{const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:0};
 const numIn=v=>{const s=String(v).trim();return s.includes(',')?num(s):(isFinite(+s)?Math.round(+s*100)/100:0)};
 function catChips(ty,sel){return Object.entries(CAT).filter(([,c])=>c.t===ty).map(([k,c],j)=>`<label class="chip"><input type="radio" name="c" value="${k}" ${(sel?sel===k:j===0)?'checked':''}><span class="ci" style="background:${c.c}">${ic(icn(k))}</span>${c.n}</label>`).join('')}
