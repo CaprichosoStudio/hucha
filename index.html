@@ -101,7 +101,10 @@ button{cursor:pointer;border:0;background:none}
 .tabbar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;padding:0 16px;z-index:20;pointer-events:none}
 .tabs{display:flex;padding:5px;border-radius:99px;pointer-events:auto}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;width:68px;padding:6px 0;border-radius:99px;color:var(--mute)}
-.tabs button.on{color:var(--blue);background:var(--fill)}
+.tabs{position:relative}
+.tabs button{position:relative;z-index:1}
+.tabs button.on{color:var(--blue)}
+.tabpill{position:absolute;left:0;top:5px;bottom:5px;border-radius:99px;background:var(--fill);z-index:0;pointer-events:none;transition:transform .35s cubic-bezier(.25,.8,.3,1),width .35s cubic-bezier(.25,.8,.3,1),opacity .2s;will-change:transform}
 .fab{pointer-events:auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--acc2),var(--blue));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px color-mix(in srgb,var(--blue) 45%,transparent)}
 .fab .ic{width:28px;height:28px;stroke-width:2.5}
 .fab:active,.btn:active{transform:scale(.96)}
@@ -528,8 +531,8 @@ button,label,a,.tx,.chip{-webkit-tap-highlight-color:transparent;touch-action:ma
 body.sheet-on #view{transform:scale(.94);border-radius:26px;filter:brightness(.92) saturate(.9)}
 @media(prefers-reduced-motion:reduce){body.sheet-on #view{transform:none}}
 /* cambio de pestaña */
-#view.enter{animation:vin .32s cubic-bezier(.2,.9,.25,1)}
-@keyframes vin{from{opacity:.0;transform:translateY(10px)}}
+#view.enter{animation:vin .2s ease}
+@keyframes vin{from{opacity:.4}}
 /* barra de título compacta al hacer scroll */
 .navc{position:fixed;left:0;right:0;top:0;z-index:25;padding:calc(10px + env(safe-area-inset-top)) 60px 10px;text-align:center;font-weight:700;font-size:17px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-bottom:.5px solid var(--line);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
 .navc.on{opacity:1;transform:none}
@@ -560,6 +563,14 @@ body.sheet-on #view{transform:scale(.94);border-radius:26px;filter:brightness(.9
 #txf #tx-go{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 8px 22px color-mix(in srgb,var(--blue) 30%,transparent)}
 .hero.slide-l{animation:sl .3s cubic-bezier(.2,.9,.25,1)}.hero.slide-r{animation:sr .3s cubic-bezier(.2,.9,.25,1)}
 @keyframes sl{from{opacity:.2;transform:translateX(40px)}}@keyframes sr{from{opacity:.2;transform:translateX(-40px)}}
+/* ===== Animaciones sutiles: solo barra de pestañas y menús ===== */
+.scrim.on{animation:scrimin .3s ease both}
+@keyframes scrimin{from{background-color:rgba(0,0,0,0)}}
+.scrim.on .sheet{animation:sheetin .42s cubic-bezier(.2,.9,.25,1) both}
+@keyframes sheetin{from{transform:translateY(100%)}}
+.scrim.closing{background-color:rgba(0,0,0,0)!important;transition:background-color .25s;pointer-events:none}
+.scrim.closing .sheet{animation:sheetout .25s cubic-bezier(.4,0,1,1) both}
+@keyframes sheetout{to{transform:translateY(100%)}}
 </style>
 </head>
 <body>
@@ -1448,7 +1459,9 @@ function vGoals(){
 const TABS=[['home','Inicio','home'],['list','Movimientos','list'],['add','Añadir','plus'],['goals','Planes','target'],['game','Premios','trophy']];
 function render(){syncCats();if(budClean())save();
   applyTheme();
+  const TB=$('#tabs'),op=TB.querySelector('.tabpill'),from=op?{x:op._x,w:op._w}:null;
   $('#tabs').innerHTML=TABS.map(([k,l,i])=>k==='add'?`<button class="add" data-add="out" aria-label="Añadir gasto o ingreso"><span class="plus">${ic('plus')}</span><span>Añadir</span></button>`:`<button data-tab="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
+  placePill(from);
   if(tab==='game'){try{localStorage.setItem(K+'-sub',sub)}catch(e){}}
   const V=$('#view'),newTab=V.dataset.tab!==tab;applyA11y();V.innerHTML=tab==='home'?vHome():tab==='list'?vList():tab==='goals'?vGoals():tab==='settings'?vSettings():vGame();
   if(newTab){V.dataset.tab=tab;V.classList.remove('enter');void V.offsetWidth;V.classList.add('enter')}
@@ -1456,14 +1469,27 @@ function render(){syncCats();if(budClean())save();
   if(tab==='game'&&sub==='stk')mount3d();
   mountPet();
 }
+function placePill(from){const TB=$('#tabs');if(!TB)return;const on=TB.querySelector('button.on');let p=TB.querySelector('.tabpill');
+  if(!p){p=document.createElement('span');p.className='tabpill';p.setAttribute('aria-hidden','true');TB.prepend(p)}
+  if(!on){p.style.opacity='0';if(from){p._x=from.x;p._w=from.w}return}
+  const x=on.offsetLeft,w=on.offsetWidth;p.style.opacity='1';
+  if(from&&from.w&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('a-rm')){p.style.transition='none';p.style.transform=`translateX(${from.x}px)`;p.style.width=from.w+'px';void p.offsetWidth;p.style.transition=''}
+  p.style.transform=`translateX(${x}px)`;p.style.width=w+'px';p._x=x;p._w=w}
+addEventListener('resize',()=>placePill());
+let lastBal=null;function countUp(){const el=document.querySelector('.hero .big');if(!el)return;const txt=el.textContent,neg=txt.includes('−'),v=(neg?-1:1)*parseFloat(txt.replace(/[^\d,]/g,'').replace(',','.'))||0;
+  const from=lastBal;lastBal=v;if(from===null||from===v||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-rm'))return;
+  const t0=performance.now(),D=650;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),x=from+(v-from)*e;el.textContent=(x<0?'−':'')+f0(Math.abs(Math.round(x)));if(k<1)requestAnimationFrame(step);else el.textContent=txt};requestAnimationFrame(step)}
 function navTick(){const n=$('#navc');if(n)n.classList.toggle('on',scrollY>58&&!!n.textContent)}
 addEventListener('scroll',()=>requestAnimationFrame(navTick),{passive:true});
 function mountPet(){const h=$('.petimg');if(!h)return;try{const I=NeritoRig.mount(h,h.dataset.mood);if(h.dataset.react&&petReact&&!petReact.done){petReact.done=1;setTimeout(()=>NeritoRig.tap(I),250)}h._rig=I}catch(e){h.innerHTML='<img src="nerito.webp" alt="" width="110" height="110">'}}
 
 /* ---------- sheets ---------- */
 const scrim=$('#scrim'),sheet=$('#sheet');
-function open(html){sheet.innerHTML='<div class="grab"></div>'+html;const v=$('#view');if(v&&!document.body.classList.contains('sheet-on'))v.style.transformOrigin=`50% ${scrollY+innerHeight/2}px`;document.body.classList.add('sheet-on');scrim.classList.add('on');const a=sheet.querySelector('[autofocus]');if(a)setTimeout(()=>a.focus(),60)}
-function close(){scrim.classList.remove('on');document.body.classList.remove('sheet-on')}
+function open(html){clearTimeout(closeT);scrim.classList.remove('closing');sheet.innerHTML='<div class="grab"></div>'+html;const v=$('#view');if(v&&!document.body.classList.contains('sheet-on'))v.style.transformOrigin=`50% ${scrollY+innerHeight/2}px`;document.body.classList.add('sheet-on');scrim.classList.add('on');const a=sheet.querySelector('[autofocus]');if(a)setTimeout(()=>a.focus(),60)}
+let closeT=0;function close(){document.body.classList.remove('sheet-on');if(!scrim.classList.contains('on'))return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-rm')){scrim.classList.remove('on');return}
+  if(/translateY\(100%\)/.test(sheet.style.transform)){scrim.classList.remove('on');return}
+  scrim.classList.add('closing');clearTimeout(closeT);closeT=setTimeout(()=>{scrim.classList.remove('on','closing')},250)}
 /* deslizar hacia abajo para cerrar */
 (()=>{let y0=0,x0=0,dy=0,t0=0,on=false,dec=false;
   const reset=()=>{sheet.classList.remove('drag');sheet.style.transform='';scrim.style.background=''};
