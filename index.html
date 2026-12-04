@@ -551,6 +551,15 @@ body.sheet-on #view{transform:scale(.94);border-radius:26px;filter:brightness(.9
 .dch button{flex:1;min-height:42px;border-radius:12px;background:var(--fill);font-weight:600;font-size:15px}
 .dch button.on{background:var(--blue);color:#fff}
 #tx-d[hidden]{display:none}
+.chrest{display:contents}.chrest[hidden]{display:none}
+.chip.morec{color:var(--blue)}.chip.morec .ci{background:var(--fill);color:var(--blue)}
+.chip.morec .ci svg{transform:rotate(90deg);transition:transform .25s ease}.chip.morec.open .ci svg{transform:rotate(-90deg)}
+.cmrow{display:flex;align-items:center;gap:10px;padding:8px 0;min-height:52px}.cmrow+.cmrow{border-top:1px solid var(--line)}
+.cmrow .ci{width:34px;height:34px;border-radius:10px}.cmrow .ci svg{width:18px;height:18px}
+.cmrow>span:nth-child(2){flex:1;min-width:0}.cmrow b{font-weight:600;display:block}.cmrow small{color:var(--mute);font-size:13px}
+.cmrow.hid .ci,.cmrow.hid b{opacity:.45}
+.cmb{min-width:40px;height:36px;padding:0 10px;border-radius:99px;background:var(--fill);font-weight:700;font-size:13px;color:var(--ink)}
+.cmb.pin[aria-pressed=true]{background:#ffd60a;color:#5a3a00}.cmb.del{color:var(--red)}
 /* rejilla de categorías más compacta: todo el formulario cabe sin desplazarse */
 #txf .chips{grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 10px}
 #txf .chip{padding:7px 2px;gap:4px;font-size:12px;border-radius:14px;line-height:1.2}
@@ -662,25 +671,35 @@ function addCat(n,e,t){n=cleanName(n);if(!n)return null;t=t==='in'?'in':'out';st
   const ex=Object.keys(CAT).find(k=>CAT[k].t===t&&f(CAT[k].n)===f(n));if(ex)return ex;
   const k='u_'+nid();state.cats.push({k,n,e:oneEmoji(e)||'🏷️',t,c:CPAL[state.cats.length%CPAL.length]});syncCats();return k}
 function delCat(k){const c=CAT[k];if(!c||!k.startsWith('u_'))return;const to=c.t==='in'?'otrosin':'otros';
-  for(const t of state.tx)if(t.c===k)t.c=to;for(const r of state.rec)if(r.c===k)r.c=to;state.cats=(state.cats||[]).filter(x=>x.k!==k);if(state.budgets)delete state.budgets[k];syncCats()}
+  for(const t of state.tx)if(t.c===k)t.c=to;for(const r of state.rec)if(r.c===k)r.c=to;state.cats=(state.cats||[]).filter(x=>x.k!==k);if(state.budgets)delete state.budgets[k];if(state.catPin)delete state.catPin[k];if(state.catHide)delete state.catHide[k];syncCats()}
 const ncatPanel=(withType,ty)=>`<div class="ncat" id="ncat" ${withType?'':'hidden'}>
   ${withType?`<div class="seg" style="margin-bottom:10px"><label class="ty-out"><input type="radio" name="nct" value="out" ${ty!=='in'?'checked':''}><span>Gasto</span></label><label class="ty-in"><input type="radio" name="nct" value="in" ${ty==='in'?'checked':''}><span>Ingreso</span></label></div>`:''}
   <div class="ncrow"><input id="nc-e" class="field emo-in" maxlength="16" placeholder="🙂" aria-label="Emoji de la categoría" autocomplete="off"><input id="nc-n" class="field" maxlength="20" placeholder="Nombre de la categoría" aria-label="Nombre de la categoría" autocomplete="off"></div>
   <div class="emosug" aria-label="Emojis sugeridos">${EMO.map(e=>`<button type="button" data-emo="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
   <p class="note" id="nc-err" style="color:var(--red);margin:0;min-height:0"></p>
   <button type="button" class="btn" data-act="mkcat" style="margin-top:4px">Crear categoría</button></div>`;
-function vCats(){const L=state.cats||[];return `<h3>Tus categorías</h3>
-  ${L.length?`<section class="card" style="padding:4px 14px;margin-bottom:12px">${L.map(c=>`<div class="ccrow"><span class="ci" style="background:${c.c}"><span class="emo">${c.e}</span></span><b>${c.n}<br><small>${c.t==='in'?'Ingreso':'Gasto'} · ${(n=>n===1?'1 movimiento':n+' movimientos')(state.tx.filter(t=>t.c===c.k).length)}</small></b><button data-delcat="${c.k}">Borrar</button></div>`).join('')}</section>`:'<p class="note" style="margin-top:0">Todavía no has creado ninguna. Crea la tuya con el nombre y el emoji que quieras.</p>'}
+let catTy='out';
+function vCats(){const H=state.catHide||{},P=state.catPin||{},U=catUse(catTy),E=Object.entries(CAT).filter(([,c])=>c.t===catTy);
+  E.sort((a,b)=>(P[b[0]]?1:0)-(P[a[0]]?1:0)||(H[a[0]]?1:0)-(H[b[0]]?1:0)||(U[b[0]]||0)-(U[a[0]]||0));
+  const cnt=k=>state.tx.filter(t=>t.c===k).length;
+  return `<h3>Categorías</h3>
+  <div class="seg" style="margin-bottom:10px">${[['out','Gastos'],['in','Ingresos']].map(([k,l])=>`<button data-cty="${k}" class="${catTy===k?'on':''}">${l}</button>`).join('')}</div>
+  <p class="note" style="margin:0 0 8px">Fija con ★ las que quieres ver siempre arriba al añadir; si no fijas ninguna, salen las que más usas. Oculta las que no uses: sus movimientos no se pierden.</p>
+  <section class="card" style="padding:2px 12px;margin-bottom:12px">${E.map(([k,c])=>{const n=cnt(k),u=k.startsWith('u_');return `<div class="cmrow ${H[k]?'hid':''}"><span class="ci" style="background:${c.c}">${catIc(k)}</span><span><b>${esc(c.n)}</b><small>${n===1?'1 movimiento':n+' movimientos'}${H[k]?' · oculta':P[k]?' · fijada':''}</small></span>
+    ${H[k]?'':`<button class="cmb pin" data-cpin="${k}" aria-pressed="${!!P[k]}" aria-label="${P[k]?'Quitar de arriba':'Fijar arriba'} ${esc(c.n)}">${P[k]?'★':'☆'}</button>`}
+    <button class="cmb" data-chide="${k}" aria-label="${H[k]?'Mostrar':'Ocultar'} ${esc(c.n)}">${H[k]?'Mostrar':'Ocultar'}</button>
+    ${u?`<button class="cmb del" data-delcat="${k}">Borrar</button>`:''}</div>`}).join('')}</section>
   <div class="lbl" style="margin-bottom:6px">Nueva categoría</div>
-  ${ncatPanel(true,'out')}
-  <p class="note">Si borras una categoría, sus movimientos pasan a Otros.</p>
+  ${ncatPanel(true,catTy)}
+  <p class="note">Borrar solo está en las que has creado tú; sus movimientos pasan a Otros.</p>
   <button class="btn ghost" data-act="settings">Volver a Ajustes</button>`}
+function refreshCats(){const y=sheet.scrollTop;sheet.innerHTML='<div class="grab"></div>'+vCats();sheet.scrollTop=y}
 function mkCat(){const n=cleanName($('#nc-n')&&$('#nc-n').value),e=oneEmoji($('#nc-e')&&$('#nc-e').value),er=$('#nc-err');
   if(!n){if(er)er.textContent='Ponle un nombre.';return}if(!e){if(er)er.textContent='Elige un emoji.';return}
   const tsel=document.querySelector('input[name=nct]:checked')||document.querySelector('#txf input[name=t]:checked'),ty=tsel?tsel.value:'out';
   const k=addCat(n,e,ty);save();
   if($('#txf')){$('#chips').innerHTML=catChips(ty,k);$('#ncat').hidden=true;$('#nc-n').value='';$('#nc-e').value='';snack(`Categoría ${n} creada`)}
-  else{render();close();open(vCats());snack(`Categoría ${n} creada`)}}
+  else{catTy=ty;render();close();open(vCats());snack(`Categoría ${n} creada`)}}
 const TITLES=['Novato','Aprendiz','Ahorrador','Estratega','Planificador','Gurú del euro','Maestro financiero','Leyenda'];
 const lvlOf=xp=>{let L=1,base=0,need=100;while(xp>=base+need){base+=need;L++;need=100*L}return{L,base,need,into:xp-base}};
 
@@ -1010,7 +1029,7 @@ function checkPins(silent){const c=ctx(),nw=[];for(const p of PINS)if(!state.pin
   if(nw.length>2)toast(`${pinSvg(nw[0],1,30)}<span>¡${nw.length} pines nuevos en tu vitrina!</span>`,'lv');
   else nw.forEach(p=>toast(`${pinSvg(p,1,30)}<span>Nuevo pin: ${p.n}</span>`,'lv'));return nw.length}
 const fresh=()=>({v:1,rec:[],stk:{},wrapSeen:{},coins:0,spins:0,pins:{},feat:'',theme:{acc:'azul',mode:'auto'},upd:0,xp:0,tx:[],act:[],goals:[],contrib:[],ach:{},ch:{},xpDay:{},sample:false});
-function norm(s){const b=fresh();s=Object.assign(b,s||{});for(const k of['tx','act','goals','contrib','rec','cats'])if(!Array.isArray(s[k]))s[k]=[];for(const k of['ach','ch','xpDay','pins','stk','wrapSeen','seals','adv','budgets','budOnce','a11y','pity'])if(typeof s[k]!=='object'||!s[k])s[k]={};if(!s.theme||typeof s.theme!=='object')s.theme={acc:'azul',mode:'auto'};s.xp=+s.xp||0;s.coins=+s.coins||0;s.spins=+s.spins||0;s.free=+s.free||0;return s}
+function norm(s){const b=fresh();s=Object.assign(b,s||{});for(const k of['tx','act','goals','contrib','rec','cats'])if(!Array.isArray(s[k]))s[k]=[];for(const k of['ach','ch','xpDay','pins','stk','wrapSeen','seals','adv','budgets','budOnce','a11y','pity','catHide','catPin'])if(typeof s[k]!=='object'||!s[k])s[k]={};if(!s.theme||typeof s.theme!=='object')s.theme={acc:'azul',mode:'auto'};s.xp=+s.xp||0;s.coins=+s.coins||0;s.spins=+s.spins||0;s.free=+s.free||0;return s}
 
 function sample(){
   const s=fresh(),t=today(),now=new Date(),dm=now.getDate()-1,prevLen=new Date(now.getFullYear(),now.getMonth(),0).getDate();
@@ -1058,7 +1077,7 @@ function vBudgets(m){const L=budList(m),tb=L.reduce((s,x)=>s+x.b,0),ts=L.reduce(
   ${L.length?`<div class="budtot"><span>${f(ts)} de ${f0(tb)} en total</span><span>${tb?Math.round(ts/tb*100):0} %</span></div>${L.map(x=>budRow(x)).join('')}`:'<p class="empty" style="margin:4px 0 8px">Ponle un límite al mes a una categoría, por ejemplo 200 € en Restaurantes, y verás cuánto llevas gastado.</p>'}
   ${L.length&&cur?`<p class="note" style="margin:6px 0 0">Se reinician el día 1 de cada mes. Los que no mantienes para siempre desaparecen al acabar el mes. Te aviso al llegar al 80 % y al pasarte.</p>`:''}</section>`}
 function openBud(k){const B=state.budgets||{},ex=k&&B[k],used=new Set(Object.keys(B).filter(x=>B[x]>0));
-  const opts=Object.entries(CAT).filter(([kk,c])=>c.t==='out'&&(kk===k||!used.has(kk)));
+  const opts=Object.entries(CAT).filter(([kk,c])=>c.t==='out'&&(kk===k||!used.has(kk))&&(kk===k||!(state.catHide||{})[kk]));
   if(!opts.length){snack('Ya tienes presupuesto en todas las categorías');return}
   const sel=k||opts[0][0];
   open(`<form id="budf"><h3>${ex?'Editar presupuesto':'Nuevo presupuesto'}</h3>
@@ -1511,7 +1530,14 @@ const num=v=>{const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));r
 const numIn=v=>{const s=String(v).trim();return s.includes(',')?num(s):(isFinite(+s)?Math.round(+s*100)/100:0)};
 function recentConcepts(){const seen=new Set(),out=[];for(const t of sorted()){const n=(t.n||'').trim(),k=fold(n);if(n&&!seen.has(k)){seen.add(k);out.push(n);if(out.length>=40)break}}return out}
 function catUse(ty){const lim=addD(today(),-120),n={};for(const t of state.tx)if(t.t===ty&&t.d>=lim)n[t.c]=(n[t.c]||0)+1;return n}
-function catChips(ty,sel){const U=catUse(ty),E=Object.entries(CAT).filter(([,c])=>c.t===ty),ix=Object.fromEntries(E.map(([k],i)=>[k,i]));E.sort((a,b)=>(U[b[0]]||0)-(U[a[0]]||0)||ix[a[0]]-ix[b[0]]);return E.map(([k,c],j)=>`<label class="chip"><input type="radio" name="c" value="${k}" ${(sel?sel===k:j===0)?'checked':''}><span class="ci" style="background:${c.c}">${catIc(k)}</span>${esc(c.n)}</label>`).join('')+`<button type="button" class="chip addc" data-act="newcat"><span class="ci">${ic('plus')}</span>Nueva</button>`}
+function catChips(ty,sel){const U=catUse(ty),H=state.catHide||{},P=state.catPin||{};
+  let E=Object.entries(CAT).filter(([k,c])=>c.t===ty&&(!H[k]||k===sel));if(!E.length){const o=ty==='in'?'otrosin':'otros';E=[[o,CAT[o]]]}
+  const ix=Object.fromEntries(Object.keys(CAT).map((k,i)=>[k,i]));E.sort((a,b)=>(P[b[0]]?1:0)-(P[a[0]]?1:0)||(U[b[0]]||0)-(U[a[0]]||0)||ix[a[0]]-ix[b[0]]);
+  const pins=E.filter(([k])=>P[k]),top=pins.length?pins:E.slice(0,7),tk=new Set(top.map(([k])=>k)),rest=E.filter(([k])=>!tk.has(k));
+  const cur=sel||E[0][0],openR=rest.some(([k])=>k===cur);
+  const chip=([k,c])=>`<label class="chip"><input type="radio" name="c" value="${k}" ${cur===k?'checked':''}><span class="ci" style="background:${c.c}">${catIc(k)}</span>${esc(c.n)}</label>`;
+  const add=`<button type="button" class="chip addc" data-act="newcat"><span class="ci">${ic('plus')}</span>Nueva</button>`;
+  return top.map(chip).join('')+(rest.length?`<button type="button" class="chip morec ${openR?'open':''}" data-act="morecats" aria-expanded="${openR}"><span class="ci">${ic('right')}</span><span class="mt">${openR?'Menos':`Más (${rest.length})`}</span></button><div class="chrest" ${openR?'':'hidden'}>${rest.map(chip).join('')}${add}</div>`:add)}
 function openTx(id,type){
   const t=id?state.tx.find(x=>x.id===id):null,ty=t?t.t:(type||'out');
   open(`<form id="txf"><h3>${t?'Editar movimiento':'Nuevo movimiento'}</h3>
@@ -1831,7 +1857,11 @@ document.addEventListener('click',e=>{
   else if(d.act==='newcat'){const pn=$('#ncat');if(pn){pn.hidden=!pn.hidden;if(!pn.hidden)setTimeout(()=>{$('#nc-n').focus();pn.scrollIntoView({block:'nearest',behavior:'smooth'})},50)}}
   else if(d.emo){const i=$('#nc-e');if(i)i.value=d.emo;document.querySelectorAll('.emosug button').forEach(x=>x.classList.toggle('on',x===b))}
   else if(d.act==='mkcat')mkCat();
-  else if(d.act==='cats'){close();open(vCats())}
+  else if(d.act==='morecats'){const r=b.parentElement.querySelector('.chrest');if(r){r.hidden=!r.hidden;b.classList.toggle('open',!r.hidden);b.setAttribute('aria-expanded',!r.hidden);b.querySelector('.mt').textContent=r.hidden?`Más (${r.querySelectorAll('label.chip').length})`:'Menos'}}
+  else if(d.cty){catTy=d.cty;refreshCats()}
+  else if(d.cpin){state.catPin=state.catPin||{};if(state.catPin[d.cpin])delete state.catPin[d.cpin];else state.catPin[d.cpin]=1;save();refreshCats();hap()}
+  else if(d.chide){const k=d.chide,H=state.catHide=state.catHide||{};if(!H[k]){const ty=CAT[k].t,vis=Object.keys(CAT).filter(x=>CAT[x].t===ty&&!H[x]);if(vis.length<=1){snack('Deja al menos una categoría visible');return}H[k]=1;if(state.catPin)delete state.catPin[k]}else delete H[k];save();refreshCats();hap()}
+  else if(d.act==='cats'){catTy='out';close();open(vCats())}
   else if(d.delcat){const c=CAT[d.delcat];if(!c)return;if(b.dataset.arm&&Date.now()-b.dataset.arm<4000){delCat(d.delcat);save();render();close();open(vCats());snack(`Categoría ${c.n} borrada`)}else{b.dataset.arm=Date.now();b.textContent='¿Seguro?'}}
   else if(d.act==='xlin'){const f=$('#xlf');if(f){f.value='';f.click()}xlLib().catch(()=>{})}
   else if(d.act==='xlrep')applyXl('rep');
