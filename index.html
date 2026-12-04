@@ -1050,16 +1050,22 @@ function xlDate(v){if(v instanceof Date&&!isNaN(v))return ds(new Date(v.getFullY
 function xlAmount(v){if(typeof v==='number')return Math.round(v*100)/100;let x=String(v==null?'':v).replace(/[€\s]/g,'');if(!x)return NaN;
   if(x.includes(',')&&x.includes('.'))x=x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'');else x=x.replace(',','.');const n=parseFloat(x);return isFinite(n)?Math.round(n*100)/100:NaN}
 function parseXlsx(X,buf){const wb=X.read(buf,{type:'array',cellDates:true}),SN=wb.SheetNames,find=n=>SN.find(x=>fold(x)===n);
-  const rowsOf=n=>n?X.utils.sheet_to_json(wb.Sheets[n],{defval:'',raw:true}).map(r=>{const g={};for(const k in r)g[fold(k)]=r[k];g._e=Object.values(r).every(v=>String(v).trim()==='');return g}):[];
+  /* nombres de columna de otras apps (Money Manager, Fintonic, bancos…) → los nuestros */
+  const AL=[['fecha',/^(fecha|segun un periodo|periodo|date|dia|f\. ?valor|fecha valor|fecha operacion)/],['tipo',/^(tipo|ingreso\s*\/\s*gasto|ingreso o gasto|gasto\s*\/\s*ingreso|type|income\s*\/\s*expense)/],
+    ['importe',/^(importe|cantidad|amount|valor|eur|€)$/],['categoria',/^(categoria|category)$/],['concepto',/^(concepto|nota|notas|note|descripcion|description|detalle)$/],['emoji',/^emoji/],['id',/^id$/]];
+  const rowsOf=n=>n?X.utils.sheet_to_json(wb.Sheets[n],{defval:'',raw:true}).map(r=>{const g={};for(const k in r)g[fold(k)]=r[k];
+    for(const [key,re] of AL)if(g[key]===undefined||String(g[key]).trim()===''){const src=Object.keys(g).find(k=>re.test(k)&&String(g[k]).trim()!=='');if(src!==undefined)g[key]=g[src]}
+    g._e=Object.values(r).every(v=>String(v).trim()==='');return g}):[];
   const nm=find('movimientos')||SN.find(x=>!['categorias','presupuestos','instrucciones'].includes(fold(x)));
   const out=[],bad=[],nc=new Map(),eu=[],bud=[];
   const typ=v=>{const x=fold(v);return /^(i|in|ingreso|ingresos|entrada)$/.test(x)?'in':/^(g|out|gasto|gastos|salida)$/.test(x)?'out':x===''?'':null};
-  const findCat=(n,ty)=>{const cn=fold(n);return Object.keys(CAT).find(k=>CAT[k].t===ty&&fold(CAT[k].n)===cn)||Object.keys(CAT).find(k=>CAT[k].t===ty&&!k.startsWith('u_')&&fold(k)===cn)};
-  const ensure=(n,ty,e)=>{const ex=findCat(n,ty);if(ex)return ex;const nmc=cleanName(n);if(!nmc)return null;const key='new:'+ty+':'+fold(nmc);
+  const split=v=>{const x=String(v==null?'':v).trim(),m=x.match(/^([\p{Extended_Pictographic}‍️\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}]+)\s*(.*)$/u);return m&&m[2]?{n:m[2],e:oneEmoji(m[1])}:{n:x,e:''}};
+  const findCat=(n,ty)=>{const cn=fold(split(n).n);if(!cn)return null;return Object.keys(CAT).find(k=>CAT[k].t===ty&&(fold(CAT[k].n)===cn||fold(CAT[k].n)===cn+'s'))||Object.keys(CAT).find(k=>CAT[k].t===ty&&!k.startsWith('u_')&&fold(k)===cn)};
+  const ensure=(n0,ty,e)=>{const ex=findCat(n0,ty);if(ex)return ex;const sp=split(n0),n=sp.n;e=e||sp.e;const nmc=cleanName(n);if(!nmc)return null;const key='new:'+ty+':'+fold(nmc);
     if(!nc.has(key))nc.set(key,{n:nmc,t:ty,e:oneEmoji(e)||'🏷️'});else if(e&&nc.get(key).e==='🏷️')nc.get(key).e=oneEmoji(e)||'🏷️';return key};
   // 1. categorías declaradas
   for(const g of rowsOf(find('categorias'))){if(g._e||!cleanName(g.categoria))continue;const ty=typ(g.tipo)||'out';
-    const ex=findCat(g.categoria,ty),e=oneEmoji(g.emoji);
+    const ex=findCat(g.categoria,ty),e=oneEmoji(g.emoji)||split(g.categoria).e;
     if(ex){if(ex.startsWith('u_')&&e&&CAT[ex].e!==e)eu.push({k:ex,e,n:CAT[ex].n})}else ensure(g.categoria,ty,e)}
   // 2. presupuestos
   for(const g of rowsOf(find('presupuestos'))){if(g._e||!cleanName(g.categoria))continue;const raw=Object.keys(g).find(k=>k.startsWith('presupuesto')||k==='importe'||k==='limite');
@@ -1074,7 +1080,8 @@ function parseXlsx(X,buf){const wb=X.read(buf,{type:'array',cellDates:true}),SN=
     out.push({id:String(g.id||'').trim(),t:ty,a,c:c||(ty==='in'?'otrosin':'otros'),n:String(g.concepto||'').trim().slice(0,60),d})});
   return{rows:out,bad,nc,eu,bud}}
 let xlPending=null;
-function vXlImport(){const P=xlPending,ids=new Set(state.tx.map(t=>t.id)),upd=P.rows.filter(r=>r.id&&ids.has(r.id)).length,neu=P.rows.length-upd;
+const txSig=t=>[t.d,t.t,Math.round(t.a*100),t.c,fold(t.n)].join('|');
+function vXlImport(){const P=xlPending,ids=new Set(state.tx.map(t=>t.id)),sig=new Set(state.tx.map(txSig)),upd=P.rows.filter(r=>r.id&&ids.has(r.id)).length,dup=P.rows.filter(r=>!(r.id&&ids.has(r.id))&&!r.c.startsWith('new:')&&sig.has(txSig(r))).length,neu=P.rows.length-upd-dup;
   const nm=k=>k.startsWith('new:')?P.nc.get(k).n:cat(k).n,pl=(n,a,b)=>n===1?a:b;
   const extra=[P.nc.size?`<li>${pl(P.nc.size,'Se creará 1 categoría nueva','Se crearán '+P.nc.size+' categorías nuevas')}: ${[...P.nc.values()].map(c=>`${c.e} ${c.n}`).join(', ')}.</li>`:'',
     P.eu.length?`<li>Se ${pl(P.eu.length,'cambia el emoji de 1 categoría','cambia el emoji de '+P.eu.length+' categorías')}: ${P.eu.map(x=>`${x.e} ${x.n}`).join(', ')}.</li>`:'',
@@ -1086,7 +1093,7 @@ function vXlImport(){const P=xlPending,ids=new Set(state.tx.map(t=>t.id)),upd=P.
   if(!P.rows.length)return head+`<p class="note" style="margin-top:0">No trae movimientos, así que los tuyos se quedan como están.</p><button class="btn" data-act="xlmerge">Aplicar</button>`+foot;
   return head+`<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>Reemplazar movimientos</b><br><small class="lbl">Tus movimientos quedan exactamente como en el Excel. Se borran los ${state.tx.length} que tienes ahora y se ponen los ${P.rows.length} del archivo.</small></div>
   <button class="btn" data-act="xlrep">Reemplazar movimientos</button>
-  <div class="card" style="padding:12px 14px;margin:14px 0 10px"><b>Solo añadir y actualizar</b><br><small class="lbl">No se borra nada. Se ${upd===1?'actualiza 1 que ya tienes':`actualizan ${upd} que ya tienes`} y se ${neu===1?'añade 1 nuevo':`añaden ${neu} nuevos`}.</small></div>
+  <div class="card" style="padding:12px 14px;margin:14px 0 10px"><b>Solo añadir y actualizar</b><br><small class="lbl">No se borra nada. Se ${upd===1?'actualiza 1 que ya tienes':`actualizan ${upd} que ya tienes`} y se ${neu===1?'añade 1 nuevo':`añaden ${neu} nuevos`}${dup?`. ${dup===1?'1 ya estaba y se salta':dup+' ya estaban y se saltan'}`:''}.</small></div>
   <button class="btn ghost" data-act="xlmerge">Añadir y actualizar</button>`+foot}
 function applyXl(mode){const P=xlPending;if(!P)return;try{localStorage.setItem(K+'-prev',JSON.stringify(state))}catch(_){}
   const km={};for(const [k,c] of P.nc)km[k]=addCat(c.n,c.e,c.t)||(c.t==='in'?'otrosin':'otros');const rk=k=>km[k]||k;
@@ -1095,7 +1102,7 @@ function applyXl(mode){const P=xlPending;if(!P)return;try{localStorage.setItem(K
   for(const r of P.rows)r.c=rk(r.c);
   const mk=r=>({id:r.id||nid(),ts:pd(r.d).getTime()+3e7,t:r.t,a:r.a,c:r.c,n:r.n,d:r.d});
   if(mode==='rep'){const old=new Map(state.tx.map(t=>[t.id,t]));const seen=new Set();state.tx=P.rows.map(r=>{let o=mk(r);if(seen.has(o.id))o.id=nid();seen.add(o.id);const pv=old.get(o.id);if(pv){o.ts=pv.ts;if(pv.rec)o.rec=pv.rec}return o})}
-  else{const by=new Map(state.tx.map(t=>[t.id,t]));for(const r of P.rows){const pv=r.id&&by.get(r.id);if(pv)Object.assign(pv,{t:r.t,a:r.a,c:r.c,n:r.n,d:r.d});else{const o=mk(r);if(by.has(o.id))o.id=nid();state.tx.push(o);by.set(o.id,o)}}}
+  else{const by=new Map(state.tx.map(t=>[t.id,t])),sig=new Set(state.tx.map(txSig));for(const r of P.rows){const pv=r.id&&by.get(r.id);if(pv)Object.assign(pv,{t:r.t,a:r.a,c:r.c,n:r.n,d:r.d});else if(sig.has(txSig(r)))continue;else{sig.add(txSig(r));const o=mk(r);if(by.has(o.id))o.id=nid();state.tx.push(o);by.set(o.id,o)}}}
   const bits=[];if(P.rows.length)bits.push(`${P.rows.length} ${P.rows.length===1?'movimiento':'movimientos'}`);if(P.nc.size)bits.push(`${P.nc.size} ${P.nc.size===1?'categoría nueva':'categorías nuevas'}`);if(P.bud.length)bits.push(`${P.bud.length} ${P.bud.length===1?'presupuesto':'presupuestos'}`);
   xlPending=null;state.sample=false;checkAll();save();close();render();snack(`Excel aplicado: ${bits.join(', ')||'sin cambios'}`)}
 document.addEventListener('change',e=>{if(e.target.id!=='xlf')return;const f=e.target.files&&e.target.files[0];if(!f)return;
