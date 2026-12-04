@@ -552,7 +552,7 @@ body.sheet-on #view{transform:scale(.94);border-radius:26px;filter:brightness(.9
 .dch button.on{background:var(--blue);color:#fff}
 #tx-d[hidden]{display:none}
 .chrest{display:contents}.chrest[hidden]{display:none}
-#chips label.chip{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#chips label.chip,.cmrow[data-k]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #chips label.chip.hid{opacity:.45}
 .sheet{position:relative}
 .cpop{position:absolute;z-index:6;display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--glass2,#fff);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 6px 24px rgba(0,0,0,.18),0 0 0 .5px var(--line);animation:cpop .18s ease-out}
@@ -691,7 +691,7 @@ const PI={eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
   starf:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
   pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'};
-function catPop(chip){document.querySelectorAll('.cpop').forEach(x=>x.remove());const k=chip.querySelector('input').value,H=state.catHide||{},P=state.catPin||{};
+function catPop(chip){document.querySelectorAll('.cpop').forEach(x=>x.remove());const k=chip.dataset.k||chip.querySelector('input').value,H=state.catHide||{},P=state.catPin||{};
   const el=document.createElement('div');el.className='cpop';el.setAttribute('role','menu');el.dataset.k=k;
   el.innerHTML=`<button type="button" role="menuitem" data-cpa="hide" aria-label="${H[k]?'Mostrar':'Ocultar'}">${H[k]?PI.eye:PI.eyeoff}</button><button type="button" role="menuitem" data-cpa="pin" aria-label="${P[k]?'Quitar de favoritas':'Favorita'}" class="${P[k]?'on':''}">${P[k]?PI.starf:PI.star}</button><button type="button" role="menuitem" data-cpa="edit" aria-label="Editar">${PI.pen}</button>`;
   sheet.append(el);const r=chip.getBoundingClientRect(),sr=sheet.getBoundingClientRect();
@@ -700,12 +700,13 @@ function catPop(chip){document.querySelectorAll('.cpop').forEach(x=>x.remove());
 function chipsRefresh(sel){const fm=$('#txf');if(!fm)return;const ty=fm.querySelector('input[name=t]:checked').value,cur=sel||((fm.querySelector('#chips input:checked')||{}).value);
   const H=state.catHide||{};$('#chips').innerHTML=catChips(ty,cur&&!H[cur]?cur:null)}
 (()=>{let T=0,X=0,Y=0,blk=0;
-  const start=(e,x,y)=>{const ch=e.target.closest('#chips label.chip');if(!ch)return;X=x;Y=y;clearTimeout(T);T=setTimeout(()=>{blk=Date.now();catPop(ch)},450)};
+  const LP='#chips label.chip,.cmrow[data-k]';
+  const start=(e,x,y)=>{if(e.target.closest('button'))return;const ch=e.target.closest(LP);if(!ch)return;X=x;Y=y;clearTimeout(T);T=setTimeout(()=>{blk=Date.now();catPop(ch)},450)};
   document.addEventListener('touchstart',e=>{const t=e.touches[0];start(e,t.clientX,t.clientY)},{passive:true});
   document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-X)>8||Math.abs(t.clientY-Y)>8)clearTimeout(T)},{passive:true});
   document.addEventListener('touchend',()=>clearTimeout(T));document.addEventListener('touchcancel',()=>clearTimeout(T));
-  document.addEventListener('contextmenu',e=>{const ch=e.target.closest('#chips label.chip');if(ch){e.preventDefault();blk=Date.now();catPop(ch)}});
-  document.addEventListener('click',e=>{if(Date.now()-blk<500&&e.target.closest('#chips label.chip')){e.preventDefault();e.stopPropagation();return}
+  document.addEventListener('contextmenu',e=>{const ch=e.target.closest(LP);if(ch){e.preventDefault();blk=Date.now();catPop(ch)}});
+  document.addEventListener('click',e=>{if(!e.isTrusted)return;if(Date.now()-blk<500&&e.target.closest(LP)){e.preventDefault();e.stopPropagation();return}
     const pop=document.querySelector('.cpop');if(pop&&!e.target.closest('.cpop'))pop.remove()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.querySelector('.cpop');if(p){p.remove();e.stopPropagation()}}},true);
 })();
@@ -728,7 +729,7 @@ function vCats(){const H=state.catHide||{},P=state.catPin||{},U=catUse(catTy),E=
   return `<h3>Categorías</h3>
   <div class="seg" style="margin-bottom:10px">${[['out','Gastos'],['in','Ingresos']].map(([k,l])=>`<button data-cty="${k}" class="${catTy===k?'on':''}">${l}</button>`).join('')}</div>
   <p class="note" style="margin:0 0 8px">Fija con ★ las que quieres ver siempre arriba al añadir; si no fijas ninguna, salen las que más usas. Oculta las que no uses: sus movimientos no se pierden.</p>
-  <section class="card" style="padding:2px 12px;margin-bottom:12px">${E.map(([k,c])=>{const n=cnt(k),u=k.startsWith('u_');return `<div class="cmrow ${H[k]?'hid':''}"><span class="ci" style="background:${c.c}">${catIc(k)}</span><span><b>${esc(c.n)}</b><small>${n===1?'1 movimiento':n+' movimientos'}${H[k]?' · oculta':P[k]?' · fijada':''}</small></span>
+  <section class="card" style="padding:2px 12px;margin-bottom:12px">${E.map(([k,c])=>{const n=cnt(k),u=k.startsWith('u_');return `<div class="cmrow ${H[k]?'hid':''}" data-k="${k}"><span class="ci" style="background:${c.c}">${catIc(k)}</span><span><b>${esc(c.n)}</b><small>${n===1?'1 movimiento':n+' movimientos'}${H[k]?' · oculta':P[k]?' · fijada':''}</small></span>
     ${H[k]?'':`<button class="cmb pin" data-cpin="${k}" aria-pressed="${!!P[k]}" aria-label="${P[k]?'Quitar de arriba':'Fijar arriba'} ${esc(c.n)}">${P[k]?'★':'☆'}</button>`}
     <button class="cmb" data-cedit="${k}" aria-label="Editar ${esc(c.n)}">✎</button>
     <button class="cmb" data-chide="${k}" aria-label="${H[k]?'Mostrar':'Ocultar'} ${esc(c.n)}">${H[k]?'Mostrar':'Ocultar'}</button>
@@ -738,6 +739,7 @@ function vCats(){const H=state.catHide||{},P=state.catPin||{},U=catUse(catTy),E=
   ${ncatPanel(true,catTy)}
   <p class="note">Borrar solo está en las que has creado tú; sus movimientos pasan a Otros.</p>
   <button class="btn ghost" data-act="settings">Volver a Ajustes</button>`}
+function cpRef(){if(!$('#txf')&&document.querySelector('.cmrow'))refreshCats()}
 function refreshCats(){const y=sheet.scrollTop;sheet.innerHTML='<div class="grab"></div>'+vCats();sheet.scrollTop=y}
 function mkCat(){const n=cleanName($('#nc-n')&&$('#nc-n').value),e=oneEmoji($('#nc-e')&&$('#nc-e').value),er=$('#nc-err');
   if(!n){if(er)er.textContent='Ponle un nombre.';return}if(!e){if(er)er.textContent='Elige un emoji.';return}
@@ -1904,8 +1906,8 @@ document.addEventListener('click',e=>{
   else if(d.emo){const i=$('#nc-e');if(i)i.value=d.emo;document.querySelectorAll('.emosug button').forEach(x=>x.classList.toggle('on',x===b))}
   else if(d.act==='mkcat')mkCat();
   else if(d.cpa){const pop=b.closest('.cpop'),k=pop.dataset.k;pop.remove();
-    if(d.cpa==='hide'){const H=state.catHide=state.catHide||{};if(!H[k]){const ty=CAT[k].t,vis=Object.keys(CAT).filter(x=>CAT[x].t===ty&&!H[x]);if(vis.length<=1){snack('Deja al menos una categoría visible');return}H[k]=1;if(state.catPin)delete state.catPin[k];snack(`${CAT[k].n} oculta`)}else{delete H[k];snack(`${CAT[k].n} visible`)}save();chipsRefresh();hap()}
-    else if(d.cpa==='pin'){const P=state.catPin=state.catPin||{};if(P[k])delete P[k];else{P[k]=1;if(state.catHide)delete state.catHide[k]}save();chipsRefresh(k);hap();snack(P[k]?`${CAT[k].n} en favoritas`:`${CAT[k].n} fuera de favoritas`)}
+    if(d.cpa==='hide'){const H=state.catHide=state.catHide||{};if(!H[k]){const ty=CAT[k].t,vis=Object.keys(CAT).filter(x=>CAT[x].t===ty&&!H[x]);if(vis.length<=1){snack('Deja al menos una categoría visible');return}H[k]=1;if(state.catPin)delete state.catPin[k];snack(`${CAT[k].n} oculta`)}else{delete H[k];snack(`${CAT[k].n} visible`)}save();chipsRefresh();cpRef();hap()}
+    else if(d.cpa==='pin'){const P=state.catPin=state.catPin||{};if(P[k])delete P[k];else{P[k]=1;if(state.catHide)delete state.catHide[k]}save();chipsRefresh(k);cpRef();hap();snack(P[k]?`${CAT[k].n} en favoritas`:`${CAT[k].n} fuera de favoritas`)}
     else{const sl=$('#cedit-slot');if(sl){sl.innerHTML=ceditPanel(k);setTimeout(()=>{$('#ce-n').focus();sl.scrollIntoView({block:'nearest',behavior:'smooth'})},50)}}}
   else if(d.cedit){const sl=$('#cedit-slot');if(sl){sl.innerHTML=ceditPanel(d.cedit);setTimeout(()=>{sl.scrollIntoView({block:'center',behavior:'smooth'});$('#ce-n').focus({preventScroll:true})},50)}}
   else if(d.emo2){$('#ce-e').value=d.emo2}
