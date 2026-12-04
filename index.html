@@ -1035,8 +1035,10 @@ async function exportXlsx(){let X;try{X=await xlLib()}catch(_){snack('No se pudo
   ws['!cols']=[{wch:12},{wch:9},{wch:10},{wch:16},{wch:30},{wch:14}];
   const rg=X.utils.decode_range(ws['!ref']);for(let r=1;r<=rg.e.r;r++){const a=ws[X.utils.encode_cell({r,c:0})];if(a){a.t='d';a.z='dd/mm/yyyy'}const b=ws[X.utils.encode_cell({r,c:2})];if(b)b.z='#,##0.00'}
   const cs=X.utils.aoa_to_sheet([['Tipo','Categoría','Emoji','Propia'],...Object.entries(CAT).map(([k,c])=>[c.t==='in'?'Ingreso':'Gasto',c.n,c.e||'',k.startsWith('u_')?'Sí':''])]);cs['!cols']=[{wch:10},{wch:18},{wch:8},{wch:8}];
-  const ins=X.utils.aoa_to_sheet([['Cómo usar este Excel'],[''],['1. Cada fila de la hoja Movimientos es un movimiento.'],['2. Fecha: día/mes/año. Tipo: Gasto o Ingreso. Importe: en euros, sin signo.'],['3. Categoría: una de la hoja Categorías. Si escribes una nueva, se crea como categoría propia. Puedes darle emoji añadiéndola en la hoja Categorías con su Tipo y su Emoji.'],['4. Concepto es opcional. No cambies la columna ID; en filas nuevas déjala vacía.'],['5. Guarda el archivo y súbelo en Hucha: Ajustes, Subir Excel.']]);ins['!cols']=[{wch:80}];
-  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Movimientos');X.utils.book_append_sheet(wb,cs,'Categorías');X.utils.book_append_sheet(wb,ins,'Instrucciones');
+  const ins=X.utils.aoa_to_sheet([['Cómo usar este Excel'],[''],['1. Cada fila de la hoja Movimientos es un movimiento.'],['2. Fecha: día/mes/año. Tipo: Gasto o Ingreso. Importe: en euros, sin signo.'],['3. Categoría: una de la hoja Categorías. Si escribes una nueva, se crea como categoría propia. Puedes darle emoji añadiéndola en la hoja Categorías con su Tipo y su Emoji.'],['4. Concepto es opcional. No cambies la columna ID; en filas nuevas déjala vacía.'],['5. Categorías: añade filas con Tipo, Categoría y Emoji para crear categorías propias aunque aún no tengan movimientos.'],['6. Presupuestos: pon el límite al mes al lado de cada categoría de gasto. Vacío no cambia nada; 0 lo quita. Si la categoría no existe, se crea.'],['7. Guarda el archivo y súbelo en Hucha: Ajustes, Subir Excel.']]);ins['!cols']=[{wch:80}];
+  const B=state.budgets||{},bs=X.utils.aoa_to_sheet([['Categoría','Presupuesto al mes'],...Object.entries(CAT).filter(([,c])=>c.t==='out').map(([k,c])=>[c.n,B[k]>0?B[k]:''])]);bs['!cols']=[{wch:18},{wch:18}];
+  const rb=X.utils.decode_range(bs['!ref']);for(let r=1;r<=rb.e.r;r++){const x=bs[X.utils.encode_cell({r,c:1})];if(x&&x.t==='n')x.z='#,##0.00'}
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Movimientos');X.utils.book_append_sheet(wb,cs,'Categorías');X.utils.book_append_sheet(wb,bs,'Presupuestos');X.utils.book_append_sheet(wb,ins,'Instrucciones');
   const buf=X.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
   const file=new File([buf],`nerito-movimientos-${today()}.xlsx`,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   try{await shareFile(file,'Movimientos de Nerito');snack(`Excel listo: ${rows.length} movimientos`)}catch(e){if(e&&e.name==='AbortError')return;snack('No se pudo guardar el Excel')}}
@@ -1047,37 +1049,57 @@ function xlDate(v){if(v instanceof Date&&!isNaN(v))return ds(new Date(v.getFullY
   function ok3(y,mo,d){const dt=new Date(y,mo-1,d,12);return dt.getMonth()===mo-1&&dt.getDate()===d?ds(dt):null}}
 function xlAmount(v){if(typeof v==='number')return Math.round(v*100)/100;let x=String(v==null?'':v).replace(/[€\s]/g,'');if(!x)return NaN;
   if(x.includes(',')&&x.includes('.'))x=x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'');else x=x.replace(',','.');const n=parseFloat(x);return isFinite(n)?Math.round(n*100)/100:NaN}
-function parseXlsx(X,buf){const wb=X.read(buf,{type:'array',cellDates:true});const nm=wb.SheetNames.find(n=>fold(n)==='movimientos')||wb.SheetNames[0];
-  const raw=X.utils.sheet_to_json(wb.Sheets[nm],{defval:'',raw:true});const out=[],bad=[],nc=new Map(),emo={};
-  const cn2=wb.SheetNames.find(n=>fold(n)==='categorias');if(cn2&&cn2!==nm)for(const r of X.utils.sheet_to_json(wb.Sheets[cn2],{defval:''})){const g={};for(const k in r)g[fold(k)]=r[k];const t=/^i/.test(fold(g.tipo))?'in':'out';if(g.categoria&&g.emoji)emo[t+':'+fold(g.categoria)]=oneEmoji(g.emoji)}
-  raw.forEach((r,i)=>{const g={};for(const k in r)g[fold(k)]=r[k];
-    if(Object.values(r).every(v=>String(v).trim()===''))return;
-    const d=xlDate(g.fecha);let a=xlAmount(g.importe),ty=fold(g.tipo);
-    ty=/^(i|in|ingreso|ingresos|entrada)$/.test(ty)?'in':/^(g|out|gasto|gastos|salida)$/.test(ty)?'out':(a<0?'out':ty===''?'out':null);
+function parseXlsx(X,buf){const wb=X.read(buf,{type:'array',cellDates:true}),SN=wb.SheetNames,find=n=>SN.find(x=>fold(x)===n);
+  const rowsOf=n=>n?X.utils.sheet_to_json(wb.Sheets[n],{defval:'',raw:true}).map(r=>{const g={};for(const k in r)g[fold(k)]=r[k];g._e=Object.values(r).every(v=>String(v).trim()==='');return g}):[];
+  const nm=find('movimientos')||SN.find(x=>!['categorias','presupuestos','instrucciones'].includes(fold(x)));
+  const out=[],bad=[],nc=new Map(),eu=[],bud=[];
+  const typ=v=>{const x=fold(v);return /^(i|in|ingreso|ingresos|entrada)$/.test(x)?'in':/^(g|out|gasto|gastos|salida)$/.test(x)?'out':x===''?'':null};
+  const findCat=(n,ty)=>{const cn=fold(n);return Object.keys(CAT).find(k=>CAT[k].t===ty&&fold(CAT[k].n)===cn)||Object.keys(CAT).find(k=>CAT[k].t===ty&&!k.startsWith('u_')&&fold(k)===cn)};
+  const ensure=(n,ty,e)=>{const ex=findCat(n,ty);if(ex)return ex;const nmc=cleanName(n);if(!nmc)return null;const key='new:'+ty+':'+fold(nmc);
+    if(!nc.has(key))nc.set(key,{n:nmc,t:ty,e:oneEmoji(e)||'🏷️'});else if(e&&nc.get(key).e==='🏷️')nc.get(key).e=oneEmoji(e)||'🏷️';return key};
+  // 1. categorías declaradas
+  for(const g of rowsOf(find('categorias'))){if(g._e||!cleanName(g.categoria))continue;const ty=typ(g.tipo)||'out';
+    const ex=findCat(g.categoria,ty),e=oneEmoji(g.emoji);
+    if(ex){if(ex.startsWith('u_')&&e&&CAT[ex].e!==e)eu.push({k:ex,e,n:CAT[ex].n})}else ensure(g.categoria,ty,e)}
+  // 2. presupuestos
+  for(const g of rowsOf(find('presupuestos'))){if(g._e||!cleanName(g.categoria))continue;const raw=Object.keys(g).find(k=>k.startsWith('presupuesto')||k==='importe'||k==='limite');
+    const v=raw?g[raw]:'';if(String(v).trim()==='')continue;const a=xlAmount(v);if(!isFinite(a)||a<0)continue;
+    const k=ensure(g.categoria,'out',g.emoji);if(k)bud.push({k,a:Math.round(a*100)/100,n:cleanName(g.categoria)})}
+  // 3. movimientos
+  rowsOf(nm).forEach((g,i)=>{if(g._e)return;
+    const d=xlDate(g.fecha);let a=xlAmount(g.importe),ty=typ(g.tipo);
+    ty=ty==='in'||ty==='out'?ty:ty===''?'out':null;if(a<0&&ty!=='in')ty='out';
     if(!d||!isFinite(a)||a===0||!ty){bad.push(i+2);return}a=Math.abs(a);
-    const cn=fold(g.categoria);let c=Object.keys(CAT).find(k=>CAT[k].t===ty&&fold(CAT[k].n)===cn)||Object.keys(CAT).find(k=>CAT[k].t===ty&&!k.startsWith('u_')&&fold(k)===cn);
-    if(!c){const nmc=cleanName(g.categoria);if(nmc){c='new:'+ty+':'+fold(nmc);if(!nc.has(c))nc.set(c,{n:nmc,t:ty,e:emo[ty+':'+fold(nmc)]||oneEmoji(g.emoji)||'🏷️'})}else c=ty==='in'?'otrosin':'otros'}
-    out.push({id:String(g.id||'').trim(),t:ty,a,c,n:String(g.concepto||'').trim().slice(0,60),d})});
-  return{rows:out,bad,nc}}
+    const c=cleanName(g.categoria)?ensure(g.categoria,ty,g.emoji):(ty==='in'?'otrosin':'otros');
+    out.push({id:String(g.id||'').trim(),t:ty,a,c:c||(ty==='in'?'otrosin':'otros'),n:String(g.concepto||'').trim().slice(0,60),d})});
+  return{rows:out,bad,nc,eu,bud}}
 let xlPending=null;
 function vXlImport(){const P=xlPending,ids=new Set(state.tx.map(t=>t.id)),upd=P.rows.filter(r=>r.id&&ids.has(r.id)).length,neu=P.rows.length-upd;
-  return `<h3>Subir Excel</h3>
-  <p style="margin:0 0 10px">El archivo tiene <b>${P.rows.length} movimientos</b>${P.bad.length?` y ${P.bad.length} ${P.bad.length===1?'fila que no se entiende':'filas que no se entienden'} (fila ${P.bad.slice(0,6).join(', ')}${P.bad.length>6?'…':''}), que se saltarán`:''}.</p>
-  ${P.nc.size?`<p style="margin:0 0 10px">${P.nc.size===1?'Se creará':'Se crearán'} ${P.nc.size} ${P.nc.size===1?'categoría nueva':'categorías nuevas'}: ${[...P.nc.values()].map(c=>`${c.e} ${c.n}`).join(', ')}.</p>`:''}
-  <div class="card" style="padding:12px 14px;margin-bottom:10px"><b>Reemplazar todo</b><br><small class="lbl">Tus movimientos quedan exactamente como en el Excel. Se borran los ${state.tx.length} que tienes ahora y se ponen los ${P.rows.length} del archivo.</small></div>
-  <button class="btn" data-act="xlrep">Reemplazar todo</button>
+  const nm=k=>k.startsWith('new:')?P.nc.get(k).n:cat(k).n,pl=(n,a,b)=>n===1?a:b;
+  const extra=[P.nc.size?`<li>${pl(P.nc.size,'Se creará 1 categoría nueva','Se crearán '+P.nc.size+' categorías nuevas')}: ${[...P.nc.values()].map(c=>`${c.e} ${c.n}`).join(', ')}.</li>`:'',
+    P.eu.length?`<li>Se ${pl(P.eu.length,'cambia el emoji de 1 categoría','cambia el emoji de '+P.eu.length+' categorías')}: ${P.eu.map(x=>`${x.e} ${x.n}`).join(', ')}.</li>`:'',
+    P.bud.length?`<li>${pl(P.bud.length,'1 presupuesto','Presupuestos')}: ${P.bud.map(x=>x.a>0?`${nm(x.k)} ${x.a%1?f(x.a):f0(x.a)}`:`${nm(x.k)} (se quita)`).join(', ')}.</li>`:''].join('');
+  const head=`<h3>Subir Excel</h3>
+  <p style="margin:0 0 8px">El archivo tiene <b>${P.rows.length} ${pl(P.rows.length,'movimiento','movimientos')}</b>${P.bad.length?` y ${P.bad.length} ${pl(P.bad.length,'fila que no se entiende','filas que no se entienden')} (fila ${P.bad.slice(0,6).join(', ')}${P.bad.length>6?'…':''}), que se saltarán`:''}.</p>
+  ${extra?`<ul style="margin:0 0 12px;padding-left:20px;line-height:1.45">${extra}</ul>`:''}`;
+  const foot=`<p class="note">Antes de cambiar nada se guarda una copia de tus datos actuales. Tus monedas, pegatinas y nivel no cambian.</p><button class="btn ghost" data-act="close">Cancelar</button>`;
+  if(!P.rows.length)return head+`<p class="note" style="margin-top:0">No trae movimientos, así que los tuyos se quedan como están.</p><button class="btn" data-act="xlmerge">Aplicar</button>`+foot;
+  return head+`<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>Reemplazar movimientos</b><br><small class="lbl">Tus movimientos quedan exactamente como en el Excel. Se borran los ${state.tx.length} que tienes ahora y se ponen los ${P.rows.length} del archivo.</small></div>
+  <button class="btn" data-act="xlrep">Reemplazar movimientos</button>
   <div class="card" style="padding:12px 14px;margin:14px 0 10px"><b>Solo añadir y actualizar</b><br><small class="lbl">No se borra nada. Se ${upd===1?'actualiza 1 que ya tienes':`actualizan ${upd} que ya tienes`} y se ${neu===1?'añade 1 nuevo':`añaden ${neu} nuevos`}.</small></div>
-  <button class="btn ghost" data-act="xlmerge">Añadir y actualizar</button>
-  <p class="note">Antes de cambiar nada se guarda una copia de tus datos actuales. Tus monedas, pegatinas y nivel no cambian.</p>
-  <button class="btn ghost" data-act="close">Cancelar</button>`}
+  <button class="btn ghost" data-act="xlmerge">Añadir y actualizar</button>`+foot}
 function applyXl(mode){const P=xlPending;if(!P)return;try{localStorage.setItem(K+'-prev',JSON.stringify(state))}catch(_){}
-  const km={};for(const [k,c] of P.nc)km[k]=addCat(c.n,c.e,c.t)||(c.t==='in'?'otrosin':'otros');for(const r of P.rows)if(km[r.c])r.c=km[r.c];
+  const km={};for(const [k,c] of P.nc)km[k]=addCat(c.n,c.e,c.t)||(c.t==='in'?'otrosin':'otros');const rk=k=>km[k]||k;
+  for(const x of P.eu){const c=(state.cats||[]).find(z=>z.k===x.k);if(c)c.e=x.e}syncCats();
+  state.budgets=state.budgets||{};for(const x of P.bud){const k=rk(x.k);if(!CAT[k]||CAT[k].t!=='out')continue;if(x.a>0)state.budgets[k]=x.a;else delete state.budgets[k]}
+  for(const r of P.rows)r.c=rk(r.c);
   const mk=r=>({id:r.id||nid(),ts:pd(r.d).getTime()+3e7,t:r.t,a:r.a,c:r.c,n:r.n,d:r.d});
   if(mode==='rep'){const old=new Map(state.tx.map(t=>[t.id,t]));const seen=new Set();state.tx=P.rows.map(r=>{let o=mk(r);if(seen.has(o.id))o.id=nid();seen.add(o.id);const pv=old.get(o.id);if(pv){o.ts=pv.ts;if(pv.rec)o.rec=pv.rec}return o})}
   else{const by=new Map(state.tx.map(t=>[t.id,t]));for(const r of P.rows){const pv=r.id&&by.get(r.id);if(pv)Object.assign(pv,{t:r.t,a:r.a,c:r.c,n:r.n,d:r.d});else{const o=mk(r);if(by.has(o.id))o.id=nid();state.tx.push(o);by.set(o.id,o)}}}
-  const n=P.rows.length;xlPending=null;state.sample=false;checkAll();save();close();render();snack(mode==='rep'?`Datos actualizados: ${n} movimientos`:`Excel aplicado: ${n} movimientos revisados`)}
+  const bits=[];if(P.rows.length)bits.push(`${P.rows.length} ${P.rows.length===1?'movimiento':'movimientos'}`);if(P.nc.size)bits.push(`${P.nc.size} ${P.nc.size===1?'categoría nueva':'categorías nuevas'}`);if(P.bud.length)bits.push(`${P.bud.length} ${P.bud.length===1?'presupuesto':'presupuestos'}`);
+  xlPending=null;state.sample=false;checkAll();save();close();render();snack(`Excel aplicado: ${bits.join(', ')||'sin cambios'}`)}
 document.addEventListener('change',e=>{if(e.target.id!=='xlf')return;const f=e.target.files&&e.target.files[0];if(!f)return;
-  Promise.all([xlLib(),f.arrayBuffer()]).then(([X,buf])=>{const P=parseXlsx(X,buf);if(!P.rows.length){snack(P.bad.length?'No se ha entendido ninguna fila del Excel':'El Excel no tiene movimientos');return}
+  Promise.all([xlLib(),f.arrayBuffer()]).then(([X,buf])=>{const P=parseXlsx(X,buf);if(!P.rows.length&&!P.nc.size&&!P.eu.length&&!P.bud.length){snack(P.bad.length?'No se ha entendido ninguna fila del Excel':'El Excel no trae movimientos, categorías ni presupuestos');return}
     xlPending=P;close();open(vXlImport())}).catch(()=>snack('No se pudo leer ese archivo. Tiene que ser un Excel (.xlsx)'))});
 document.addEventListener('change',e=>{if(e.target.id!=='impf')return;const f=e.target.files&&e.target.files[0];if(!f)return;
   f.text().then(txt=>{const o=JSON.parse(txt),d=o&&o.app==='hucha'?o.data:o;if(!d||!Array.isArray(d.tx))throw 0;
@@ -1298,7 +1320,7 @@ function vSettings(){return `<h3>Ajustes</h3>
     <div class="duo" style="margin-top:8px"><button class="btn ghost" data-act="export">Guardar copia</button><button class="btn ghost" data-act="import">Recuperar copia</button></div>
     <button class="g card linkcard" data-act="cats" style="margin:12px 0 0;width:100%"><span class="ci">${ic('list')}</span><span><b>Tus categorías</b><small>${(state.cats||[]).length?`${state.cats.length} propias`:'Crea categorías con tu nombre y emoji'}</small></span>${ic('right')}</button>
     <div class="lbl" style="margin:14px 0 4px">Excel</div>
-    <p class="note" style="margin:0">Descarga tus movimientos en Excel, cámbialos o añade filas, y vuelve a subirlo. Columnas: Fecha, Tipo (Gasto o Ingreso), Importe, Categoría y Concepto.</p>
+    <p class="note" style="margin:0">Descarga tus movimientos en Excel, cámbialos o añade filas, y vuelve a subirlo. Columnas: Fecha, Tipo (Gasto o Ingreso), Importe, Categoría y Concepto. Trae también hojas de Categorías y Presupuestos: lo que pongas ahí se crea en tu app.</p>
     <div class="duo" style="margin-top:8px"><button class="btn ghost" data-act="xlout">Descargar Excel</button><button class="btn ghost" data-act="xlin">Subir Excel</button></div><input type="file" id="xlf" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
     <button class="btn danger" data-act="wipe" style="margin-top:8px">Borrar todo</button><input type="file" id="impf" accept="application/json,.json" hidden></section>
   <section class="card"><label class="tog" style="margin:0"><input type="checkbox" data-devtog ${state.dev?'checked':''}><span></span><div><b>Modo desarrollador</b><br><small class="lbl">Herramientas para probar la app</small></div></label>
