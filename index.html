@@ -261,12 +261,44 @@ details[open].card>summary{margin-bottom:12px}
 .advbtn.lit{animation:advglow 1.8s ease-in-out infinite}
 @keyframes advglow{50%{box-shadow:0 0 0 4px rgba(255,214,10,.55),0 8px 26px rgba(226,52,79,.45)}}
 .advgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}
-.adc{position:relative;aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:"Nunito",-apple-system,system-ui,sans-serif;font-weight:900;font-size:24px;color:#fff;background:linear-gradient(150deg,#c8203d,#9c0f28);border:2px dashed rgba(255,255,255,.35);transition:transform .15s}
-.adc:nth-child(3n+2){background:linear-gradient(150deg,#22955a,#146b3c)}
-.adc:nth-child(4n+3){background:linear-gradient(150deg,#d9a21b,#a8740a)}
+.adc{--bg:linear-gradient(150deg,#c8203d,#9c0f28);position:relative;aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:"Nunito",-apple-system,system-ui,sans-serif;font-weight:900;font-size:24px;color:#fff;background:var(--bg);border:2px dashed rgba(255,255,255,.35);transition:transform .15s;perspective:520px}
+.adc:nth-child(3n+2){--bg:linear-gradient(150deg,#22955a,#146b3c)}
+.adc:nth-child(4n+3){--bg:linear-gradient(150deg,#d9a21b,#a8740a)}
+/* puertecita de cartón */
+.adc.av{background:radial-gradient(circle at 50% 45%,#7a4a26,#3d220f 75%);border:0}
+.adc .in{display:flex;flex-direction:column;align-items:center;gap:1px;color:#ffd60a;font-size:12px}
+.adc .in svg{width:24px;height:24px}
+.adc .dr{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;background:var(--bg);border:2px solid #ffd60a;transform-origin:0 50%;transition:transform .7s cubic-bezier(.3,1.25,.5,1),box-shadow .7s;box-shadow:inset 0 0 0 3px rgba(255,255,255,.12)}
+.adc .dr::before{content:'';position:absolute;inset:5px;border-radius:11px;border:1.5px dashed rgba(255,255,255,.4)}
+.adc .dr::after{content:'';position:absolute;right:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ffd60a;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.adc.opening{z-index:2;animation:none}
+.adc.opening .dr{transform:rotateY(-112deg);box-shadow:inset -10px 0 18px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.25);animation:advback .7s forwards}
+@keyframes advback{0%,45%{color:#fff}46%,100%{color:transparent;background:linear-gradient(90deg,#b98a55,#d9b27c);border-color:#a8763f}}
+.adc.opening .dr::after{opacity:0;transition:opacity .2s .3s}
+.adc.td .dr::after{top:auto;bottom:8px;margin:0}
+/* pantalla de premio */
+.advwin{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(circle at 50% 38%,#e2344f,#9c0f28 55%,#2a0710);animation:fadein .25s}
+.advwin.free{background:radial-gradient(circle at 50% 38%,#2fb36a,#146b3c 55%,#04190d)}
+.advwin .rays{position:absolute;left:50%;top:38%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 10deg,transparent 10deg 20deg);animation:advspin 24s linear infinite;pointer-events:none}
+@keyframes advspin{to{transform:rotate(1turn)}}
+.advwin .big3{position:relative;width:150px;height:150px;display:grid;place-items:center;animation:advbig .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes advbig{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+.advwin .bigcoin{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;font:900 64px "Nunito",system-ui,sans-serif;color:#8a5a00;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffd60a 40%,#e0a800 75%,#b07d00);box-shadow:inset 0 -6px 0 rgba(0,0,0,.15),inset 0 0 0 8px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.35);animation:advflip 2.4s ease-in-out .7s infinite}
+@keyframes advflip{0%,60%,100%{transform:rotateY(0)}80%{transform:rotateY(180deg)}}
+.advwin .bigcap{width:130px;height:130px;border-radius:50%;background:linear-gradient(#fff 0 47%,#e9eef5 47% 53%,#e2344f 53%);box-shadow:inset 0 -8px 0 rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.35);position:relative}
+.advwin .bigcap::after{content:'';position:absolute;left:22%;top:16%;width:26%;height:16%;border-radius:50%;background:rgba(255,255,255,.8)}
+.advwin .k{font-size:15px;font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.08em;position:relative}
+.advwin h2{font:900 38px "Nunito",-apple-system,system-ui,sans-serif;margin:0;position:relative;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.advwin p{font-size:20px;margin:0;position:relative}.advwin p b{color:#ffd60a}
+.advwin .bonus{font-size:16px;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:99px}
+.advwin button{position:relative;margin-top:18px;min-width:220px;min-height:52px;border-radius:99px;background:#fff;color:#9c0f28;font-weight:800;font-size:18px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.advwin.free button{color:#146b3c}
+.advwin .cn{position:absolute;left:50%;top:38%;width:30px;height:30px;margin:-15px;border-radius:50%;display:grid;place-items:center;font:900 15px "Nunito",system-ui,sans-serif;color:#8a5a00;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffd60a 45%,#d09a00);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);pointer-events:none;will-change:transform}
+.advwin .sf{position:absolute;left:50%;top:38%;width:24px;height:24px;margin:-12px;color:#fff;pointer-events:none;will-change:transform}
+.advwin .sf svg{width:100%;height:100%}
 .adc small{font-family:inherit;font-size:11px;font-weight:800;opacity:.95}
 .adc.av{border:2px solid #ffd60a;animation:advglow 1.8s ease-in-out infinite}
-.adc.td::after{content:'Hoy';position:absolute;top:4px;right:6px;font-size:10px;font-weight:800;background:#ffd60a;color:#5a3a00;border-radius:99px;padding:1px 6px}
+.adc.td::after{content:'Hoy';position:absolute;z-index:3;top:4px;right:6px;font-size:10px;font-weight:800;background:#ffd60a;color:#5a3a00;border-radius:99px;padding:1px 6px}
 .adc.lk{opacity:.4}
 .adc.lk small{opacity:.8}
 .adc.ok{background:var(--fill);color:var(--ink,inherit);border:2px solid var(--line);font-size:15px}
@@ -683,7 +715,7 @@ function advTotals(){let c=0,f=0;for(let d=1;d<=24;d++){const p=advPrize(d);c+=p
 function vAdvent(pop){const r=advRec(),t=advDay(),got=Object.keys(r.c).length,T=advTotals();
   let gc=0,gf=0;for(const d in r.c){const p=advPrize(+d);gc+=p.coins||0;gf+=p.free||0}
   const cells=[];for(let d=1;d<=24;d++){const p=advPrize(d),ok=!!r.c[d],av=!ok&&d<=t,lk=d>t;
-    cells.push(`<button class="adc ${ok?'ok':av?'av':'lk'} ${d===t&&!ok?'td':''} ${pop===d?'pop':''}" ${av?`data-adv="${d}"`:'disabled'} aria-label="Día ${d}${ok?', abierta: '+advTxt(p):av?', toca para abrir':', todavía cerrada'}">${ok?`${p.free?SNOW:ic('coin')}<small>${p.free?'Tirada':'+'+p.coins}</small>`:`${d}`}</button>`)}
+    cells.push(`<button class="adc ${ok?'ok':av?'av':'lk'} ${d===t&&!ok?'td':''} ${pop===d?'pop':''}" ${av?`data-adv="${d}"`:'disabled'} aria-label="Día ${d}${ok?', abierta: '+advTxt(p):av?', toca para abrir':', todavía cerrada'}">${ok?`${p.free?SNOW:ic('coin')}<small>${p.free?'Tirada':'+'+p.coins}</small>`:av?`<span class="in">${p.free?SNOW:ic('coin')}<b>${p.free?'Tirada':'+'+p.coins}</b></span><span class="dr">${d}</span>`:`${d}`}</button>`)}
   return `<h3>Calendario de Adviento</h3>
   <div class="advsum"><span>Abiertas <b>${got} de 24</b></span><span>${gc} monedas${gf?` · ${gf} ${gf===1?'tirada':'tiradas'}`:''}</span></div>
   <div class="advbar"><i style="width:${got/24*100}%"></i></div>
@@ -691,11 +723,34 @@ function vAdvent(pop){const r=advRec(),t=advDay(),got=Object.keys(r.c).length,T=
   <p class="note" style="text-align:left">Cada día se abre una casilla nueva hasta el 24 de diciembre. Si se te pasa alguna, puedes abrirla después mientras dure el calendario: se cierra el 25 a las 00:00. Los premios van subiendo cada semana y los domingos regalan una tirada gratis. ${r.b?'<b>Ya tienes el premio por abrirlas todas.</b>':`Si abres las 24 te llevas <b>${ADV_BONUS} tiradas gratis</b> de regalo.`}<br>En total: ${T.c} monedas y ${T.f+ADV_BONUS} tiradas gratis.</p>
   <button class="btn ghost" data-act="close">Cerrar</button>`}
 function openAdvent(){if(!advOpen()){snack(advDay()===0?'El calendario de Adviento empieza el 1 de diciembre':'El calendario de Adviento ya se ha cerrado');return}open(vAdvent())}
-function advClaim(d){if(!advOpen()||d>advDay()){snack('Esa casilla todavía no se puede abrir');return}const r=advRec();if(r.c[d])return;
+let advBusy=false;
+function advClaim(d){if(advBusy)return;if(!advOpen()||d>advDay()){snack('Esa casilla todavía no se puede abrir');return}const r=advRec();if(r.c[d])return;
   const p=advPrize(d);r.c[d]=today();if(p.free)state.free=(state.free||0)+1;else state.coins+=p.coins;
-  let msg=`Día ${d}: ${p.free?'¡1 tirada gratis!':`+${p.coins} monedas`}`;
-  if(Object.keys(r.c).length>=24&&!r.b){r.b=today();state.free=(state.free||0)+ADV_BONUS;msg=`¡Calendario completo! +${ADV_BONUS} tiradas gratis`}
-  save();sheet.innerHTML='<div class="grab"></div>'+vAdvent(d);render();snack(msg)}
+  let bonus=false;if(Object.keys(r.c).length>=24&&!r.b){r.b=today();state.free=(state.free||0)+ADV_BONUS;bonus=true}
+  save();advBusy=true;
+  const cell=sheet.querySelector(`[data-adv="${d}"]`),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(cell&&!RM){cell.classList.add('opening');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
+  setTimeout(()=>{advBusy=false;sheet.innerHTML='<div class="grab"></div>'+vAdvent();render();advWin(d,p,bonus)},cell&&!RM?850:0)}
+function advWin(d,p,bonus){const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el=document.createElement('div');el.className='advwin'+(p.free?' free':'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.innerHTML=`<div class="rays"></div><div class="k">Calendario de Adviento · Día ${d}</div>
+  <div class="big3">${p.free?'<div class="bigcap"></div>':'<div class="bigcoin">€</div>'}</div>
+  <h2>¡Enhorabuena!</h2>
+  <p>${p.free?'Has recibido <b>una tirada gratis</b><br>para la máquina de pegatinas':`Has recibido <b>${p.coins} monedas</b>`}</p>
+  ${bonus?`<p class="bonus">¡Calendario completo! Además ganas <b>${ADV_BONUS} tiradas gratis</b></p>`:''}
+  <button data-wok>¡Genial!</button>`;
+  document.body.appendChild(el);const btn=el.querySelector('[data-wok]');setTimeout(()=>btn.focus(),50);
+  let alive=true;const done=()=>{if(!alive)return;alive=false;el.style.transition='opacity .25s';el.style.opacity='0';setTimeout(()=>el.remove(),260)};
+  btn.addEventListener('click',done);el.addEventListener('keydown',e=>{if(e.key==='Escape')done()});
+  if(RM)return;
+  const burst=(n,delay)=>setTimeout(()=>{if(!alive)return;for(let i=0;i<n;i++){
+    const c=document.createElement('div');
+    if(p.free){c.className='sf';c.innerHTML=SNOW}else{c.className='cn';c.textContent='€'}
+    el.appendChild(c);
+    const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25,v=260+Math.random()*320,vx=Math.cos(a)*v,vy=Math.sin(a)*v,g=900,T=1.5+Math.random()*.7,rot=(Math.random()-.5)*1080,sc=.6+Math.random()*.7;
+    const kf=[];for(let k=0;k<=12;k++){const t=T*k/12;kf.push({transform:`translate(${vx*t}px,${vy*t+.5*g*t*t}px) rotate(${rot*k/12}deg) scale(${sc}) rotateY(${k*60}deg)`,opacity:k>9?1-(k-9)/3:1})}
+    c.animate(kf,{duration:T*1000,easing:'linear',fill:'forwards'}).onfinish=()=>c.remove()}},delay);
+  burst(26,250);burst(16,650);burst(12,1100)}
 const dupes=()=>Object.values(state.stk).reduce((a,n)=>a+Math.max(0,n-1),0);
 function pickStk(){let r=Math.random()*100,acc=0,rar='c';for(const k of['l','e','r','c']){acc+=RARS[k].w;if(r<acc){rar=k;break}}const isReal=x=>x.img&&!x.img.startsWith('data:'),real=state.dev?STK.filter(x=>x.col===mach&&isReal(x)):[];let pool=real.length?real.filter(x=>x.r===rar):STK.filter(x=>x.r===rar&&x.col===mach);if(real.length&&!pool.length)pool=real;return pool[Math.floor(Math.random()*pool.length)]}
 const SD={blob:'M50 7c24 0 42 15 42 40S74 93 50 93 8 76 8 49 26 7 50 7z',rsq:'M32 8h36a24 24 0 0 1 24 24v36a24 24 0 0 1-24 24H32a24 24 0 0 1-24-24V32a24 24 0 0 1 24-24z',heart:'M50 90C18 68 6 52 6 34a21 21 0 0 1 44-10 21 21 0 0 1 44 10c0 18-12 34-44 56z',star:starPath};
