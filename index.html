@@ -130,6 +130,14 @@ button{cursor:pointer;border:0;background:none}
 .emosug{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .emosug button{width:38px;height:38px;border-radius:12px;font-size:21px;display:grid;place-items:center}
 .emosug button.on{background:var(--glass2,#fff);box-shadow:0 0 0 2px var(--blue)}
+.bud{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}.bud:last-of-type{border:0}
+.bud>span:nth-child(2){flex:1;min-width:0}
+.bud .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bud .hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bud .pct{font-weight:800;font-variant-numeric:tabular-nums}
+.bud .bar{height:9px;margin:6px 0 4px}.bud .bar i{background:var(--bc,var(--green))}
+.bud.warn{--bc:#ff9f0a}.bud.warn .pct{color:#d97f00}.bud.over{--bc:var(--red)}.bud.over .pct{color:var(--red)}
+.bud small{color:var(--mute);font-size:13px}
+.budtot{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin:-4px 0 6px}
 .ccrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ccrow:last-of-type{border:0}
 .ccrow b{flex:1;font-weight:600}.ccrow small{color:var(--mute)}
 .ccrow button{min-height:36px;padding:0 12px;border-radius:99px;background:var(--fill);color:var(--red);font-weight:700;font-size:14px}
@@ -581,7 +589,7 @@ function addCat(n,e,t){n=cleanName(n);if(!n)return null;t=t==='in'?'in':'out';st
   const ex=Object.keys(CAT).find(k=>CAT[k].t===t&&f(CAT[k].n)===f(n));if(ex)return ex;
   const k='u_'+nid();state.cats.push({k,n,e:oneEmoji(e)||'🏷️',t,c:CPAL[state.cats.length%CPAL.length]});syncCats();return k}
 function delCat(k){const c=CAT[k];if(!c||!k.startsWith('u_'))return;const to=c.t==='in'?'otrosin':'otros';
-  for(const t of state.tx)if(t.c===k)t.c=to;for(const r of state.rec)if(r.c===k)r.c=to;state.cats=(state.cats||[]).filter(x=>x.k!==k);syncCats()}
+  for(const t of state.tx)if(t.c===k)t.c=to;for(const r of state.rec)if(r.c===k)r.c=to;state.cats=(state.cats||[]).filter(x=>x.k!==k);if(state.budgets)delete state.budgets[k];syncCats()}
 const ncatPanel=(withType,ty)=>`<div class="ncat" id="ncat" ${withType?'':'hidden'}>
   ${withType?`<div class="seg" style="margin-bottom:10px"><label class="ty-out"><input type="radio" name="nct" value="out" ${ty!=='in'?'checked':''}><span>Gasto</span></label><label class="ty-in"><input type="radio" name="nct" value="in" ${ty==='in'?'checked':''}><span>Ingreso</span></label></div>`:''}
   <div class="ncrow"><input id="nc-e" class="field emo-in" maxlength="16" placeholder="🙂" aria-label="Emoji de la categoría" autocomplete="off"><input id="nc-n" class="field" maxlength="20" placeholder="Nombre de la categoría" aria-label="Nombre de la categoría" autocomplete="off"></div>
@@ -917,7 +925,7 @@ function checkPins(silent){const c=ctx(),nw=[];for(const p of PINS)if(!state.pin
   if(nw.length>2)toast(`${pinSvg(nw[0],1,30)}<span>¡${nw.length} pines nuevos en tu vitrina!</span>`,'lv');
   else nw.forEach(p=>toast(`${pinSvg(p,1,30)}<span>Nuevo pin: ${p.n}</span>`,'lv'));return nw.length}
 const fresh=()=>({v:1,rec:[],stk:{},wrapSeen:{},coins:0,spins:0,pins:{},feat:'',theme:{acc:'azul',mode:'auto'},upd:0,xp:0,tx:[],act:[],goals:[],contrib:[],ach:{},ch:{},xpDay:{},sample:false});
-function norm(s){const b=fresh();s=Object.assign(b,s||{});for(const k of['tx','act','goals','contrib','rec','cats'])if(!Array.isArray(s[k]))s[k]=[];for(const k of['ach','ch','xpDay','pins','stk','wrapSeen','seals','adv'])if(typeof s[k]!=='object'||!s[k])s[k]={};if(!s.theme||typeof s.theme!=='object')s.theme={acc:'azul',mode:'auto'};s.xp=+s.xp||0;s.coins=+s.coins||0;s.spins=+s.spins||0;s.free=+s.free||0;return s}
+function norm(s){const b=fresh();s=Object.assign(b,s||{});for(const k of['tx','act','goals','contrib','rec','cats'])if(!Array.isArray(s[k]))s[k]=[];for(const k of['ach','ch','xpDay','pins','stk','wrapSeen','seals','adv','budgets'])if(typeof s[k]!=='object'||!s[k])s[k]={};if(!s.theme||typeof s.theme!=='object')s.theme={acc:'azul',mode:'auto'};s.xp=+s.xp||0;s.coins=+s.coins||0;s.spins=+s.spins||0;s.free=+s.free||0;return s}
 
 function sample(){
   const s=fresh(),t=today(),now=new Date(),dm=now.getDate()-1,prevLen=new Date(now.getFullYear(),now.getMonth(),0).getDate();
@@ -954,6 +962,32 @@ function streaks(){
   return{cur,best,today:set.has(t)};
 }
 function monthSum(m){let i=0,o=0;for(const t of state.tx)if(t.d.slice(0,7)===m){t.t==='in'?i+=t.a:o+=t.a}return{i,o}}
+/* ---------- presupuestos (mensuales, se reinician cada mes) ---------- */
+const budSpent=(k,m)=>{let o=0;for(const t of state.tx)if(t.t==='out'&&t.c===k&&t.d.slice(0,7)===m)o+=t.a;return Math.round(o*100)/100};
+function budList(m){const B=state.budgets||{};return Object.keys(B).filter(k=>CAT[k]&&CAT[k].t==='out'&&B[k]>0).map(k=>{const b=B[k],sp=budSpent(k,m),pc=sp/b*100;return{k,b,sp,pc,st:pc>=100?'over':pc>=80?'warn':''}}).sort((a,b)=>b.pc-a.pc)}
+function budRow(x,small){const c=cat(x.k),left=x.b-x.sp;return `<button class="bud ${x.st}" data-bud="${x.k}"><span class="ci" style="background:${c.c}">${catIc(x.k)}</span><span><span class="hd"><b>${esc(c.n)}</b><span class="pct">${Math.round(x.pc)} %</span></span><span class="bar"><i style="width:${Math.min(100,x.pc)}%"></i></span><small>${f(x.sp)} de ${f0(x.b)} · ${left>=0?`te quedan ${f(left)}`:`te has pasado ${f(-left)}`}</small></span>${small?'':ic('right')}</button>`}
+function vBudgets(m){const L=budList(m),tb=L.reduce((s,x)=>s+x.b,0),ts=L.reduce((s,x)=>s+x.sp,0),cur=m===today().slice(0,7);
+  return `<section class="g card" id="budgets"><div class="h2"><h2>Presupuestos de ${MES[+m.slice(5)-1].toLowerCase()}</h2><button data-act="newbud">Nuevo</button></div>
+  ${L.length?`<div class="budtot"><span>${f(ts)} de ${f0(tb)} en total</span><span>${tb?Math.round(ts/tb*100):0} %</span></div>${L.map(x=>budRow(x)).join('')}`:'<p class="empty" style="margin:4px 0 8px">Ponle un límite al mes a una categoría, por ejemplo 200 € en Restaurantes, y verás cuánto llevas gastado.</p>'}
+  ${L.length&&cur?`<p class="note" style="margin:6px 0 0">Se reinician el día 1 de cada mes. Te aviso al llegar al 80 % y al pasarte.</p>`:''}</section>`}
+function openBud(k){const B=state.budgets||{},ex=k&&B[k],used=new Set(Object.keys(B).filter(x=>B[x]>0));
+  const opts=Object.entries(CAT).filter(([kk,c])=>c.t==='out'&&(kk===k||!used.has(kk)));
+  if(!opts.length){snack('Ya tienes presupuesto en todas las categorías');return}
+  const sel=k||opts[0][0];
+  open(`<form id="budf"><h3>${ex?'Editar presupuesto':'Nuevo presupuesto'}</h3>
+  <div class="amt"><input id="bd-a" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Presupuesto al mes" value="${ex?String(ex).replace('.',','):''}" ${ex?'':'autofocus'}><span>€</span></div>
+  <p class="note" style="text-align:center;margin:-8px 0 6px">al mes</p>
+  ${ex?`<input type="hidden" name="c" value="${k}"><div class="bud" style="border:0"><span class="ci" style="background:${cat(k).c}">${catIc(k)}</span><span><b>${esc(cat(k).n)}</b><br><small>Este mes llevas ${f(budSpent(k,today().slice(0,7)))}</small></span></div>`
+   :`<div class="lbl">Categoría de gasto</div><div class="chips">${opts.map(([kk,c])=>`<label class="chip"><input type="radio" name="c" value="${kk}" ${kk===sel?'checked':''}><span class="ci" style="background:${c.c}">${catIc(kk)}</span>${esc(c.n)}</label>`).join('')}</div>`}
+  <p class="note" id="err" style="color:var(--red);min-height:1.4em;margin:0"></p>
+  <button class="btn" type="submit">${ex?'Guardar':'Crear presupuesto'}</button>
+  ${ex?`<button class="btn danger" type="button" data-budel="${k}">Quitar presupuesto</button>`:'<button class="btn ghost" type="button" data-act="close">Cancelar</button>'}</form>`);
+  $('#budf').addEventListener('submit',e=>{e.preventDefault();const a=numIn($('#bd-a').value),c=new FormData(e.target).get('c');
+    if(!(a>0)){$('#err').textContent='Escribe un importe mayor que cero.';return}if(!c||!CAT[c]){$('#err').textContent='Elige una categoría.';return}
+    state.budgets=state.budgets||{};state.budgets[c]=a;save();close();render();snack(ex?'Presupuesto guardado':`Presupuesto de ${f0(a)} para ${cat(c).n}`)})}
+function budAlert(c,m,before){const b=(state.budgets||{})[c];if(!b||m!==today().slice(0,7))return;const now=budSpent(c,m),p0=before/b*100,p1=now/b*100,n=cat(c).n;
+  if(p0<100&&p1>=100)toast(`<span>Te has pasado del presupuesto de ${esc(n)}: ${f(now)} de ${f0(b)}</span>`);
+  else if(p0<80&&p1>=80)toast(`<span>Llevas el ${Math.round(p1)} % del presupuesto de ${esc(n)}</span>`)}
 function ctx(){
   const st=streaks(),ms={};for(const t of state.tx)ms[t.d.slice(0,7)]=1;
   const cur=today().slice(0,7);let green=false,s20=false,s40=false;
@@ -1204,6 +1238,7 @@ function vHome(){
     <span class="bar"><i style="width:${lv.into/lv.need*100}%"></i></span><span class="lbl">${hint}</span></span>
   </button>
   ${wm&&state.tx.some(t=>t.d.slice(0,7)===wm)?`<button class="g card linkcard" data-wrap="${wm}"><span class="ci">${ic('cal2')}</span><span><b>Tu resumen de ${MES[+wm.slice(5)-1]}</b><small>${state.wrapSeen[wm]?'Vuelve a verlo':'Nuevo · +50 monedas al verlo'}</small></span>${ic('right')}</button>`:''}
+  ${(()=>{const L=budList(month);return L.length?`<section class="g card"><div class="h2"><h2>Presupuestos</h2><button data-tab="goals">Ver todos</button></div>${L.slice(0,3).map(x=>budRow(x,1)).join('')}</section>`:''})()}
   <section class="g card"><div class="h2"><h2>En qué gastas</h2></div>
     ${top.length?`<div class="rows">${top.map(([k,v],j)=>`<div class="row"><span>${cat(k).n}</span><span class="t"><i style="width:${v/mx*100}%;background:color-mix(in srgb,var(--blue) ${100-j*16}%,var(--acc2))"></i></span><span class="num">${f0(v)}</span></div>`).join('')}${rest?`<div class="row"><span>Resto</span><span class="t"><i style="width:${rest/mx*100}%;background:color-mix(in srgb,var(--blue) 30%,transparent)"></i></span><span class="num">${f0(rest)}</span></div>`:''}</div>`:'<p class="empty">Sin gastos este mes.</p>'}
   </section>
@@ -1278,6 +1313,7 @@ function vSettings(){return `<h3>Ajustes</h3>
 function vGoals(){
   const w=monday(today()),left=7-((pd(today()).getDay()+6)%7);
   return `<header class="top"><h1>Metas</h1>${GEAR}</header>
+  ${vBudgets(today().slice(0,7))}
   <section class="g card"><div class="h2"><h2>Retos de la semana</h2><span class="lbl">${left===1?'Último día':'Quedan '+left+' días'}</span></div>
   ${CH.map(h=>{const v=h.v(w),ok=state.ch[w+':'+h.id];return `<div class="ch ${ok?'done':''}"><span class="ci">${ic(h.i)}</span><div><div class="h2" style="margin:0"><b>${h.n}</b>${ok?'<span class="done-tag">Hecho</span>':`<span class="lbl">+${h.x} XP</span>`}</div><div class="bar"><i style="width:${Math.min(100,v/h.goal*100)}%"></i></div><small class="lbl">${Math.round(Math.min(v,h.goal)*100)/100} de ${h.goal} ${h.u}</small></div></div>`}).join('')}</section>
   <section class="g card"><div class="h2"><h2>Huchas</h2><button data-act="newgoal">Nueva</button></div>
@@ -1339,12 +1375,12 @@ function openTx(id,type){
   fm.addEventListener('submit',e=>{e.preventDefault();
     const a=numIn($('#tx-a').value),fd=new FormData(fm),d=$('#tx-d').value||today();
     if(!(a>0)){$('#err').textContent='Escribe un importe mayor que cero.';return}
-    const rec={t:fd.get('t'),a,c:fd.get('c')||'otros',n:$('#tx-n').value.trim(),d};
+    const rec={t:fd.get('t'),a,c:fd.get('c')||'otros',n:$('#tx-n').value.trim(),d};const bm=d.slice(0,7),bb=budSpent(rec.c,bm);
     if(t){Object.assign(t,rec);toast('Cambios guardados')}
     else{const rr=$('#tx-r')&&$('#tx-r').checked;const nt={id:nid(),ts:Date.now(),...rec};if(rr){const rid=nid();state.rec.push({id:rid,t:rec.t,a:rec.a,c:rec.c,n:rec.n||cat(rec.c).n,day:Math.min(pd(d).getDate(),31),last:d.slice(0,7)});nt.rec=rid}state.tx.push(nt);logToday();const k=today();state.xpDay[k]=(state.xpDay[k]||0)+1;
       for(const x in state.xpDay)if(x<addD(k,-7))delete state.xpDay[x];
       if(state.xpDay[k]<=10)grant(10,rec.t==='in'?'Ingreso anotado':'Gasto anotado');petReact={t:rec.t,a:rec.a,at:Date.now()};if(tab!=='home'){tab='home';scrollTo(0,0)}}
-    checkAll();save();close();render();
+    checkAll();save();close();render();if(rec.t==='out')budAlert(rec.c,bm,bb);
   });
 }
 function goalSheet(id){
@@ -1602,6 +1638,9 @@ document.addEventListener('click',e=>{
   else if(d.act==='export')exportBackup();
   else if(d.act==='import'){const f=$('#impf');if(f){f.value='';f.click()}}
   else if(d.act==='xlout')exportXlsx();
+  else if(d.act==='newbud')openBud();
+  else if(d.bud){if(tab!=='goals'){tab='goals';render();scrollTo(0,0)}openBud(d.bud)}
+  else if(d.budel){const n=cat(d.budel).n;if(state.budgets)delete state.budgets[d.budel];save();close();render();snack(`Presupuesto de ${n} quitado`)}
   else if(d.act==='newcat'){const pn=$('#ncat');if(pn){pn.hidden=!pn.hidden;if(!pn.hidden)setTimeout(()=>{$('#nc-n').focus();pn.scrollIntoView({block:'nearest',behavior:'smooth'})},50)}}
   else if(d.emo){const i=$('#nc-e');if(i)i.value=d.emo;document.querySelectorAll('.emosug button').forEach(x=>x.classList.toggle('on',x===b))}
   else if(d.act==='mkcat')mkCat();
