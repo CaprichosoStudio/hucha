@@ -744,10 +744,6 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .top .aibeta{margin-left:auto}
 .aidisc{margin:-4px 6px 12px;font-size:13px}
 .aihome .ci{background:linear-gradient(145deg,#f3e8ff,#dbeafe)!important;overflow:hidden}.aihome .ci img{width:34px;height:34px;object-fit:contain}
-.aiscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 14px;padding:2px 16px 6px;scrollbar-width:none}.aiscroll::-webkit-scrollbar{display:none}
-.aicard{flex:none;width:min(290px,80vw);scroll-snap-align:start;background:var(--glass2);border:1px solid var(--line);border-radius:20px;padding:14px;font-size:14px;line-height:1.4;box-shadow:0 2px 10px var(--sh)}
-.aicard>b{display:block;font-size:15px;margin-bottom:4px}.aicard p{margin:4px 0}.aicard .hb{padding:4px 0}.aicard .hb .ci{width:26px;height:26px;border-radius:8px}
-.aicard.r{border-color:color-mix(in srgb,var(--red) 45%,transparent)}.aicard.a{border-color:color-mix(in srgb,#ff9f0a 50%,transparent)}
 .aichat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .aim{display:flex;gap:8px;align-items:flex-end;max-width:100%}.aim.me{justify-content:flex-end}
 .aiav{width:34px;height:34px;border-radius:50%;background:var(--glass2);flex:none;object-fit:contain;box-shadow:0 2px 6px var(--sh)}
@@ -1814,15 +1810,10 @@ function aiAnswer(raw){const q=fold(raw).replace(/[¿?¡!.,]/g,' ').replace(/\s+
 /* ---------- pantalla ---------- */
 const aiBubble=m=>m.me?`<div class="aim me"><div class="aib">${esc(m.t)}</div></div>`:`<div class="aim"><img src="nerito.webp" alt="" width="34" height="34" class="aiav"><div class="aib">${m.h}${m.a&&m.a.length?`<div class="aiacts">${m.a.join('')}</div>`:''}${m.chips?`<div class="aichips">${m.chips.map(c=>`<button data-aiq="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div></div>`;
 function aiInit(){if(aiMsgs)return;const L=aiAlerts(),n=new Date().getHours(),hi=n<14?'¡Buenos días!':n<21?'¡Buenas tardes!':'¡Buenas noches!';
-  aiMsgs=[{h:`<p>${hi} Soy <b>Nerito</b> y me conozco tus cuentas de memoria. ${L.length?`Hoy tengo ${L.length===1?'un aviso':L.length+' avisos'} para ti: míralos arriba.`:'Todo está tranquilo por aquí.'} ¿Qué quieres saber?</p>`}]}
-function vAI(){aiInit();const L=aiAlerts(),T=aiTips().slice(0,3);
+  aiMsgs=[{h:`<p>${hi} Soy <b>Nerito</b> y me conozco tus cuentas de memoria. ${L.length?`Tengo ${L.length===1?'un aviso':L.length+' avisos'} para ti.`:'Todo está tranquilo por aquí.'} ¿Qué quieres saber?</p>`,chips:L.length?[`Ver ${L.length===1?'el aviso':'los avisos'}`,'Resumen de la semana']:['Resumen de la semana','Dame consejos']}]}
+function vAI(){aiInit();
   return `<header class="top"><button class="navb g" data-ai="back" aria-label="Volver">${ic('left')}</button><h1>Nerito</h1><span class="aibeta">IA · prueba</span></header>
   <p class="note aidisc">Versión de prueba: Nerito responde con reglas sobre los datos de este móvil, sin enviar nada fuera. Así se vería la versión con IA.</p>
-  <div class="aiscroll" role="list" aria-label="Lo que he visto">
-    <div class="aicard" role="listitem"><b>📅 Tu semana</b>${aiWeek()}</div>
-    ${L.length?L.slice(0,4).map(x=>`<div class="aicard ${x.lv}" role="listitem"><b>${x.lv==='r'?'🔴':x.lv==='a'?'🟡':'🔔'} ${esc(x.t)}</b><p>${x.d}</p></div>`).join(''):`<div class="aicard" role="listitem"><b>😌 Sin avisos</b><p>Ningún presupuesto en rojo ni gastos raros. Sigue así.</p></div>`}
-    ${T.map(x=>`<div class="aicard" role="listitem"><b>💡 ${esc(x.t)}</b><p>${x.d}</p>${x.b||''}</div>`).join('')}
-  </div>
   <section class="aichat" id="aimsgs" aria-live="polite">${aiMsgs.map(aiBubble).join('')}${aiBusy?'<div class="aim"><img src="nerito.webp" alt="" width="34" height="34" class="aiav"><div class="aib aityp"><i></i><i></i><i></i></div></div>':''}</section>
   <div class="aisug">${AIQ.map(c=>`<button data-aiq="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <form class="aicomp g" id="aiform"><input id="aiin" maxlength="200" autocomplete="off" placeholder="Pregúntale a Nerito…" aria-label="Pregunta para Nerito" enterkeyhint="send"><button type="submit" aria-label="Enviar">${ic('right')}</button></form>`}
