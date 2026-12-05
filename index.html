@@ -682,6 +682,7 @@ button.dl:active{background:var(--fill)}
 .pkeys button{width:76px;height:76px;border-radius:50%;background:var(--glass2);border:1px solid var(--edge);font:600 30px/1 -apple-system,"SF Pro Display","Inter",sans-serif;display:grid;place-items:center;box-shadow:0 4px 14px var(--sh)}
 .pkeys button:active{transform:scale(.94);background:var(--fill)}
 .pkeys button .ic{width:28px;height:28px}
+.faceid{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;margin:18px 0 10px;color:var(--blue);border:3px solid currentColor;animation:fpulse 1.6s ease-in-out infinite}.faceid .ic{width:38px;height:38px}@keyframes fpulse{50%{transform:scale(1.06);opacity:.7}}html.a-rm .faceid{animation:none}
 html.a-rm .onerito{animation:none}
 </style>
 </head>
@@ -2136,22 +2137,24 @@ const LK=K+'-lock';
 const getLock=()=>{try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}};
 async function hashPin(pin,salt){const s=salt+':'+pin;try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h=5381;for(const ch of s)h=((h*33)^ch.charCodeAt(0))>>>0;return 'x'+h.toString(16)}
-let pinBuf='',pinMode=null,pinFirst='',hiddenAt=0,bioOK=false,pinBusy=false;
+let pinBuf='',pinMode=null,pinFirst='',hiddenAt=0,bioOK=false,pinBusy=false,bioWait=false,bioBusy=false;
 (async()=>{try{bioOK=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){}})();
 function showLock(mode){pinMode=mode;pinBuf='';pinFirst='';let o=$('#lock');
   if(!o){o=document.createElement('div');o.id='lock';o.className='lock';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Código de Nerito');document.body.append(o)}
-  document.body.classList.add('lock-on');paintLock();const L=getLock();if(mode==='unlock'&&L&&L.cred&&bioOK)setTimeout(bioUnlock,350)}
+  const L=getLock();bioWait=mode==='unlock'&&!!(L&&L.cred&&window.PublicKeyCredential);document.body.classList.add('lock-on');paintLock();if(bioWait)bioUnlock()}
 function paintLock(msg,bad){const o=$('#lock');if(!o)return;const L=getLock(),bio=pinMode==='unlock'&&L&&L.cred&&window.PublicKeyCredential;
+  if(bioWait){o.innerHTML=`<div class="lkbox"><img src="nerito.webp" alt="" width="96" height="96"><h2>Nerito está cerrado</h2><p class="note" aria-live="assertive">Mira a tu iPhone para abrir con Face ID</p><span class="faceid" aria-hidden="true">${ic('lock')}</span><button class="linkb" data-pk="code">Usar código</button></div>`;return}
   const T=pinMode==='unlock'?['Nerito está cerrado','Escribe tu código']:pinMode==='set1'?['Elige un código','4 números que solo sepas tú']:['Repite el código','Para confirmarlo'];
   o.innerHTML=`<div class="lkbox"><img src="nerito.webp" alt="" width="96" height="96"><h2>${T[0]}</h2><p class="note" aria-live="assertive">${msg||T[1]}</p>
   <div class="pdots ${bad?'shake':''}" aria-label="${pinBuf.length} de 4 números">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'on':''}"></i>`).join('')}</div>
   <div class="pkeys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}">${n}</button>`).join('')}${bio?`<button data-pk="bio" aria-label="Usar Face ID o huella">${ic('lock')}</button>`:'<span></span>'}<button data-pk="0">0</button><button data-pk="del" aria-label="Borrar">⌫</button></div>
-  ${pinMode==='unlock'?'<button class="linkb" data-pk="forgot">¿Has olvidado el código?</button>':'<button class="linkb" data-pk="cancel">Cancelar</button>'}</div>`}
+  ${bio?'<button class="btn" data-pk="bio" style="max-width:280px;margin-top:14px">Abrir con Face ID</button>':''}${pinMode==='unlock'?'<button class="linkb" data-pk="forgot">¿Has olvidado el código?</button>':'<button class="linkb" data-pk="cancel">Cancelar</button>'}</div>`}
 function hideLock(){const o=$('#lock');if(o)o.remove();document.body.classList.remove('lock-on');pinMode=null;if(pendClose){const r=pendClose;pendClose=null;setTimeout(()=>closeSheet(r),300)}}
 async function pinKey(k){const L=getLock();
   if(k==='del'){pinBuf=pinBuf.slice(0,-1);paintLock();return}
   if(k==='cancel'){hideLock();openSettings();return}
   if(k==='bio'){bioUnlock();return}
+  if(k==='code'){bioWait=false;paintLock();return}
   if(k==='forgot'){paintLock('Sin el código no se puede abrir. Si borras la app perderás los datos que no tengas en una copia.');return}
   if(pinBusy||pinBuf.length>=4)return;pinBuf+=k;hap();paintLock();if(pinBuf.length<4)return;
   const p=pinBuf;pinBusy=true;
@@ -2165,8 +2168,10 @@ async function bioSet(on){const L=getLock();if(!L)return;if(!on){delete L.cred;l
   try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Nerito'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Nerito',displayName:'Nerito'},
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
     L.cred=b64(c.rawId);localStorage.setItem(LK,JSON.stringify(L));snack('Face ID o huella activados')}catch(e){snack('No se pudo activar. Puedes seguir usando el código')}openSettings()}
-async function bioUnlock(){const L=getLock();if(!L||!L.cred||pinMode!=='unlock')return;
-  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(L.cred)}],userVerification:'required',timeout:60000}});hideLock();hap('success')}catch(e){paintLock('Usa tu código')}}
+/* Face ID salta solo al abrir; si iOS lo cancela o falla, aparece el teclado del código con un botón para reintentar */
+async function bioUnlock(){const L=getLock();if(!L||!L.cred||pinMode!=='unlock'||bioBusy)return;bioBusy=true;
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(L.cred),transports:['internal']}],userVerification:'required',timeout:60000}});bioWait=false;hideLock();hap('success')}
+  catch(e){bioWait=false;if(pinMode==='unlock')paintLock('Escribe tu código o vuelve a probar Face ID')}finally{bioBusy=false}}
 function securityHTML(){const L=getLock();
   return `<div class="sgh">Seguridad</div><section class="g card slist">
   <label class="tog srow"><input type="checkbox" data-lock ${L?'checked':''}><span></span><div><b>Bloquear con código</b><br><small class="lbl">Pide un código de 4 números al abrir Nerito</small></div></label>
