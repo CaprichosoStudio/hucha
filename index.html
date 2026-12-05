@@ -739,6 +739,34 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .expg button{min-height:64px;border-radius:16px;background:var(--fill);font-weight:700;display:grid;place-items:center;gap:2px;font-size:15px}.expg button small{font-size:11px;color:var(--mute);font-weight:600}
 .trrow .ci{background:linear-gradient(145deg,#8e8e93,#636366)}
 .num.tr{color:var(--mute)}
+/* ---------- Nerito Intelligence (simulación) ---------- */
+.aibeta{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#bf5af2,var(--blue));border-radius:99px;padding:2px 8px;vertical-align:2px;margin-left:4px;letter-spacing:.02em}
+.top .aibeta{margin-left:auto}
+.aidisc{margin:-4px 6px 12px;font-size:13px}
+.aihome .ci{background:linear-gradient(145deg,#f3e8ff,#dbeafe)!important;overflow:hidden}.aihome .ci img{width:34px;height:34px;object-fit:contain}
+.aichat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.aim{display:flex;gap:8px;align-items:flex-end;max-width:100%}.aim.me{justify-content:flex-end}
+.aiav{width:34px;height:34px;border-radius:50%;background:var(--glass2);flex:none;object-fit:contain;box-shadow:0 2px 6px var(--sh)}
+.aib{background:var(--glass2);border-radius:20px 20px 20px 6px;padding:10px 14px;font-size:15px;line-height:1.45;box-shadow:0 2px 8px var(--sh);max-width:min(86%,520px);min-width:0;animation:aiin .25s ease}
+.aim.me .aib{background:var(--blue);color:#fff;border-radius:20px 20px 6px 20px}
+.aib p{margin:0 0 6px}.aib p:last-child{margin-bottom:0}.aib ul{margin:4px 0 6px;padding-left:18px}.aib li{margin:2px 0}
+.aib .kpis{margin:8px 0}.aib .kpis>div{background:var(--fill)}.aib .hb .ci{width:26px;height:26px;border-radius:8px}.aib .hb .ci svg{width:14px;height:14px}.aib .hb{padding:4px 0}
+@keyframes aiin{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.aib{animation:none}}
+.aityp{display:flex;gap:5px;padding:14px 16px}.aityp i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:aidot 1s infinite}.aityp i:nth-child(2){animation-delay:.15s}.aityp i:nth-child(3){animation-delay:.3s}
+@keyframes aidot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.aiacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.aiact{min-height:38px;padding:0 14px;border-radius:99px;background:var(--blue);color:#fff;font-weight:700;font-size:14px}
+.aitip{border-left:3px solid var(--blue);padding:2px 0 2px 10px;margin:6px 0 10px}.aitip.r{border-color:var(--red)}.aitip.a{border-color:#ff9f0a}.aitip p{margin:2px 0 4px}
+.aichips,.aisug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.aisug{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 10px;padding:2px 16px;scrollbar-width:none}.aisug::-webkit-scrollbar{display:none}
+.aichips button,.aisug button{flex:none;min-height:36px;padding:0 12px;border-radius:99px;background:var(--fill);border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--blue)}
+.aisug button{background:var(--glass2)}
+.aichips button{max-width:100%;white-space:normal;text-align:left;padding:6px 12px;height:auto}
+.aicomp{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:99px;z-index:5;margin-bottom:8px}
+.aicomp input{flex:1;min-width:0;border:0;background:none;font-size:16px;height:40px;color:var(--ink);outline:none}
+.aicomp button{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.aicomp:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 40%,transparent)}
 </style>
 </head>
 <body>
@@ -1656,6 +1684,154 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='tx-rf'){const w=$('#tx-rew');if(w)w.hidden=!t.value}
 });
 
+/* =====================================================================
+   NERITO INTELLIGENCE (SIMULACIÓN): responde con reglas y plantillas
+   sobre los datos del propio dispositivo. No llama a ninguna API.
+   ===================================================================== */
+let aiMsgs=null,aiBusy=false,aiPrev='home';
+const AIQ=['¿Cuánto he gastado este mes?','¿En qué gasto más?','Resumen de la semana','¿Cómo acabaré el mes?','¿Puedo permitirme algo de 300 €?','Quiero ahorrar 1.000 € para el verano','Dame consejos','¿Cuánto pago en suscripciones?','¿Cuáles son mis hábitos?','¿Cuánto llevo en restaurantes?'];
+let MESF_=null;const MESF={findIndex:fn=>(MESF_=MESF_||MES.map(m=>fold(m))).findIndex(fn)};
+const aiF=v=>f(v).replace(',00 €',' €');
+function aiNum(q){const m=String(q).replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2').match(/(\d+(?:[.,]\d{1,2})?)\s*(k|mil)?\b/i);if(!m)return 0;let v=parseFloat(m[1].replace(',','.'));if(m[2])v*=1000;return v}
+function aiPeriod(q){const t=today(),cm=t.slice(0,7),y=+t.slice(0,4);
+  if(/\bhoy\b/.test(q))return{a:t,b:t,l:'hoy'};if(/\bayer\b/.test(q)){const d=addD(t,-1);return{a:d,b:d,l:'ayer'}}
+  if(/semana pasada/.test(q)){const m=addD(monday(t),-7);return{a:m,b:addD(m,6),l:'la semana pasada'}}
+  if(/(esta|la) semana|semanal/.test(q))return{a:monday(t),b:t,l:'esta semana'};
+  if(/mes pasado|ultimo mes|anterior/.test(q)){const m=shiftM(cm,-1);return{a:m+'-01',b:dayIn(m,31),l:'el mes pasado'}}
+  const n=q.match(/ultimos (\d+) meses/);if(n){const k=+n[1];return{a:shiftM(cm,1-k)+'-01',b:t,l:`los últimos ${k} meses`}}
+  if(/ano pasado/.test(q))return{a:(y-1)+'-01-01',b:(y-1)+'-12-31',l:`el año ${y-1}`};
+  if(/(este|el|al|del) ano|anual|en lo que va de ano/.test(q))return{a:y+'-01-01',b:t,l:'este año'};
+  const mi=MESF.findIndex(m=>new RegExp('\\b'+m+'\\b').test(q));if(mi>=0){let yy=y;if(mi+1>+cm.slice(5))yy--;const m=yy+'-'+pad(mi+1);return{a:m+'-01',b:dayIn(m,31),l:`en ${MES[mi]}`}}
+  return{a:cm+'-01',b:t,l:'este mes',def:1}}
+function aiCatX(q,ty){for(const [k,c] of Object.entries(CAT)){if(ty&&c.t!==ty)continue;const n=fold(c.n);if(n.length>2&&(q.includes(n)||q.includes(n.replace(/s$/,''))))return k}return null}
+function aiCat(q,ty){const x=aiCatX(q,ty);if(x)return x;
+  const SY=[[/comer fuera|restaurant|bares?\b|cenas?\b|cafes?\b/,'comida'],[/super|compra de casa|mercadona|lidl|carrefour/,'super'],[/coche|gasolina|transporte|metro|bus\b|taxi|uber/,'transporte'],[/casa|alquiler|luz|agua|hogar/,'casa'],[/ocio|cine|fiesta|planes/,'ocio'],[/ropa|compras|amazon/,'compras'],[/salud|farmacia|medic/,'salud'],[/suscrip|netflix|spotify|plataformas/,'subs'],[/nomina|sueldo|salario/,'nomina'],[/deuda|prestamo|cuota/,'deudas']];
+  for(const [r,k] of SY)if(r.test(q)&&CAT[k]&&(!ty||CAT[k].t===ty))return k;return null}
+function aiConcept(q){const W=q.split(/[^a-z0-9ñ]+/).filter(w=>w.length>=4&&!/^(cuanto|cuanta|gastado|gastos|gasto|este|esta|mes|semana|llevo|pasado|pasada|ano|todo|hecho|para|sobre|dime|quiero|ahora)$/.test(w));
+  for(const w of W){const L=state.tx.filter(t=>fold(t.n).includes(w));if(L.length)return{w,L}}return null}
+const aiBars=(E,tot)=>{const mx=E.length?E[0][1]:1;return E.map(([k,v])=>`<div class="hb"><span class="ci" style="background:${cat(k).c}">${catIc(k)}</span><span><span class="nm"><span>${esc(cat(k).n)}</span><span class="lbl">${tot?Math.round(v/tot*100)+' %':''}</span></span><span class="tr"><i style="width:${(v/mx*100).toFixed(1)}%;background:${cat(k).c}"></i></span></span><span class="rt">${f0(v)}</span></div>`).join('')};
+const aiBtn=(l,attr)=>`<button class="aiact" ${attr}>${l}</button>`;
+function byCat(R,ty){const by={};for(const t of state.tx)if(t.t===ty&&inR(t.d,R))by[t.c]=(by[t.c]||0)+t.a;return Object.entries(by).sort((a,b)=>b[1]-a[1])}
+function avgSave(){const cm=today().slice(0,7);let s=0,n=0;for(let k=1;k<=3;k++){const m=shiftM(cm,-k),x=monthSum(m);if(x.i||x.o){s+=x.i-x.o;n++}}return n?s/n:0}
+function catAvg(k,months=3){const cm=today().slice(0,7);let s=0,n=0;for(let i=1;i<=months;i++){const m=shiftM(cm,-i);if(state.tx.some(t=>t.d.slice(0,7)===m)){n++;s+=budSpent(k,m)}}return n?s/n:0}
+
+/* ---------- insights: alertas, hábitos, consejos ---------- */
+function aiAlerts(){const L=[],t=today(),cm=t.slice(0,7),day=+t.slice(8),dim=+dayIn(cm,31).slice(8);
+  for(const x of budList(cm)){if(x.pc>=100)L.push({lv:'r',t:`Te has pasado en ${cat(x.k).n}`,d:`${f(x.sp)} de ${f0(x.b)}. Si frenas aquí, el resto del mes sigue en verde.`});
+    else if(x.pc>=80)L.push({lv:'a',t:`${cat(x.k).n} al ${Math.round(x.pc)} %`,d:`Te quedan ${f(x.b-x.sp)} y faltan ${dim-day} días: unos ${f((x.b-x.sp)/Math.max(1,dim-day))} al día.`});
+    else if(x.pc>day/dim*100+25&&x.sp>20)L.push({lv:'a',t:`${cat(x.k).n} va rápido`,d:`Llevas el ${Math.round(x.pc)} % del presupuesto y solo ha pasado el ${Math.round(day/dim*100)} % del mes.`})}
+  const F=fcMonth();if(F.bal<0)L.push({lv:'r',t:'Este mes puedes acabar en negativo',d:`Calculo que gastarás ${f0(F.out)} e ingresarás ${f0(F.inc)}: te faltarían ${f0(-F.bal)}.`});
+  for(const [k,v] of byCat({a:cm+'-01',b:t},'out')){const av=catAvg(k);if(av>20&&v>av*1.3&&v-av>25)L.push({lv:'a',t:`Más ${cat(k).n.toLowerCase()} de lo normal`,d:`Llevas ${f0(v)} y tu media es ${f0(av)} al mes.`});if(L.length>8)break}
+  for(const r of state.rec)for(const d of recOcc(r,addD(t,1),addD(t,3)))if(r.t==='out'&&r.a>=30)L.push({lv:'i',t:`${r.n}: ${f(r.a)} ${d===addD(t,1)?'mañana':'el '+dLbl(d)}`,d:`Se anota solo de ${esc(acc(r.ac).n)}. Saldo ahora: ${f0(acBal(r.ac))}.`});
+  for(const a of accts())if(acBal(a.id)<0&&a.ty!=='tarjeta')L.push({lv:'r',t:`${a.n} está en negativo`,d:`Saldo ${sg(acBal(a.id))}. Puedes hacer un traspaso desde otra cuenta.`});
+  for(const g of state.goals)if(g.dl&&g.s<g.t){const days=(pd(g.dl)-pd(t))/864e5,need=(g.t-g.s)/Math.max(1,days/30.44),sv=avgSave();if(days>0&&sv>0&&need>sv)L.push({lv:'a',t:`${g.n} no llega a tiempo`,d:`Necesitas ${f0(need)} al mes y ahorras unos ${f0(sv)}. Mueve la fecha o sube el ritmo.`})}
+  const sm=state.tx.filter(x=>x.t==='out'&&x.d.slice(0,7)===cm&&x.a<6);if(sm.length>=8)L.push({lv:'i',t:`${sm.length} gastos pequeños este mes`,d:`Suman ${f(sm.reduce((s,x)=>s+x.a,0))}. Los cafés y caprichos también cuentan.`});
+  return L}
+function aiHabits(){const R={a:addD(today(),-89),b:today()},O=state.tx.filter(t=>t.t==='out'&&inR(t.d,R));if(O.length<5)return null;
+  const W=[0,0,0,0,0,0,0];for(const t of O)W[(pd(t.d).getDay()+6)%7]+=t.a;const wd=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'],mi=W.indexOf(Math.max(...W)),we=W[5]+W[6],tot=W.reduce((a,b)=>a+b,0);
+  const fr=new Map();for(const t of O){const k=fold(t.n||cat(t.c).n);const x=fr.get(k)||{n:t.n||cat(t.c).n,k:0,v:0};x.k++;x.v+=t.a;fr.set(k,x)}const top=[...fr.values()].sort((a,b)=>b.k-a.k)[0];
+  const days=new Set(O.map(t=>t.d)).size,avg=tot/O.length,big=[...O].sort((a,b)=>b.a-a.a)[0];
+  return{mi:wd[mi],wePc:Math.round(we/tot*100),top,days,avg,big,n:O.length,free:90-days}}
+function aiTips(){const T=[],cm=today().slice(0,7);
+  const subs=state.rec.filter(r=>r.t==='out'&&!r.off&&!recDone(r)&&(r.c==='subs'||/netflix|spotify|hbo|disney|prime|gym|gimnasio|icloud/i.test(r.n))),sm=subs.reduce((s,r)=>s+recMonthly(r),0);
+  if(sm>0)T.push({t:'Revisa tus suscripciones',d:`Pagas ${f(sm)} al mes en ${subs.length} ${subs.length===1?'suscripción':'suscripciones'} (${f0(sm*12)} al año). Quitar una que no uses es ahorro fácil.`,b:aiBtn('Ver recurrentes','data-fa="recs"')});
+  const E=byCat({a:shiftM(cm,-3)+'-01',b:dayIn(shiftM(cm,-1),31)},'out').filter(([k])=>!['casa','deudas'].includes(k));if(E.length){const [k,v]=E[0],m=v/3,cut=Math.round(m*.15/5)*5||5;
+    T.push({t:`Recorta un poco ${cat(k).n.toLowerCase()}`,d:`Es donde más gastas (aparte de casa): unos ${f0(m)} al mes. Bajarlo un 15 % son ${f0(cut)} al mes y ${f0(cut*12)} al año.`,b:(state.budgets||{})[k]?'':aiBtn(`Presupuesto de ${f0(Math.round(m*.85/10)*10)}`,`data-ai="bud:${k}:${Math.round(m*.85/10)*10}"`)})}
+  const H=aiHabits();if(H&&H.wePc>=40)T.push({t:'Ojo con los fines de semana',d:`El ${H.wePc} % de tu gasto variable cae en sábado y domingo. Planear el finde con un tope ayuda mucho.`});
+  const sv=avgSave(),inc=varAvg().i+state.rec.filter(r=>r.t==='in'&&!r.off).reduce((s,r)=>s+recMonthly(r),0);
+  if(inc>0){const rate=sv/inc;if(rate<.1)T.push({t:'Págate primero',d:`Ahorras alrededor del ${Math.max(0,Math.round(rate*100))} % de lo que ingresas. Prueba a apartar un 10 % (${f0(inc*.1)}) nada más cobrar, con un traspaso a una cuenta de ahorro.`,b:aiBtn('Hacer traspaso','data-fa="trf"')});
+    else T.push({t:'Vas bien ahorrando',d:`Guardas cerca del ${Math.round(rate*100)} % de lo que ingresas (${f0(sv)} al mes). Si lo metes en una hucha con fecha, verás cuándo llegas.`,b:aiBtn('Nueva hucha','data-act="newgoal"')})}
+  const D=state.debts.filter(x=>x.k==='owe'&&+x.r>0).map(x=>({x,c:debtCalc(x)})).filter(z=>z.c.left>0).sort((a,b)=>b.x.r-a.x.r)[0];
+  if(D)T.push({t:`Amortiza ${D.x.n}`,d:`Es tu deuda con más interés (${String(D.x.r).replace('.',',')} %). Cada euro que adelantas ahí te ahorra intereses: quedan ${f0(D.c.ti)} por pagar.`,b:aiBtn('Ver deuda',`data-fa="dview:${esc(D.x.id)}"`)});
+  if(!Object.keys(state.budgets||{}).length)T.push({t:'Pon un par de presupuestos',d:'Con un límite en tus 2 categorías más altas te aviso al llegar al 80 % y al pasarte.',b:aiBtn('Crear presupuesto','data-act="newbud"')});
+  return T}
+function aiWeek(){const t=today(),a=monday(t),L=daysR({a,b:t}),pa=addD(a,-7),pb=addD(pa,L-1),A=sumR({a,b:t}),B=sumR({a:pa,b:pb}),E=byCat({a,b:t},'out'),big=state.tx.filter(x=>x.t==='out'&&inR(x.d,{a,b:t})).sort((x,y)=>y.a-x.a)[0];
+  const noSpend=[...Array(L)].map((_,i)=>addD(a,i)).filter(d=>!state.tx.some(x=>x.t==='out'&&x.d===d)).length;
+  return `<p><b>Tu semana hasta hoy</b> (${L} ${L===1?'día':'días'}): has gastado <b>${aiF(A.o)}</b>${B.o?`, ${A.o>B.o?`${f0(A.o-B.o)} más`:`${f0(B.o-A.o)} menos`} que a estas alturas de la semana pasada`:''}.${A.i?` Han entrado ${aiF(A.i)}.`:''}</p>
+  ${E.length?`<p>Donde más: <b>${esc(cat(E[0][0]).n)}</b> (${f0(E[0][1])}).${big?` El gasto más grande fue «${esc(big.n||cat(big.c).n)}», ${aiF(big.a)}.`:''}</p>${aiBars(E.slice(0,4),A.o)}`:''}
+  <p>${noSpend?`Has tenido <b>${noSpend} ${noSpend===1?'día':'días'} sin gastar</b>. ¡Así me gusta!`:'Has gastado todos los días: ¿probamos un día sin gastar?'}</p>`}
+function aiMonth(m){m=m||today().slice(0,7);const cur=m===today().slice(0,7),R={a:m+'-01',b:cur?today():dayIn(m,31)},S=sumR(R),P=sumR({a:shiftM(m,-1)+'-01',b:dayIn(shiftM(m,-1),cur?+today().slice(8):31)}),E=byCat(R,'out'),F=cur?fcMonth():null,rate=S.i>0?Math.round((S.i-S.o)/S.i*100):0;
+  return `<p><b>${cur?'Tu mes hasta hoy':'Resumen de '+mLbl(m)}</b>: entran ${aiF(S.i)}, salen ${aiF(S.o)}, ${S.i-S.o>=0?`te quedan <b>${aiF(S.i-S.o)}</b> (${rate} % ahorrado)`:`vas <b>${aiF(S.o-S.i)} por debajo</b>`}.</p>
+  ${P.o&&Math.abs(S.o-P.o)/P.o<3?`<p>Frente al mes anterior ${cur?'a la misma altura ':''}has gastado ${S.o>P.o?`un <b>${Math.round((S.o-P.o)/P.o*100)} % más</b>`:`un <b>${Math.round((P.o-S.o)/P.o*100)} % menos</b>`}.</p>`:''}
+  ${E.length?aiBars(E.slice(0,5),S.o):''}${F?`<p>Si sigues así, acabarás el mes con <b>${sg0(F.bal)}</b>.</p>`:''}`}
+
+/* ---------- motor de respuestas ---------- */
+function aiAnswer(raw){const q=fold(raw).replace(/[¿?¡!.,]/g,' ').replace(/\s+/g,' ').trim(),P=aiPeriod(q),amt=aiNum(raw),A=[];
+  if(!state.tx.length&&!/hola|ayuda|que puedes/.test(q))return{h:'<p>Aún no tienes movimientos, así que no puedo sacar mucho. Apunta tus gastos de unos días y pregúntame otra vez.</p>',a:[aiBtn('Añadir gasto','data-add="out"')]};
+  if(/^(hola|buenas|hey|que tal|buenos dias|buenas tardes)\b/.test(q))return{h:`<p>¡Hola! Soy Nerito 🐷. Me sé todos tus movimientos de memoria: pregúntame cuánto gastas, cómo acabarás el mes, si puedes permitirte algo o cómo llegar a un objetivo.</p>`};
+  if(/que (puedes|sabes) hacer|ayuda|como funcionas/.test(q))return{h:`<p>Puedo:</p><ul><li>Decirte cuánto gastas o ingresas, por categoría, concepto o fechas.</li><li>Hacerte resúmenes de la semana y del mes.</li><li>Predecir cómo acabarás el mes y el año.</li><li>Darte consejos y avisarte de cosas raras.</li><li>Simular una compra o un objetivo de ahorro.</li></ul>`};
+  /* simulador de compras */
+  if(/(puedo permitir|me puedo (comprar|permitir|gastar)|si (me )?compro|si gasto|comprarme|capricho|me lo compro|deberia comprar)/.test(q)){
+    if(!amt)return{h:'<p>¿De cuánto sería? Dime por ejemplo «¿puedo permitirme unas zapatillas de 120 €?».</p>'};
+    const F=fcMonth(),after=F.bal-amt,sv=avgSave(),tot=totBal(),ns=Object.values((state.budgets||{})).length,wk=sv>0?Math.ceil(amt/(sv/4.345)):0;
+    const ok=after>=0&&tot-amt>0,thing=(raw.match(/(?:unas?|un|el|la|los|las)\s+([^0-9€]{3,40}?)\s+(?:de|por|que cuesta)\s+\d/i)||[])[1];
+    return{h:`<p>${ok?(after>F.bal*.5?'✅ <b>Sí, sin problema.</b>':'🟡 <b>Puedes, pero va justo.</b>'):'🔴 <b>Ahora mismo no te lo recomiendo.</b>'}</p>
+    <div class="kpis"><div><small>Te quedaría este mes</small><b class="${after<0?'out':''}">${sg0(after)}</b></div><div><small>Saldo total después</small><b>${sg0(tot-amt)}</b></div></div>
+    <p>${thing?`Comprar ${esc(thing.trim())} `:'Gastar '}${aiF(amt)} es el ${F.inc>0?Math.round(amt/F.inc*100):'—'} % de lo que ingresas este mes.${sv>0?` Con tu ritmo de ahorro (${f0(sv)} al mes) lo recuperas en unas <b>${wk} ${wk===1?'semana':'semanas'}</b>.`:''}</p>
+    ${!ok&&sv>0?`<p>Si lo quieres de verdad, guardando ${f0(Math.ceil(amt/3))} al mes lo tienes en 3 meses.</p>`:''}`,a:[aiBtn(ok?'Anotar el gasto':'Crear hucha para esto',ok?'data-add="out"':`data-ai="goal:${amt}:3:${esc((thing||'Capricho').trim().slice(0,30))}"`)]}}
+  /* simulador de objetivos */
+  if(/(ahorrar|juntar|reunir|objetivo|meta)\b/.test(q)&&amt){const t=today();let mo=0;const mm=q.match(/en (\d+) (mes|meses|ano|anos)/);if(mm)mo=+mm[1]*(mm[2].startsWith('a')?12:1);
+    else{const mi=MESF.findIndex(m=>q.includes(m));const vi=/verano|vacaciones/.test(q)?6:/navidad/.test(q)?11:/semana santa|primavera/.test(q)?3:-1;const tm=mi>=0?mi:vi;if(tm>=0){const now=pd(t);mo=(tm-now.getMonth()+12)%12||12}}
+    if(!mo)mo=12;const per=amt/mo,sv=avgSave(),dl=ds(new Date(pd(t).getFullYear(),pd(t).getMonth()+mo,1)),name=(raw.match(/para (?:el |la |un |una )?([a-záéíóúñ ]{3,25})/i)||[])[1];
+    return{h:`<p>Para juntar <b>${aiF(amt)}</b> en ${mo===1?'1 mes':mo+' meses'} (hacia ${MES[pd(dl).getMonth()]} de ${dl.slice(0,4)}) necesitas <b>${f0(Math.ceil(per))} al mes</b>, unos ${f0(Math.ceil(per/4.345))} a la semana.</p>
+    <p>${sv>0?(per<=sv?`Ahorras unos ${f0(sv)} al mes, así que <b>es realista</b> 💪.`:`Ahorras unos ${f0(sv)} al mes: te faltarían ${f0(per-sv)} al mes. Podrías alargar el plazo a ${Math.ceil(amt/sv)} meses o recortar en lo que más gastas.`):'Ahora mismo no te sobra dinero a final de mes, así que habría que recortar algo para llegar.'}</p>`,
+    a:[aiBtn('Crear la hucha',`data-ai="goal:${amt}:${mo}:${esc((name&&!/verano|navidad/i.test(name)?name:(name||'Mi objetivo')).trim().slice(0,30))}"`)]}}
+  if(/resumen|como (me )?ha ido|como voy/.test(q)){if(/semana/.test(q))return{h:aiWeek()};const mi=MESF.findIndex(m=>q.includes(m));if(/mes pasado/.test(q))return{h:aiMonth(shiftM(today().slice(0,7),-1))};if(mi>=0){const p=aiPeriod(q);return{h:aiMonth(p.a.slice(0,7))}}return{h:aiMonth(),a:[aiBtn('Ver estadísticas','data-fa="stats"')]}}
+  if(/acabar|acabare|fin de mes|final de mes|previs|predic|cuanto ahorrare|terminare|me quedara/.test(q)){
+    if(/ano/.test(q)){const y=today().slice(0,4),S=sumR({a:y+'-01-01',b:today()}),N=fcNext(12-+today().slice(5,7)),F=fcMonth(),rest=N.reduce((s,x)=>s+x.bal,0),tot=S.i-S.o+(F.bal-(F.i-F.o))+rest;
+      return{h:`<p>En lo que va de año llevas <b>${sg0(S.i-S.o)}</b> de ahorro. Si sigues igual, cerrarás ${y} con unos <b>${sg0(tot)}</b> ahorrados y un saldo total de <b>${sg0(N.length?N[N.length-1].s:F.tot)}</b>.</p>`,a:[aiBtn('Ver previsión','data-fa="stats"')]}}
+    const F=fcMonth();return{h:`<p>Calculo que acabarás ${MES[+today().slice(5,7)-1]} con <b>${sg0(F.bal)}</b> ${F.bal>=0?'de sobra':'en contra'}.</p><div class="kpis"><div><small>Ingresos previstos</small><b class="in">${f0(F.inc)}</b></div><div><small>Gastos previstos</small><b class="out">${f0(F.out)}</b></div></div>
+    <p>Llevas ${f0(F.o)} gastados, faltan ${f0(F.ro)} de recurrentes y unos ${f0(F.vo)} de gasto del día a día para los ${F.left} días que quedan. Saldo total previsto: <b>${sg0(F.tot)}</b>.</p>`,a:[aiBtn('Próximos 6 meses','data-fa="stats"')]}}
+  if(/consejo|recomienda|recomendacion|ahorrar mas|como ahorro|ayudame a ahorrar|mejorar/.test(q)){const T=aiTips();return{h:T.length?T.map(x=>`<div class="aitip"><b>${esc(x.t)}</b><p>${x.d}</p>${x.b||''}</div>`).join(''):'<p>Lo estás haciendo muy bien. Sigue apuntando y te iré avisando.</p>'}}
+  if(/alerta|aviso|algo raro|preocup|problema/.test(q)){const L=aiAlerts();return{h:L.length?L.map(x=>`<div class="aitip ${x.lv}"><b>${esc(x.t)}</b><p>${x.d}</p></div>`).join(''):'<p>Todo en orden: ningún presupuesto en rojo ni gastos raros. 😌</p>'}}
+  if(/habito|costumbre|patron|como gasto|en que dia/.test(q)){const H=aiHabits();if(!H)return{h:'<p>Necesito unos cuantos gastos más para ver tus hábitos.</p>'};
+    return{h:`<p>En los últimos 90 días:</p><ul><li>Gastas más los <b>${H.mi}</b>, y el <b>${H.wePc} %</b> cae en fin de semana.</li><li>Lo que más repites: <b>${esc(H.top.n)}</b> (${H.top.k} veces, ${f0(H.top.v)}).</li><li>Tu gasto medio es de <b>${aiF(H.avg)}</b> por movimiento, ${H.n} en total.</li><li>Has tenido <b>${H.free} días sin gastar</b>.</li><li>El gasto más grande: «${esc(H.big.n||cat(H.big.c).n)}», ${aiF(H.big.a)}.</li></ul>`}}
+  if(/suscrip|netflix|spotify|fijos|recurrente/.test(q)){const su=/suscrip|netflix|spotify/.test(q),R_=state.rec.filter(r=>r.t==='out'&&!r.off&&!recDone(r)&&(!su||r.c==='subs'||/netflix|spotify|hbo|disney|prime|gym|gimnasio|icloud|movil|internet/i.test(r.n))),m=R_.reduce((s,r)=>s+recMonthly(r),0);
+    if(su&&!R_.length){const L=state.tx.filter(t=>t.t==='out'&&t.c==='subs'&&t.d>=addD(today(),-62));const v=L.reduce((a,t)=>a+t.a,0);return{h:L.length?`<p>No tienes suscripciones como recurrentes, pero en los últimos 2 meses has pagado <b>${aiF(v)}</b> en Suscripciones:</p><ul>${L.slice(0,6).map(t=>`<li>${esc(t.n||'Suscripción')}: ${aiF(t.a)}</li>`).join('')}</ul><p>Si las creas como recurrentes, te las anoto solas y te aviso antes de cada cobro.</p>`:'<p>No veo suscripciones. ¡Mejor para tu hucha!</p>',a:[aiBtn('Crear recurrente','data-fa="recnew"')]}}
+    return{h:R_.length?`<p>Tienes <b>${R_.length} ${su?(R_.length===1?'suscripción':'suscripciones'):(R_.length===1?'gasto fijo':'gastos fijos')}</b> que suman <b>${aiF(m)} al mes</b> (${f0(m*12)} al año):</p><ul>${R_.sort((a,b)=>recMonthly(b)-recMonthly(a)).slice(0,8).map(r=>`<li>${esc(r.n)}: ${aiF(r.a)} · ${freqTxt(r).toLowerCase()}</li>`).join('')}</ul>`:'<p>No tienes gastos fijos apuntados. Si pagas alguna suscripción, créala como recurrente y te la anoto sola.</p>',a:[aiBtn('Ver recurrentes','data-fa="recs"')]}}
+  if(/deuda|prestamo|debo|me deben/.test(q)){const D=state.debts;if(!D.length)return{h:'<p>No tienes deudas ni préstamos apuntados. ¡Bien!</p>',a:[aiBtn('Apuntar una','data-fa="dnew"')]};
+    return{h:`<ul>${D.map(x=>{const c=debtCalc(x),e=debtEnd(x,c);return `<li><b>${esc(x.n)}</b>: ${x.k==='owe'?'debes':'te deben'} ${aiF(c.left)}${e?`, acabas hacia ${e}`:''}${x.k==='owe'&&c.ti?` (quedan ${f0(c.ti)} de intereses)`:''}.</li>`}).join('')}</ul>`}}
+  if(/saldo|cuanto tengo|dinero tengo|cuentas|banco/.test(q))return{h:`<p>Tienes <b>${sg(totBal())}</b> entre todas tus cuentas:</p><ul>${accts().map(a=>`<li>${esc(a.n)}: ${sg(acBal(a.id))}</li>`).join('')}</ul>`};
+  if(/compar|respecto|que el mes pasado|vs/.test(q))return{h:aiMonth(),a:[aiBtn('Ver comparativas','data-fa="stats"')]};
+  if(/en que gasto|donde (se va|gasto)|gasto mas|mas gasto|categoria/.test(q)){const E=byCat(P,'out'),tot=E.reduce((s,x)=>s+x[1],0);
+    return{h:E.length?`<p>${P.l[0].toUpperCase()+P.l.slice(1)} lo que más se lleva es <b>${esc(cat(E[0][0]).n)}</b>, con ${aiF(E[0][1])} (${Math.round(E[0][1]/tot*100)} %).</p>${aiBars(E.slice(0,5),tot)}`:`<p>No hay gastos ${P.l}.</p>`}}
+  const isIn=/ingres|cobr|gane|ganado|entrado|nomina|sueldo/.test(q)&&!/gast/.test(q);
+  if(isIn||/gast|pague|pagado|llevo|cuanto/.test(q)){const ty=isIn?'in':'out',kx=aiCatX(q,ty),C0=kx?null:aiConcept(q),k=kx||(C0?null:aiCat(q,ty)),C=k?null:C0;let L=state.tx.filter(t=>t.t===ty&&inR(t.d,P));
+    if(k)L=L.filter(t=>t.c===k);else if(C)L=L.filter(t=>fold(t.n).includes(C.w));const s=L.reduce((a,t)=>a+t.a,0),what=k?` en ${cat(k).n.toLowerCase()}`:C?` en «${esc(C.w)}»`:'';
+    const pr=prevR(P),ps=state.tx.filter(t=>t.t===ty&&inR(t.d,pr)&&(!k||t.c===k)&&(!C||fold(t.n).includes(C.w))).reduce((a,t)=>a+t.a,0);
+    if(!s&&C){const last=state.tx.filter(t=>fold(t.n).includes(C.w)).sort((x,y)=>y.d.localeCompare(x.d))[0];return{h:`<p>No veo nada en «${esc(C.w)}» ${P.l}.${last?` La última vez fue el ${dLbl(last.d)}: ${esc(last.n)}, ${aiF(last.a)}.`:''}</p>`}}
+    let h=`<p>${P.l[0].toUpperCase()+P.l.slice(1)} ${ty==='in'?'has ingresado':'has gastado'}${what} <b>${aiF(s)}</b>${L.length?` en ${L.length} ${L.length===1?'movimiento':'movimientos'}`:''}.${ps?` En el periodo anterior fueron ${aiF(ps)} (${s>=ps?'+':'−'}${Math.abs(Math.round((s-ps)/ps*100))} %).`:''}</p>`;
+    if(k&&ty==='out'){const b=budEff(k,today().slice(0,7));if(b&&P.def)h+=`<p>Tu presupuesto es de ${f0(b)}: te quedan ${sg(b-s)}.</p>`;else if(!b&&s>0)A.push(aiBtn('Ponerle presupuesto',`data-ai="bud:${k}:${Math.ceil(s/10)*10}"`))}
+    if(!k&&!C&&ty==='out'){const E=byCat(P,'out');if(E.length)h+=aiBars(E.slice(0,4),s)}
+    if(L.length&&L.length<=6&&(k||C))h+=`<ul>${[...L].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>`<li>${dLbl(t.d)} · ${esc(t.n||cat(t.c).n)}: ${aiF(t.a)}</li>`).join('')}</ul>`;
+    return{h,a:A}}
+  return{h:`<p>Mmm, esa todavía no me la sé 🤔. Prueba a preguntarme algo como:</p>`,chips:['¿Cuánto he gastado en restaurantes este mes?','¿Cómo acabaré el mes?','Dame consejos','¿Puedo permitirme algo de 150 €?']}}
+
+/* ---------- pantalla ---------- */
+const aiBubble=m=>m.me?`<div class="aim me"><div class="aib">${esc(m.t)}</div></div>`:`<div class="aim"><img src="nerito.webp" alt="" width="34" height="34" class="aiav"><div class="aib">${m.h}${m.a&&m.a.length?`<div class="aiacts">${m.a.join('')}</div>`:''}${m.chips?`<div class="aichips">${m.chips.map(c=>`<button data-aiq="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div></div>`;
+function aiInit(){if(aiMsgs)return;const L=aiAlerts(),n=new Date().getHours(),hi=n<14?'¡Buenos días!':n<21?'¡Buenas tardes!':'¡Buenas noches!';
+  aiMsgs=[{h:`<p>${hi} Soy <b>Nerito</b> y me conozco tus cuentas de memoria. ${L.length?`Tengo ${L.length===1?'un aviso':L.length+' avisos'} para ti.`:'Todo está tranquilo por aquí.'} ¿Qué quieres saber?</p>`,chips:L.length?[`Ver ${L.length===1?'el aviso':'los avisos'}`,'Resumen de la semana']:['Resumen de la semana','Dame consejos']}]}
+function vAI(){aiInit();
+  return `<header class="top"><button class="navb g" data-ai="back" aria-label="Volver">${ic('left')}</button><h1>Nerito</h1><span class="aibeta">IA · prueba</span></header>
+  <p class="note aidisc">Versión de prueba: Nerito responde con reglas sobre los datos de este móvil, sin enviar nada fuera. Así se vería la versión con IA.</p>
+  <section class="aichat" id="aimsgs" aria-live="polite">${aiMsgs.map(aiBubble).join('')}${aiBusy?'<div class="aim"><img src="nerito.webp" alt="" width="34" height="34" class="aiav"><div class="aib aityp"><i></i><i></i><i></i></div></div>':''}</section>
+  <div class="aisug">${AIQ.map(c=>`<button data-aiq="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <form class="aicomp g" id="aiform"><input id="aiin" maxlength="200" autocomplete="off" placeholder="Pregúntale a Nerito…" aria-label="Pregunta para Nerito" enterkeyhint="send"><button type="submit" aria-label="Enviar">${ic('right')}</button></form>`}
+function aiPaint(){const box=$('#aimsgs');if(!box)return;box.innerHTML=aiMsgs.map(aiBubble).join('')+(aiBusy?'<div class="aim"><img src="nerito.webp" alt="" width="34" height="34" class="aiav"><div class="aib aityp"><i></i><i></i><i></i></div></div>':'');
+  const last=box.lastElementChild;if(last)last.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function aiAsk(text){text=String(text||'').trim().slice(0,200);if(!text||aiBusy)return;aiInit();aiMsgs.push({me:1,t:text});aiBusy=true;aiPaint();
+  let ans;try{ans=aiAnswer(text)}catch(e){console.error(e);ans={h:'<p>Uy, me he liado con las cuentas. ¿Me lo preguntas de otra forma?</p>'}}
+  setTimeout(()=>{aiBusy=false;aiMsgs.push(ans);if(aiMsgs.length>40)aiMsgs.splice(1,aiMsgs.length-40);aiPaint();hap()},500+Math.min(900,ans.h.length*1.2))}
+function openAI(q){if(tab!=='ai')aiPrev=tab==='stats'||tab==='settings'?'home':tab;tab='ai';close();render();scrollTo(0,0);if(q)aiAsk(q)}
+function aiCard(){if(state.sample&&!state.tx.length)return '';const L=aiAlerts();
+  return `<button class="g card linkcard aihome" data-ai="open"><span class="ci"><img src="nerito.webp" alt="" width="30" height="30"></span><span><b>Pregúntale a Nerito <span class="aibeta">IA</span></b><small>${L.length?esc(L[0].t):'Resúmenes, consejos y «¿me lo puedo permitir?»'}</small></span>${ic('right')}</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai],[data-aiq]');if(!b)return;if(b.dataset.aiq){aiAsk(b.dataset.aiq);return}const [k,a,c,d]=b.dataset.ai.split(':');hap();
+  if(k==='open')openAI();else if(k==='back'){tab=aiPrev||'home';render();scrollTo(0,0)}
+  else if(k==='goal'){const t=+a,mo=+c||3,dl=ds(new Date(new Date().getFullYear(),new Date().getMonth()+mo,1));state.goals.push({id:nid(),n:(d||'Mi objetivo').replace(/[<>]/g,'').slice(0,40)||'Mi objetivo',t,s:0,dl});checkAll();save();snack(`Hucha creada: ${f0(t)} para ${MES[pd(dl).getMonth()]}`);aiMsgs.push({h:`<p>¡Hecho! Tienes la hucha en Planes. Te iré diciendo si vas a buen ritmo 🐷</p>`,a:[aiBtn('Ver Planes','data-tab="goals"')]});aiPaint()}
+  else if(k==='bud'&&CAT[a]){state.budgets=state.budgets||{};state.budgets[a]=+c;save();snack(`Presupuesto de ${f0(+c)} para ${cat(a).n}`);aiMsgs.push({h:`<p>Listo: ${esc(cat(a).n)} tiene ahora un límite de ${f0(+c)} al mes. Te aviso al llegar al 80 %.</p>`});aiPaint()}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='aiform')return;e.preventDefault();const i=$('#aiin');aiAsk(i.value);i.value=''});
+
 let state;
 try{state=JSON.parse(localStorage.getItem(K)||'null')}catch(e){state=null}
 state=state?norm(state):null;
@@ -1989,6 +2165,7 @@ function vHome(){
     <div class="qa"><button class="btn qo" data-add="out">${ic('minus')}Añadir gasto</button><button class="btn qi" data-add="in">${ic('plus')}Añadir ingreso</button></div>
   </section>
   ${cur?petHTML(bal,rate,mtx.length,st):''}
+  ${cur?aiCard():''}
   ${(()=>{const it=[];if(cur&&dailyOk()&&seasonOpen('bas'))it.push(`<button class="srow" data-act="spingo"><span class="ci" style="background:var(--blue)">${GIFT}</span><span><b>Tirada gratis del día</b><small>Máquina de pegatinas</small></span>${ic('right')}</button>`);
     if(advPending())it.push(`<button class="srow" data-act="adventgo"><span class="ci" style="background:linear-gradient(135deg,#c8203d,#1f8a4c)">${GIFT}</span><span><b>${advTodayOpen()?'Tu casilla de Adviento':'Casillas de Adviento sin abrir'}</b><small>${advPending()} por abrir</small></span>${ic('right')}</button>`);
     return it.length?`<div class="sgh" style="margin-top:6px">Para hoy</div><section class="g card slist">${it.join('')}</section>`:''})()}
@@ -2075,6 +2252,7 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
     ${L('pig','Cuentas',`${accts().length} ${accts().length===1?'cuenta':'cuentas'} · total ${sg0(totBal())}`,'data-fa="acall"','#0a84ff')}
     ${L('coin','Deudas y préstamos',state.debts.length?`${state.debts.length} apuntadas`:'Lo que debes y lo que te deben','data-fa="godebt"','#a2845e')}
     ${L('invers','Estadísticas y previsión','Comparativas mensuales y anuales','data-fa="stats"','#30b0c7')}
+    ${L('star','Pregúntale a Nerito','Chat, resúmenes, consejos y simulador (prueba)','data-ai="open"','#bf5af2')}
     ${L('cal2','Exportar','Excel, CSV o informe en PDF','data-fa="expsheet"','#5e5ce6')}
   </section>
   <div class="sgh">Tus datos</div>
@@ -2120,7 +2298,7 @@ function render(){finNorm(state);syncCats();if(budClean())save();
   $('#tabs').innerHTML=TABS.map(([k,l,i])=>k==='add'?`<button class="add" data-add="out" aria-label="Añadir gasto o ingreso"><span class="plus">${ic('plus')}</span><span>Añadir</span></button>`:`<button data-tab="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
   placePill(from);
   if(tab==='game'){try{localStorage.setItem(K+'-sub',sub)}catch(e){}}
-  const V=$('#view'),newTab=V.dataset.tab!==tab;applyA11y();V.innerHTML=tab==='home'?vHome():tab==='list'?vList():tab==='goals'?vGoals():tab==='settings'?vSettings():tab==='stats'?vStats():vGame();
+  const V=$('#view'),newTab=V.dataset.tab!==tab;applyA11y();V.innerHTML=tab==='home'?vHome():tab==='list'?vList():tab==='goals'?vGoals():tab==='settings'?vSettings():tab==='stats'?vStats():tab==='ai'?vAI():vGame();
   if(newTab){V.dataset.tab=tab;V.classList.remove('enter');void V.offsetWidth;V.classList.add('enter')}
   const h1=V.querySelector('.top h1');$('#navc').textContent=h1?h1.textContent:'';navTick();
   if(tab==='game')preloadStk();
