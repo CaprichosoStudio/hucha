@@ -384,6 +384,8 @@ details[open].card>summary{margin-bottom:12px}
 .o3res{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(26px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;text-align:center;opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s .9s,transform .4s .9s}
 .open3.opened .o3res{opacity:1;pointer-events:auto;transform:none}
 .o3res h3{font-size:30px;margin:0;letter-spacing:-.01em}.o3res p{margin:0;font-size:16px;opacity:.95}
+.spinb{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}.spinb .btn{width:100%;max-width:320px;margin:0}
+.o3tap{font-size:14px!important;opacity:.8!important;margin-top:12px!important}
 .o3cnt{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font-weight:800;font-size:15px;opacity:.9;pointer-events:none}
 .open3.o3-nx{animation:none}
 .s10{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.s10>div{display:grid;justify-items:center;gap:2px;text-align:center;padding:10px 4px;border-radius:16px;background:var(--fill)}.s10 b{font-size:13px;line-height:1.2}.s10 small{font-size:12px;font-weight:700}.s10 .nw{box-shadow:inset 0 0 0 2px var(--blue)}
@@ -1176,7 +1178,7 @@ function openFull(x,col,isNew,B){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac
   ov.innerHTML=`<div class="o3c"></div><div class="o3hint"><b>Toca la pantalla para abrirla</b><span class="dots"><i></i><i></i><i></i></span></div>
   <div class="o3res"><h3>${x.n}</h3><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><p>${isNew?'¡Nueva para tu álbum!':`Repetida · ahora tienes ×${B?B.L[B.i].cnt:state.stk[x.id]}`}</p>
   <div class="o3b">${!B?`<button data-o3="again">${dailyOk()||state.free?'Otra gratis':`Otra · ${COST}`}</button><button data-o3="album">Ver álbum</button><button data-o3="close">Cerrar</button>`
-  :B.i<B.n-1?`<button data-o3="next">Siguiente · ${B.i+2} de ${B.n}</button><button data-o3="sum">Ver las ${B.n}</button>`:`<button data-o3="sum">Ver las ${B.n}</button><button data-o3="album">Ver álbum</button><button data-o3="close">Cerrar</button>`}</div></div>${B?`<div class="o3cnt">${B.i+1} de ${B.n}</div>`:''}`;
+  :''}</div>${B?`<p class="o3tap">${B.i<B.n-1?'Toca para abrir la siguiente':'Toca para ver las '+B.n}</p>`:''}</div>${B?`<div class="o3cnt">${B.i+1} de ${B.n}</div>`:''}`;
   document.body.append(ov);ov.focus();
   if(!R3.r){R3.r=new T.WebGLRenderer({antialias:true,alpha:true});R3.r.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.r.outputEncoding=T.sRGBEncoding}
   const r=R3.r,host=ov.querySelector('.o3c');host.append(r.domElement);
@@ -1201,11 +1203,12 @@ function openFull(x,col,isNew,B){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac
   const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
   const tap=()=>{if(opened||closed)return;const now=(performance.now()-st)/1000;if(now<.5)return;taps++;dots.forEach((d,j)=>d.classList.toggle('on',j<taps));
     if(taps<3){shakeT=now;shakeA=.18*taps;mTop.emissiveIntensity=.18*taps;buzz(taps===1?25:45)}else{opened=now;buzz([30,40,80]);ov.classList.add('opened')}};
-  ov.addEventListener('pointerdown',e=>{if(e.target.closest('.o3res'))return;if(opened){dx=e.clientX;return}tap()});
+  let tx0=null;ov.addEventListener('pointerdown',e=>{if(!B&&e.target.closest('.o3res'))return;if(opened){dx=e.clientX;tx0=e.clientX;return}tap()});
+  const nextB=()=>{if(closed)return;done();B.i<B.n-1?open10(B.L,B.i+1):s10Sheet(B.L)};
   ov.addEventListener('pointermove',e=>{if(dx!==null){dragV+=(e.clientX-dx)*.01;dx=e.clientX}});
-  ov.addEventListener('pointerup',()=>{dx=null});
+  ov.addEventListener('pointerup',e=>{dx=null;if(B&&opened&&tx0!==null&&Math.abs(e.clientX-tx0)<12&&(performance.now()-st)/1000-opened>1)nextB();tx0=null});
   const done=()=>{if(closed)return;closed=true;removeEventListener('resize',fit);ov.remove()};
-  ov.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){if(!opened){e.preventDefault();tap()}}else if(e.key==='Escape'&&opened){done();if(B)s10Sheet(B.L)}});
+  ov.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!opened)tap();else if(B&&(performance.now()-st)/1000-opened>1)nextB()}else if(e.key==='Escape'&&opened){done();if(B)s10Sheet(B.L)}});
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-o3]');if(!b)return;const k=b.dataset.o3;done();
     if(k==='again')setTimeout(spin,200);else if(k==='next')open10(B.L,B.i+1);else if(k==='sum')s10Sheet(B.L);else if(k==='album'){tab='game';sub='stk';render();openBook(pageOf(x),x.col)}});
   const ease=k=>1-(1-k)**3,back_=k=>{const c1=1.70158,c3=c1+1;return 1+c3*(k-1)**3+c1*(k-1)**2};
@@ -2422,8 +2425,8 @@ function vGame(){
     ${advOpen()?(()=>{const n=advPending();return `<button class="advbtn ${n?'lit':''}" data-act="advent"><span class="ai">${GIFT}</span><span><b>Calendario de Adviento</b><small>${n?(advTodayOpen()?'Tu casilla de hoy te espera':`Tienes ${n} ${n===1?'casilla':'casillas'} sin abrir`):'Vuelve mañana para abrir la siguiente'}</small></span>${n?`<span class="dot">${n}</span>`:ic('right')}</button>`})():''}
     <section class="g card mcard-${mach}" style="text-align:center">${mach==='nav'?`<div class="seas">${SNOW}<span>${op?`Máquina de temporada · quedan <b>${seasonLeft('nav')} días</b> (hasta el 6 de enero)`:'Vuelve el 1 de diciembre. Tus pegatinas de Navidad se quedan.'}</span></div>`:''}<div class="gbal"><span class="coin">${ic('coin')}</span>${state.coins} monedas</div>
     <div id="m3d" class="m3d" aria-label="Máquina de cápsulas de ${C.n} en 3D. Arrastra para girarla"></div>
-    <button class="btn" id="spin" data-act="spin" style="max-width:320px;margin-top:6px" ${op?'':'disabled'}>${!op?'Fuera de temporada':dailyOk()?'Tirada gratis del día':state.free?`Girar gratis · ${state.free} ${state.free===1?'tirada':'tiradas'}`:`Girar · ${COST} monedas`}</button>
-    ${op?`<button class="btn ghost" id="spin10" data-act="spin10" style="max-width:320px;margin-top:8px">10 tiradas · ${COST10} monedas</button>`:''}
+    <div class="spinb"><button class="btn" id="spin" data-act="spin" ${op?'':'disabled'}>${!op?'Fuera de temporada':dailyOk()?'Tirada gratis del día':state.free?`Girar gratis · ${state.free} ${state.free===1?'tirada':'tiradas'}`:`Girar · ${COST} monedas`}</button>
+    ${op?`<button class="btn ghost" id="spin10" data-act="spin10">10 tiradas · ${COST10} monedas</button>`:''}</div>
     <p class="note">${dailyOk()?'Tienes 1 tirada gratis hoy.':'Mañana tendrás otra tirada gratis.'} Esta máquina solo da pegatinas de ${C.n}. Arrastra para girarla.<br>${['c','r','e','l'].map(k=>`${RARS[k].n} ${colW(mach)[k]} %`).join(' · ')}${C.pityL&&inCol(mach).some(x=>x.r==='l'&&!state.stk[x.id])?`<br>La legendaria te sale seguro como mucho en ${Math.max(1,C.pityL-((state.pity||{})[mach]||0))} ${C.pityL-((state.pity||{})[mach]||0)===1?'tirada':'tiradas'}.`:''}</p></section>
     <section class="g card" id="album"><div class="h2"><h2>Álbumes</h2><span class="lbl">${Object.keys(COLS).length} colecciones</span></div>${Object.entries(COLS).map(([k,o])=>{const L=inCol(k),own=L.filter(x=>state.stk[x.id]).length,f=L.filter(x=>state.stk[x.id]).slice(-1)[0];
       return `<button class="albcover alb-${k}" data-book="${k}" aria-label="Abrir álbum ${o.n}${state.seals&&state.seals[k]?', completado':''}"><span class="bookic">${state.seals&&state.seals[k]?sealSvg(k,46):''}<span>${o.n}</span>${f?stkSvg(f,1,46):''}</span><span><b style="font-size:18px">Álbum ${o.n}</b><small class="lbl" style="display:block">${state.seals&&state.seals[k]?'<b class="donet">Completado</b> · ':''}${own} de ${L.length}${o.from?' · de temporada':''} · Toca para abrirlo</small><span class="bar" style="--c:${o.c};--c2:${o.c2}"><i style="width:${own/L.length*100}%"></i></span></span>${ic('right')}</button>`}).join('')}</section>`}
@@ -2761,9 +2764,9 @@ function build3d(){const T=THREE,r=G3.r||new T.WebGLRenderer({antialias:true,alp
   if(X){cam.position.set(0,2.6,9.6);cam.lookAt(0,2.15,0)}
   Object.assign(G3,{r,sc,cam,M,knob,caps,mBody,mTrim,userRot:0,anim:null,kind:mach});if(!fresh3)return;
   const cv=r.domElement;let dx=null;
-  cv.addEventListener('pointerdown',e=>{dx=e.clientX;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+  let tx0=null;cv.addEventListener('pointerdown',e=>{dx=e.clientX;tx0=e.clientX;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
   cv.addEventListener('pointermove',e=>{if(dx===null||G3.anim)return;G3.userRot+=(e.clientX-dx)*.012;dx=e.clientX});
-  const up=()=>{dx=null;cv.style.cursor=''};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const up=()=>{dx=null;cv.style.cursor=''};cv.addEventListener('pointerup',e=>{if(tx0!==null&&Math.abs(e.clientX-tx0)<8&&!G3.anim&&!spinning){G3.shk=performance.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}tx0=null;up()});cv.addEventListener('pointercancel',up);
   addEventListener('resize',()=>{if(document.body.contains(cv))size3d()})}
 function recolor3d(){if(G3.kind==='nav'){G3.mBody.color.setStyle('#a8162a');G3.mTrim.color.setStyle('#17703d');return}G3.mBody.color.setStyle(cssCol('--blue'));G3.mTrim.color.setStyle(cssCol('--acc2'))}
 function xmas3d(M,mBody,mTrim,mWhite){const T=THREE,add=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);M.add(m);return m};
@@ -2794,7 +2797,7 @@ function size3d(){const h=$('#m3d');if(!h)return;const w=h.clientWidth,hh=h.clie
 function loop3d(now){const g=G3;if(!document.body.contains(g.r.domElement)){g.run=false;return}
   const t=now/1000;
   if(g.star&&g.kind==='nav')g.star.rotation.y=Math.sin(t*1.2)*.5;
-  if(g.anim)g.anim(now);else{const target=Math.sin(t*.5)*.4+g.userRot;g.M.rotation.y+=(target-g.M.rotation.y)*.08;for(const c of g.caps)c.position.y=c.userData.base.y+Math.sin(t*1.4+c.userData.ph)*.012}
+  if(g.anim)g.anim(now);else{const target=Math.sin(t*.5)*.4+g.userRot;g.M.rotation.y+=(target-g.M.rotation.y)*.08;const se=g.shk?(now-g.shk)/1000:9,a=se<.7?(1-se/.7)**2:0;for(const c of g.caps){const b=c.userData.base,ph=c.userData.ph;c.position.y=b.y+Math.sin(t*1.4+ph)*.012+(a?Math.abs(Math.sin(se*22+ph))*.09*a:0);c.position.x=b.x+(a?Math.sin(se*31+ph*2)*.035*a:0);c.position.z=b.z+(a?Math.cos(se*27+ph)*.035*a:0);if(a)c.rotation.z+=Math.sin(se*25+ph)*.05*a}if(se>=.7&&g.shk)g.shk=0}
   g.r.render(g.sc,g.cam);requestAnimationFrame(loop3d)}
 function spin3d(col,cb){const g=G3,st=performance.now(),r0=((g.M.rotation.y%(Math.PI*2))+Math.PI*3)%(Math.PI*2)-Math.PI;g.M.rotation.y=r0;g.userRot=0;let cap=null;
   const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
