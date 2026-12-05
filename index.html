@@ -254,6 +254,83 @@ details[open].card>summary{margin-bottom:12px}
 .album button{display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:600;text-align:center;padding:6px 2px;border-radius:16px;line-height:1.2;position:relative}
 .album .lk{color:var(--mute)}
 .album .cnt{position:absolute;top:2px;right:10px;background:var(--blue);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;font-weight:800}
+/* resumen A: historias */
+.wa{position:fixed;inset:0;z-index:60;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:fadein .25s}
+.wa.out{opacity:0;transition:opacity .2s}
+.wa-bg{position:absolute;inset:0;transition:background .5s}
+.wa-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 80% 10%,rgba(255,255,255,.22),transparent 70%),radial-gradient(50% 35% at 10% 90%,rgba(0,0,0,.18),transparent 70%)}
+.wa-top{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(10px + env(safe-area-inset-top)) 12px 0}
+.wa-pr{display:flex;gap:4px}.wa-pr i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}.wa-pr span{display:block;height:100%;width:0;background:#fff}
+.wa-hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;padding:4px 0 0 6px;opacity:.95}.wa-hd button{width:44px;height:44px;display:grid;place-items:center;color:#fff}
+.wa-st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(80px + env(safe-area-inset-top)) 26px calc(30px + env(safe-area-inset-bottom))}
+.wa-s{width:100%;max-width:440px;display:grid;gap:14px;justify-items:start}
+.wa-s>*{opacity:0;transform:translateY(16px)}
+.wa-s.go>*{animation:waup .55s cubic-bezier(.2,.8,.2,1) forwards}
+.wa-s.go>*:nth-child(2){animation-delay:.1s}.wa-s.go>*:nth-child(3){animation-delay:.2s}.wa-s.go>*:nth-child(4){animation-delay:.3s}.wa-s.go>*:nth-child(5){animation-delay:.4s}.wa-s.go>*:nth-child(6){animation-delay:.5s}
+@keyframes waup{to{opacity:1;transform:none}}
+.wa-k{font-size:17px;font-weight:700;opacity:.9}
+.wa-t{margin:0;font:900 44px/1.02 "Nunito",-apple-system,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}.wa-t.sm{font-size:32px}
+.wa-big{font:900 clamp(56px,17vw,96px)/1 "Nunito",-apple-system,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.wa-nero{width:min(52vw,210px);height:auto;justify-self:center;filter:drop-shadow(0 14px 24px rgba(0,0,0,.25))}
+.wa-s.go .wa-nero{animation:waup .55s .2s forwards,wafl 3s 1s ease-in-out infinite}
+@keyframes wafl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.wa-chips{display:flex;flex-wrap:wrap;gap:8px}.wa-chips span{background:rgba(255,255,255,.2);border-radius:99px;padding:8px 14px;font-weight:600}
+.wa-ring{position:relative;width:150px;height:150px;justify-self:center}.wa-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.wa-ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.wa-arc{stroke:#fff;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 1.2s .3s cubic-bezier(.2,.8,.2,1)}.wa-s.go .wa-arc{stroke-dashoffset:calc(314.16 - 314.16*var(--p)/100)}
+.wa-ring>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.wa-ring b{font:900 32px/1 "Nunito",system-ui,sans-serif}.wa-ring small{opacity:.85}
+.wa-two,.wa-rec{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.wa-two>div,.wa-rec>div{background:rgba(255,255,255,.18);border-radius:18px;padding:10px 14px}.wa-two small,.wa-rec small{display:block;opacity:.85;font-size:13px}.wa-two b,.wa-rec b{font-size:22px;font-weight:800}
+.wa-bars{display:grid;gap:12px;width:100%}.wa-bars>div{display:flex;gap:12px;align-items:center}
+.wa-ci{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}.wa-ci .ic{width:22px;height:22px}
+.wa-bn{flex:1;display:grid;gap:5px}.wa-bn>span:first-child{display:flex;justify-content:space-between;gap:8px}
+.wa-tr{height:10px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden}.wa-tr i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.wa-s.go .wa-tr i{width:var(--w);transition-delay:calc(.35s + var(--d))}
+.wa-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%}.wa-cal em{font-style:normal;text-align:center;font-size:12px;opacity:.8;font-weight:700}
+.wa-cal i{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700;background:rgba(255,255,255,calc(.12 + var(--a)*.75));color:rgba(0,40,90,calc(.35 + var(--a)));opacity:0;transform:scale(.6)}
+.wa-cal i.z{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.wa-cal i.e{visibility:hidden}
+.wa-s.go .wa-cal i{animation:wapop .35s calc(.3s + var(--d)) forwards}@keyframes wapop{to{opacity:1;transform:none}}
+.wa-facts{display:grid;gap:6px;font-size:16px}
+.wa-vs{display:flex;gap:28px;align-items:flex-end;height:200px;justify-self:center}.wa-vs>div{width:84px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;text-align:center}
+.wa-vs i{display:block;width:100%;height:0;border-radius:14px 14px 6px 6px;background:rgba(255,255,255,.35);transition:height 1s .35s cubic-bezier(.2,.8,.2,1)}.wa-vs .on i{background:#fff}.wa-s.go .wa-vs i{height:var(--h)}
+.wa-vs small{opacity:.85;font-size:13px}
+.wa-p{margin:0;font-size:17px;line-height:1.4;opacity:.95}
+.wa-tro{display:grid;gap:8px;width:100%}.wa-tro>div{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.18);border-radius:16px;padding:8px 12px}.wa-tro small{display:block;opacity:.85}
+.wa-md{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffd60a,#ff9f0a);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.wa-emo{font-size:84px;line-height:1;justify-self:center}.wa-s .wa-emo+.wa-t{justify-self:center;text-align:center}
+.wa-coin{margin:0;font-weight:800;color:#ffd60a}
+.wa-btn{width:100%;min-height:52px;border-radius:99px;background:#fff;color:#1c1c3a;font-weight:800;font-size:17px}
+.wa.paused .wa-st{filter:brightness(.92)}
+/* resumen B: informe */
+.wb{position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--bg);opacity:0;transform:translateY(24px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.wb::before{content:"";position:fixed;inset:-10%;z-index:-1;background:radial-gradient(40% 35% at 15% 10%,var(--b1),transparent 70%),radial-gradient(45% 40% at 95% 25%,var(--b2),transparent 70%);opacity:.6}
+.wb.go{opacity:1;transform:none}.wb.out{opacity:0;transform:translateY(24px)}
+.wb-hd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 8px 20px;background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.wb-hd small{display:block;color:var(--mute);font-size:13px;font-weight:600}.wb-hd b{font-size:22px;font-weight:800}.wb-hd button{width:40px;height:40px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.wb-in{max-width:560px;margin:0 auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.wb-c{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 10px 30px var(--sh);border-radius:24px;padding:16px;opacity:0;transform:translateY(14px)}
+.wb.go .wb-c{animation:waup .5s cubic-bezier(.2,.8,.2,1) forwards}
+.wb.go .wb-c:nth-child(2){animation-delay:.08s}.wb.go .wb-c:nth-child(3){animation-delay:.16s}.wb.go .wb-c:nth-child(4){animation-delay:.24s}.wb.go .wb-c:nth-child(5){animation-delay:.32s}.wb.go .wb-c:nth-child(6){animation-delay:.4s}
+.wb-pers{display:inline-block;background:var(--fill);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;margin-bottom:8px}
+.wb-hr{display:flex;gap:12px;align-items:center}.wb-hr>div:first-child{flex:1;min-width:0}.wb-hr small{color:var(--mute);font-weight:600}
+.wb-hr p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.4}
+.wb-bal{font:900 44px/1.05 "Nunito",-apple-system,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.wb-bal.ok{color:var(--green)}.wb-bal.ko{color:var(--red)}
+.wb-ring{position:relative;width:92px;height:92px;flex:none}.wb-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.wb-ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.wb-arc{stroke:var(--green);stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset 1.2s .3s cubic-bezier(.2,.8,.2,1)}.wb.go .wb-arc{stroke-dashoffset:calc(314.16 - 314.16*var(--p)/100)}
+.wb-ring b{position:absolute;inset:0;display:grid;place-items:center;font-weight:800}
+.wb-k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.wb-k3>div{background:var(--fill);border-radius:16px;padding:10px 12px;display:grid;gap:2px}.wb-k3 small{color:var(--mute);font-size:12px;font-weight:600}.wb-k3 b{font-size:17px}
+.wb-d{font-size:12px;font-weight:700;color:var(--mute)}.wb-d.ok{color:var(--green)}.wb-d.ko{color:var(--red)}
+.wb-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.wb-h h3{margin:0;font-size:18px}.wb-h span{color:var(--mute);font-size:13px;font-weight:600}
+.wb-days{display:flex;align-items:flex-end;gap:2px;height:110px}.wb-days i{flex:1;height:0;border-radius:4px 4px 2px 2px;background:var(--blue);opacity:.55;transition:height .7s cubic-bezier(.2,.8,.2,1)}.wb.go .wb-days i{height:var(--h);transition-delay:calc(.3s + var(--d))}
+.wb-days i.z{background:var(--green);opacity:.5}.wb-days i.mx{background:var(--red);opacity:1}
+.wb-ax{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:4px}
+.wb-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.wb-pills span{background:var(--fill);border-radius:99px;padding:6px 10px;font-size:13px;font-weight:600}
+.wb-dn{display:flex;gap:16px;align-items:center}.wb-dn>svg{align-self:center}.wb-dn svg{width:120px;height:120px;flex:none;transform:rotate(-90deg)}.wb-dn circle{fill:none;stroke-width:16}
+.wb-lg{flex:1;display:grid;gap:6px;min-width:0}.wb-lg>div{display:grid;grid-template-columns:10px 1fr auto;column-gap:8px;align-items:center;font-size:14px}.wb-lg i{width:10px;height:10px;border-radius:3px}.wb-lg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wb-lg small{grid-column:2/4;color:var(--mute);font-size:12px;margin-top:-4px}
+.wb-tb{display:grid;gap:0}.wb-tb>div{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;align-items:center;padding:8px 0;font-size:15px}.wb-tb>div+div{border-top:1px solid var(--line)}.wb-tb .th{color:var(--mute);font-size:12px;font-weight:700;padding-top:0}.wb-tb>div>*:not(:first-child){text-align:right}
+.wb-mo{display:grid}.wb-mo>div{display:flex;gap:12px;align-items:center;padding:8px 0}.wb-mo>div+div{border-top:1px solid var(--line)}.wb-mo>div>span:nth-child(2){flex:1;min-width:0}.wb-mo small{display:block;color:var(--mute);font-size:13px}
+.wb-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}.wb-ic .ic{width:19px;height:19px}.wb-ic .emo{font-size:18px}
+.wb-tip{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 14%,var(--glass)),var(--glass))}.wb-tip img{width:64px;height:64px;flex:none}.wb-tip p{margin:2px 0 0;font-size:15px;line-height:1.4}
+.wb-coin{text-align:center;font-weight:800;color:#c98a00;margin:0}
+
 .wrapx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;background:var(--blue) linear-gradient(160deg,var(--blue),var(--acc2));padding:calc(10px + env(safe-area-inset-top)) 0 calc(14px + env(safe-area-inset-bottom))}
 .wrapx .bars{display:flex;gap:4px;padding:0 16px}
 .wrapx .bars i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.35)}
@@ -1240,33 +1317,99 @@ function machSvg(){let caps='';const cols=['#ff8fb5','#5ac8fa','#ffd60a','#30d15
   <g class="cap"><g transform="translate(131 228)"><path d="M-10 0a10 10 0 0 1 20 0z" fill="#ffd60a"/><path d="M-10 0a10 10 0 0 0 20 0z" fill="#fff"/></g></g>
   <text x="100" y="178" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="-apple-system,system-ui,sans-serif">${COST} MONEDAS</text></g></svg>`}
 const nextM=m=>{const [y,mm]=m.split('-').map(Number);return ds(new Date(y,mm,1)).slice(0,7)};
-function wrapData(m){const [y,mm]=m.split('-').map(Number),tx=state.tx.filter(t=>t.d.slice(0,7)===m),{i,o}=monthSum(m),bal=i-o,rate=i>0?Math.round(bal/i*100):0;
-  const byC={},byD={};for(const t of tx)if(t.t==='out'){byC[t.c]=(byC[t.c]||0)+t.a;byD[t.d]=(byD[t.d]||0)+t.a}
-  const top=Object.entries(byC).sort((a,b)=>b[1]-a[1])[0],big=tx.filter(t=>t.t==='out').sort((a,b)=>b.a-a.a)[0],bd=Object.entries(byD).sort((a,b)=>b[1]-a[1])[0];
-  const pm=ds(new Date(y,mm-2,1)).slice(0,7),po=monthSum(pm).o;
-  const pins=PINS.filter(p=>(state.pins[p.id]||'').slice(0,7)===m),achs=ACH.filter(a=>(state.ach[a.id]||'').slice(0,7)===m),days=state.act.filter(d=>d.slice(0,7)===m).length;
-  const pers=rate>=30?['Ardilla previsora','Guardas para el invierno y aún te sobra.']:rate>=10?['Equilibrista','Disfrutas y ahorras a la vez.']:rate>=0?['Superviviente','Llegaste a fin de mes. El siguiente, a por más.']:['Espíritu libre','Este mes tocó gastar. El próximo, revancha.'];
-  return{m,name:MES[mm-1],y,tx,i,o,bal,rate,top,big,bd,po,pins,achs,days,pers}}
-function openWrap(m){const w=wrapData(m),T=(ic_,k,v,s)=>`<section><div><span class="wi">${ic(ic_)}</span><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div></section>`;
-  const first=!state.wrapSeen[m];
-  const slides=[
-   T('cal2',`Tu ${w.name} en Hucha`,`${w.tx.length}`,`movimientos anotados en ${w.days} ${w.days===1?'día':'días'} distintos.`),
-   T('pig',w.bal>=0?'Te quedaron':'Gastaste de más',f0(Math.abs(w.bal)),w.i>0?`Ahorraste el ${Math.max(0,w.rate)} % de lo que ingresaste.`:'Este mes no anotaste ingresos.'),
-   w.top?T(icn(w.top[0]),'Tu categoría estrella',cat(w.top[0]).n,`${f(w.top[1])}, el ${Math.round(w.top[1]/Math.max(w.o,1)*100)} % de tus gastos.`):'',
-   w.big?T('compras','Tu mayor capricho',f0(w.big.a),`${esc(w.big.n||cat(w.big.c).n)} · ${pd(w.big.d).getDate()} de ${w.name}${w.bd?`. Tu día más gastón fue el ${DIA[pd(w.bd[0]).getDay()]} ${pd(w.bd[0]).getDate()}.`:''}`):'',
-   w.po>0?T('invers',w.o<=w.po?'Gastaste menos que el mes anterior':'Gastaste más que el mes anterior',(w.o<=w.po?'−':'+')+f0(Math.abs(w.o-w.po)),`${f0(w.o)} frente a ${f0(w.po)} en ${MES[(+w.m.slice(5)+10)%12]}.`):'',
-   `<section><div><span class="wi">${ic('trophy')}</span><div class="k">Tus trofeos del mes</div><div class="wl">${w.pins.length||w.achs.length?[...w.pins.map(p=>`<div><span>Pin: ${p.n}</span><span>${RAR[p.r].n}</span></div>`),...w.achs.map(a=>`<div><span>Logro: ${a.n}</span><span>+${a.x} XP</span></div>`)].slice(0,6).join(''):'<div><span>Este mes no cayó ninguno. ¡El próximo!</span></div>'}</div></div></section>`,
-   T('star','Tu personalidad del mes',w.pers[0],w.pers[1]+(first?`<br><b>+50 monedas</b> por ver tu resumen.`:''))].filter(Boolean);
-  if(first){state.wrapSeen[m]=today();state.coins+=50;checkAll();save()}
-  const el=document.createElement('div');el.className='wrapx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Resumen de '+w.name);
-  el.innerHTML=`<div class="bars">${slides.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><div class="wtop"><span>Resumen de ${w.name} ${w.y}</span><button data-wclose aria-label="Cerrar">${ic('close')}</button></div><div class="sl" tabindex="0">${slides.join('')}</div><div class="wnav"><button data-wp>Anterior</button><button class="pr" data-wn>Siguiente</button></div>`;
-  document.body.append(el);const sl=el.querySelector('.sl'),bars=[...el.querySelectorAll('.bars i')],nb=el.querySelector('[data-wn]');
-  const idx=()=>Math.round(sl.scrollLeft/sl.clientWidth),go=k=>sl.scrollTo({left:k*sl.clientWidth,behavior:'smooth'});
-  sl.addEventListener('scroll',()=>{const k=idx();bars.forEach((b,j)=>b.classList.toggle('on',j<=k));nb.textContent=k>=slides.length-1?'Terminar':'Siguiente'});
-  const done=()=>{el.remove();document.removeEventListener('keydown',kd);render()};
-  const kd=e=>{if(e.key==='ArrowRight')go(idx()+1);else if(e.key==='ArrowLeft')go(idx()-1);else if(e.key==='Escape')done()};document.addEventListener('keydown',kd);
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('wclose' in b.dataset)done();else if('wp' in b.dataset)go(idx()-1);else if('wn' in b.dataset){idx()>=slides.length-1?done():go(idx()+1)}});
-  sl.focus();}
+/* ---------- resumen del mes: datos ---------- */
+function wrapDemo(m){const [y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate(),T=[];let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const add=(d,t,a,c,nm,mo=m,rec)=>T.push({id:'demo'+T.length,t,a:Math.round(a*100)/100,c,n:nm,d:`${mo}-${String(d).padStart(2,'0')}`,rec});
+  const pm=ds(new Date(y,mm-2,1)).slice(0,7);
+  for(const mo of [pm,m]){const k=mo===m;add(1,'in',1650,'nomina','Nómina',mo,'r');add(3,'out',650,'casa','Alquiler',mo,'r');add(5,'out',12.99,'subs','Netflix',mo,'r');add(9,'out',10.99,'subs','Spotify',mo,'r');add(12,'out',48,'casa','Luz',mo,'r');
+    for(let d=2;d<=Math.min(n,28);d+=rnd()<.6?1:2){const r=rnd();if(r<.35)add(d,'out',38+rnd()*45,'super','Mercadona',mo);else if(r<.6)add(d,'out',9+rnd()*28,'comida',rnd()<.5?'Café y tostada':'Cena fuera',mo);else if(r<.75)add(d,'out',6+rnd()*20,'transporte','Metro',mo);else if(r<.9)add(d,'out',12+rnd()*35,'ocio','Cine',mo);else add(d,'out',15+rnd()*40,'compras','Amazon',mo)}
+    if(k){add(15,'out',129,'compras','Zapatillas',mo);add(15,'out',38,'comida','Cena con amigos',mo);add(20,'in',60,'extra','Bizum de Laura',mo)}else add(18,'out',210,'compras','Abrigo',mo)}
+  return T}
+function wrapData(m,TX){let demo=false;if(!TX){TX=state.tx;if(TX.filter(t=>t.d.slice(0,7)===m).length<3){TX=wrapDemo(m);demo=true}}
+  const [y,mm]=m.split('-').map(Number),n=new Date(y,mm,0).getDate(),tx=TX.filter(t=>t.d.slice(0,7)===m),pm=ds(new Date(y,mm-2,1)).slice(0,7),ptx=TX.filter(t=>t.d.slice(0,7)===pm);
+  const sum=L=>L.reduce((s,t)=>{t.t==='in'?s.i+=t.a:s.o+=t.a;return s},{i:0,o:0}),{i,o}=sum(tx),P=sum(ptx),bal=i-o,rate=i>0?Math.round(bal/i*100):0;
+  const byC={},D=Array(n).fill(0),DV=Array(n).fill(0);for(const t of tx)if(t.t==='out'){byC[t.c]=(byC[t.c]||0)+t.a;D[+t.d.slice(8)-1]+=t.a;if(!t.rec)DV[+t.d.slice(8)-1]+=t.a}
+  const cats=Object.entries(byC).sort((a,b)=>b[1]-a[1]),top=cats[0],big=tx.filter(t=>t.t==='out'&&!t.rec).sort((a,b)=>b.a-a.a)[0];
+  const mx=Math.max(...DV),bdI=DV.indexOf(mx),bd=mx>0?[`${m}-${String(bdI+1).padStart(2,'0')}`,mx]:null,zero=D.filter(v=>v===0).length;
+  const pins=demo?[]:PINS.filter(p=>(state.pins[p.id]||'').slice(0,7)===m),achs=demo?ACH.slice(0,2):ACH.filter(a=>(state.ach[a.id]||'').slice(0,7)===m);
+  const days=demo?22:state.act.filter(d=>d.slice(0,7)===m).length,give=demo?120:(state.contrib||[]).filter(c=>c.d.slice(0,7)===m).reduce((s,c)=>s+c.a,0);
+  const pers=rate>=30?['Ardilla previsora','Guardas para el invierno y aún te sobra.','🐿️']:rate>=10?['Equilibrista','Disfrutas y ahorras a la vez.','🤹']:rate>=0?['Superviviente','Llegaste a fin de mes. El siguiente, a por más.','🧗']:['Espíritu libre','Este mes tocó gastar. El próximo, revancha.','🎈'];
+  return{m,name:MES[mm-1],pname:MES[(mm+10)%12],y,n,tx,i,o,bal,rate,cats,top,big,bd,zero,D:DV,po:P.o,pi:P.i,pn:ptx.length,pins,achs,days,give,pers,demo,first:new Date(y,mm-1,1).getDay()}}
+function wrapFirst(m){const first=!state.wrapSeen[m];if(first){state.wrapSeen[m]=today();state.coins+=50;checkAll();save()}return first}
+const cntUp=(root)=>root.querySelectorAll('[data-cu]').forEach(el=>{const v=+el.dataset.cu,sgn=el.dataset.sg,st=performance.now(),dur=900;const fr=now=>{const k=Math.min(1,(now-st)/dur),e=1-(1-k)**3,x=v*e;el.textContent=sgn?sg0(x):el.dataset.pc?Math.round(x)+' %':el.dataset.n?Math.round(x):f0(x);if(k<1)requestAnimationFrame(fr)};requestAnimationFrame(fr)});
+
+/* ---------- propuesta A: historias ---------- */
+function openWrapA(m){const w=wrapData(m),first=wrapFirst(m),pos=w.bal>=0;
+  const S=[];
+  S.push({bg:'linear-gradient(160deg,#5e5ce6,#0a84ff)',h:`<div class="wa-k">Resumen de ${w.name} ${w.y}</div><h2 class="wa-t">Tu ${w.name}<br>en Hucha</h2><img class="wa-nero" src="nerito.webp" alt="" width="180" height="180"><div class="wa-chips"><span><b data-cu="${w.tx.length}" data-n="1">0</b> movimientos</span><span><b>${w.days}</b> días anotando</span></div>`});
+  S.push({bg:pos?'linear-gradient(160deg,#0f9d58,#30d158)':'linear-gradient(160deg,#ff375f,#ff7a45)',h:`<div class="wa-k">${pos?'Este mes te quedaron':'Este mes gastaste de más'}</div><div class="wa-big" data-cu="${Math.abs(w.bal)}">0 €</div>
+    <div class="wa-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.25)"/><circle class="wa-arc" cx="60" cy="60" r="50" style="--p:${Math.max(0,Math.min(100,w.rate))}"/></svg><div><b data-cu="${Math.max(0,w.rate)}" data-pc="1">0 %</b><small>ahorrado</small></div></div>
+    <div class="wa-two"><div><small>Entró</small><b>${f0(w.i)}</b></div><div><small>Salió</small><b>${f0(w.o)}</b></div></div>`});
+  if(w.cats.length)S.push({bg:'linear-gradient(160deg,#ff375f,#ff9f0a)',h:`<div class="wa-k">¿A dónde fue tu dinero?</div><h2 class="wa-t sm">${esc(cat(w.top[0]).n)} se llevó el ${Math.round(w.top[1]/Math.max(w.o,1)*100)} %</h2>
+    <div class="wa-bars">${w.cats.slice(0,5).map(([k,v],j)=>`<div style="--d:${j*.12}s"><span class="wa-ci">${catIc(k)}</span><span class="wa-bn"><span><b>${esc(cat(k).n)}</b><span>${f0(v)}</span></span><span class="wa-tr"><i style="--w:${(v/w.cats[0][1]*100).toFixed(1)}%"></i></span></span></div>`).join('')}</div>`});
+  { const mx=Math.max(1,...w.D),off=(w.first+6)%7;
+    S.push({bg:'linear-gradient(160deg,#0a84ff,#5ac8fa)',h:`<div class="wa-k">Tu mes, día a día</div>
+    <div class="wa-cal">${['L','M','X','J','V','S','D'].map(d=>`<em>${d}</em>`).join('')}${'<i class="e"></i>'.repeat(off)}${w.D.map((v,j)=>`<i style="--a:${v?(.25+.75*v/mx).toFixed(2):0};--d:${(j*.02).toFixed(2)}s" class="${v?'':'z'}" title="${j+1}: ${f0(v)}">${j+1}</i>`).join('')}</div>
+    <div class="wa-facts"><div><b>${w.zero}</b> ${w.zero===1?'día':'días'} sin gastar nada 🎉</div>${w.bd?`<div>Tu día más gastón: <b>${DIA[pd(w.bd[0]).getDay()]} ${pd(w.bd[0]).getDate()}</b> · ${f0(w.bd[1])}</div>`:''}${w.big?`<div>Mayor gasto: <b>${esc(w.big.n||cat(w.big.c).n)}</b> · ${f0(w.big.a)}</div>`:''}</div>`})}
+  if(w.po>0){const less=w.o<=w.po,mx=Math.max(w.o,w.po);
+    S.push({bg:'linear-gradient(160deg,#bf5af2,#5e5ce6)',h:`<div class="wa-k">Frente a ${w.pname}</div><h2 class="wa-t sm">${less?'Gastaste':'Gastaste'} <span data-cu="${Math.abs(w.o-w.po)}">0 €</span> ${less?'menos':'más'}</h2>
+    <div class="wa-vs"><div><i style="--h:${(w.po/mx*100).toFixed(1)}%"></i><b>${f0(w.po)}</b><small>${w.pname}</small></div><div class="on"><i style="--h:${(w.o/mx*100).toFixed(1)}%"></i><b>${f0(w.o)}</b><small>${w.name}</small></div></div>
+    <p class="wa-p">${less?'¡Bien! Vas en la buena dirección.':'Pasa a veces. Mira qué categoría creció y ponle un presupuesto.'}</p>`})}
+  S.push({bg:'linear-gradient(160deg,#ff9f0a,#ff6b00)',h:`<div class="wa-k">Tus logros del mes</div>${w.give>0?`<h2 class="wa-t sm">Aportaste <span data-cu="${w.give}">0 €</span> a tus huchas</h2>`:`<h2 class="wa-t sm">${w.pins.length+w.achs.length?'Esto es lo que ganaste':'Este mes no cayó ningún trofeo'}</h2>`}
+    <div class="wa-tro">${[...w.pins.map(p=>`<div>${pinSvg(p,1,44)}<span><b>${esc(p.n)}</b><small>Pin ${RAR[p.r].n.toLowerCase()}</small></span></div>`),...w.achs.map(a=>`<div><span class="wa-md">${ic(a.i)}</span><span><b>${esc(a.n)}</b><small>+${a.x} XP</small></span></div>`)].slice(0,5).join('')||'<p class="wa-p">El próximo mes seguro que cae alguno.</p>'}</div>`});
+  S.push({bg:'linear-gradient(160deg,#1c1c3a,#5e5ce6)',last:1,h:`<div class="wa-k">Este mes has sido</div><div class="wa-emo">${w.pers[2]}</div><h2 class="wa-t">${w.pers[0]}</h2><p class="wa-p">${w.pers[1]}</p>
+    <div class="wa-rec"><div><small>Ahorrado</small><b>${sg0(w.bal)}</b></div><div><small>Gastos</small><b>${f0(w.o)}</b></div><div><small>Días sin gastar</small><b>${w.zero}</b></div><div><small>Movimientos</small><b>${w.tx.length}</b></div></div>
+    ${first?'<p class="wa-coin">+50 monedas por ver tu resumen</p>':''}<button class="wa-btn" data-wa="close">Cerrar</button>`});
+  const el=document.createElement('div');el.className='wa';el.setAttribute('role','dialog');el.setAttribute('aria-label','Resumen de '+w.name);
+  el.innerHTML=`<div class="wa-bg"></div><div class="wa-top"><div class="wa-pr">${S.map(()=>'<i><span></span></i>').join('')}</div><div class="wa-hd"><span>${w.demo?'Datos de ejemplo':'Resumen de '+w.name}</span><button data-wa="close" aria-label="Cerrar">${ic('close')}</button></div></div><div class="wa-st"></div>`;
+  document.body.append(el);const st=el.querySelector('.wa-st'),bg=el.querySelector('.wa-bg'),pr=[...el.querySelectorAll('.wa-pr span')];
+  let k=-1,t0=0,paused=false,pauseAt=0,raf=0,closed=false;const DUR=6500;
+  const show=j=>{if(j<0)j=0;if(j>=S.length)return close_();k=j;bg.style.background=S[j].bg;st.innerHTML=`<section class="wa-s">${S[j].h}</section>`;void st.offsetWidth;st.firstChild.classList.add('go');cntUp(st);pr.forEach((p,i)=>p.style.width=i<j?'100%':'0%');t0=performance.now();hap()};
+  const tick=now=>{if(closed)return;if(!paused&&k>=0){const e=Math.min(1,(now-t0)/DUR);pr[k].style.width=(e*100)+'%';if(e>=1&&!S[k].last)show(k+1)}raf=requestAnimationFrame(tick)};
+  const close_=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);el.classList.add('out');setTimeout(()=>{el.remove();render()},200);document.removeEventListener('keydown',kd)};
+  const kd=e=>{if(e.key==='ArrowRight'||e.key===' ')show(k+1);else if(e.key==='ArrowLeft')show(k-1);else if(e.key==='Escape')close_()};document.addEventListener('keydown',kd);
+  let hold=0,downX=0;el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;downX=e.clientX;hold=setTimeout(()=>{paused=true;pauseAt=performance.now();el.classList.add('paused')},220)});
+  el.addEventListener('pointerup',e=>{if(e.target.closest('button'))return;clearTimeout(hold);if(paused){paused=false;t0+=performance.now()-pauseAt;el.classList.remove('paused');return}show(downX<innerWidth*.3?k-1:k+1)});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(b)close_()});
+  show(0);raf=requestAnimationFrame(tick)}
+
+/* ---------- propuesta B: informe ---------- */
+function openWrapB(m){const w=wrapData(m),first=wrapFirst(m),pos=w.bal>=0;
+  const dl=(a,b,good)=>{if(!b)return '<span class="wb-d">—</span>';const p=Math.round((a-b)/b*100);if(!p)return '<span class="wb-d">=</span>';const ok=good?p>0:p<0;return `<span class="wb-d ${ok?'ok':'ko'}">${p>0?'▲':'▼'} ${Math.abs(p)} %</span>`};
+  const mx=Math.max(1,...w.D),avg=w.D.reduce((a,b)=>a+b,0)/w.n;
+  const C=w.cats.slice(0,4),rest=w.cats.slice(4).reduce((s,x)=>s+x[1],0),tot=Math.max(1,w.o),R=42,Cc=2*Math.PI*R;let acc=0;
+  const seg=[...C.map(([k,v])=>[cat(k).c,v]),...(rest>0?[['#c7c7cc',rest]]:[])].map(([c,v])=>{const len=v/tot*Cc,s=`<circle cx="60" cy="60" r="${R}" stroke="${c}" stroke-dasharray="${Math.max(0,len-2).toFixed(1)} ${Cc.toFixed(1)}" stroke-dashoffset="${(-acc).toFixed(1)}"/>`;acc+=len;return s}).join('');
+  const tcE=w.cats.find(([k])=>!['casa','deudas','subs'].includes(k)),tc=tcE&&tcE[0],save10=tc?tcE[1]*.1*12:0;
+  const tip=w.rate<10&&tc?`Donde más gastas, sin contar fijos, es en ${esc(cat(tc).n.toLowerCase())}. Si lo recortas un 10 %, ahorras unos <b>${f0(save10)} al año</b>.`:w.rate>=30?`Ahorras mucho: piensa en mover parte a una hucha con fecha para que trabaje para un objetivo.`:tc?`Vas bien. Ponle un presupuesto a ${esc(cat(tc).n.toLowerCase())} y el mes que viene apunta al ${Math.min(50,w.rate+5)} % de ahorro.`:'Anota todo el mes que viene y te digo cómo mejorar.';
+  const el=document.createElement('div');el.className='wb';el.setAttribute('role','dialog');el.setAttribute('aria-label','Resumen de '+w.name);
+  el.innerHTML=`<header class="wb-hd"><div><small>${w.demo?'Datos de ejemplo':'Resumen del mes'}</small><b>${w.name.charAt(0).toUpperCase()+w.name.slice(1)} ${w.y}</b></div><button data-wb="close" aria-label="Cerrar">${ic('close')}</button></header>
+  <div class="wb-in">
+  <section class="wb-c wb-hero"><div class="wb-pers">${w.pers[2]} ${w.pers[0]}</div>
+    <div class="wb-hr"><div><small>${pos?'Ahorraste':'Gastaste de más'}</small><div class="wb-bal ${pos?'ok':'ko'}" data-cu="${w.bal}" data-sg="1">0 €</div><p>${w.i>0?`El <b>${Math.max(0,w.rate)} %</b> de lo que ingresaste.`:'Este mes no anotaste ingresos.'} ${w.pers[1]}</p></div>
+    <div class="wb-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="var(--fill)"/><circle class="wb-arc" cx="60" cy="60" r="50" style="--p:${Math.max(0,Math.min(100,w.rate))}"/></svg><b>${Math.max(0,w.rate)} %</b></div></div>
+    <div class="wb-k3"><div><small>Ingresos</small><b class="in">${f0(w.i)}</b>${dl(w.i,w.pi,1)}</div><div><small>Gastos</small><b class="out">${f0(w.o)}</b>${dl(w.o,w.po,0)}</div><div><small>Movimientos</small><b>${w.tx.length}</b>${dl(w.tx.length,w.pn,1)}</div></div></section>
+  <section class="wb-c"><div class="wb-h"><h3>Día a día</h3><span>${f0(avg)} al día sin gastos fijos</span></div>
+    <div class="wb-days">${w.D.map((v,j)=>`<i class="${v===mx&&v>0?'mx':v?'':'z'}" style="--h:${v?Math.max(4,v/mx*100).toFixed(1):3}%;--d:${(j*.015).toFixed(3)}s" title="${j+1}: ${f0(v)}"></i>`).join('')}</div>
+    <div class="wb-ax"><span>1</span><span>${Math.ceil(w.n/2)}</span><span>${w.n}</span></div>
+    <div class="wb-pills"><span>🎉 ${w.zero} ${w.zero===1?'día':'días'} sin gastar</span>${w.bd?`<span>🔥 ${DIA[pd(w.bd[0]).getDay()]} ${pd(w.bd[0]).getDate()}: ${f0(w.bd[1])}</span>`:''}</div></section>
+  ${C.length?`<section class="wb-c"><div class="wb-h"><h3>En qué gastaste</h3><span>${f0(w.o)}</span></div>
+    <div class="wb-dn"><svg viewBox="0 0 120 120">${seg}</svg><div class="wb-lg">${C.map(([k,v])=>`<div><i style="background:${cat(k).c}"></i><span>${esc(cat(k).n)}</span><b>${Math.round(v/tot*100)} %</b><small>${f0(v)}</small></div>`).join('')}${rest>0?`<div><i style="background:#c7c7cc"></i><span>Resto</span><b>${Math.round(rest/tot*100)} %</b><small>${f0(rest)}</small></div>`:''}</div></div></section>`:''}
+  ${w.po>0||w.pi>0?`<section class="wb-c"><div class="wb-h"><h3>Frente a ${w.pname}</h3></div>
+    <div class="wb-tb"><div class="th"><span></span><span>${w.pname.slice(0,3)}.</span><span>${w.name.slice(0,3)}.</span><span></span></div>
+    ${[['Ingresos',w.pi,w.i,1],['Gastos',w.po,w.o,0],['Ahorro',w.pi-w.po,w.bal,1]].map(([l,a,b,g])=>`<div><span>${l}</span><span>${sg0(a)}</span><b>${sg0(b)}</b>${l==='Ahorro'?`<span class="wb-d ${b>=a?'ok':'ko'}">${b>=a?'▲':'▼'} ${f0(Math.abs(b-a))}</span>`:dl(b,a,g)}</div>`).join('')}</div></section>`:''}
+  <section class="wb-c"><div class="wb-h"><h3>Momentos del mes</h3></div><div class="wb-mo">
+    ${w.big?`<div><span class="wb-ic" style="background:${cat(w.big.c).c}">${catIc(w.big.c)}</span><span><b>Mayor gasto</b><small>${esc(w.big.n||cat(w.big.c).n)} · ${pd(w.big.d).getDate()} de ${w.name}</small></span><b>${f0(w.big.a)}</b></div>`:''}
+    ${w.give>0?`<div><span class="wb-ic" style="background:#ff9f0a">${ic('pig')}</span><span><b>Aportado a huchas</b><small>Directo a tus objetivos</small></span><b>${f0(w.give)}</b></div>`:''}
+    <div><span class="wb-ic" style="background:#0a84ff">${ic('cal2')}</span><span><b>Días anotando</b><small>de ${w.n} que tuvo el mes</small></span><b>${w.days}</b></div>
+    ${[...w.pins.map(p=>`<div>${pinSvg(p,1,34)}<span><b>${esc(p.n)}</b><small>Pin ${RAR[p.r].n.toLowerCase()}</small></span><b></b></div>`),...w.achs.map(a=>`<div><span class="wb-ic" style="background:#ffb800">${ic(a.i)}</span><span><b>${esc(a.n)}</b><small>Logro</small></span><b>+${a.x} XP</b></div>`)].slice(0,4).join('')}</div></section>
+  <section class="wb-c wb-tip"><img src="nerito.webp" alt="" width="64" height="64"><div><b>Nerito te dice</b><p>${tip}</p></div></section>
+  ${first?'<p class="wb-coin">+50 monedas por ver tu resumen</p>':''}
+  <button class="btn" data-wb="close">Cerrar</button></div>`;
+  document.body.append(el);requestAnimationFrame(()=>el.classList.add('go'));cntUp(el);
+  const close_=()=>{el.classList.remove('go');el.classList.add('out');document.removeEventListener('keydown',kd);setTimeout(()=>{el.remove();render()},220)};
+  const kd=e=>{if(e.key==='Escape')close_()};document.addEventListener('keydown',kd);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-wb]'))close_()})}
+function openWrap(m,v){(v==='b'?openWrapB:openWrapA)(m)}
 function pinSvg(p,on,sz){const sh=SHP[p.s];return `<svg class="pin ${on?'':'lk'}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><g fill="url(#${on?RAR[p.r].g:'rx'})">${sh}</g><g transform="translate(50 50) scale(.8) translate(-50 -50)" fill="${on?p.c:'#b9bec6'}">${sh}</g><ellipse cx="50" cy="32" rx="24" ry="10" fill="#fff" opacity="${on?.22:.15}"/><g transform="translate(29 29) scale(1.75)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="${on?1:.8}">${on?I[p.i]:'<path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/>'}</g></svg>`}
 function checkPins(silent){const c=ctx(),nw=[];for(const p of PINS)if(!state.pins[p.id]&&p.ok(c)){state.pins[p.id]=today();nw.push(p)}
   if(PINS.some(p=>!state.pins[p.id]&&p.ok(ctx()))){for(const p of PINS)if(!state.pins[p.id]&&p.ok(ctx())){state.pins[p.id]=today();nw.push(p)}}
@@ -2392,7 +2535,7 @@ function vHome(){
     <span><span class="h2" style="margin:0"><b>Nivel ${lv.L} · ${TITLES[Math.min(lv.L-1,TITLES.length-1)]}</b><span style="display:flex;gap:10px"><span class="lbl coin" style="display:flex;align-items:center;gap:3px">${ic('coin')}${state.coins}</span><span class="lbl flame" style="display:flex;align-items:center;gap:3px">${ic('flame')}${st.cur}</span></span></span>
     <span class="bar"><i style="width:${lv.into/lv.need*100}%"></i></span><span class="lbl">${hint}</span></span>
   </button>
-  ${wm&&state.tx.some(t=>t.d.slice(0,7)===wm)?`<button class="g card linkcard" data-wrap="${wm}"><span class="ci">${ic('cal2')}</span><span><b>Tu resumen de ${MES[+wm.slice(5)-1]}</b><small>${state.wrapSeen[wm]?'Vuelve a verlo':'Nuevo · +50 monedas al verlo'}</small></span>${ic('right')}</button>`:''}
+  ${wm?[['a','Propuesta A · historias','A pantalla completa, toca para avanzar'],['b','Propuesta B · informe','Una página con gráficos y comparativas']].map(([v,t,d])=>`<button class="g card linkcard" data-wrap="${wm}" data-wv="${v}"><span class="ci">${ic('cal2')}</span><span><b>Resumen de ${MES[+wm.slice(5)-1]} · ${t}</b><small>${d}</small></span>${ic('right')}</button>`).join(''):''}
   ${(()=>{const L=budList(month);return L.length?`<section class="g card"><div class="h2"><h2>Presupuestos</h2><button data-tab="goals">Ver todos</button></div>${L.slice(0,3).map(x=>budRow(x,1)).join('')}</section>`:''})()}
   ${cur?acctCard():''}
   ${spendCard()}
@@ -3126,7 +3269,7 @@ document.addEventListener('click',e=>{
   else if(d.f){filt=d.f;render()}
   else if(d.pin)pinSheet(d.pin);
   else if(d.sub){sub=d.sub;close();render();const gt=d.goto&&document.getElementById(d.goto);gt?gt.scrollIntoView({behavior:'smooth'}):scrollTo(0,0)}
-  else if(d.wrap)openWrap(d.wrap);
+  else if(d.wrap)openWrap(d.wrap,d.wv);
   else if(d.stk){const x=STK.find(z=>z.id===d.stk);if(x&&state.stk[x.id])open(`<div class="pinbig">${stkSvg(x,1,170)}<h3 style="margin:8px 0 0">${x.n}</h3><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><p class="note"><span class="pvcnt" style="background:var(--fill);color:var(--ink)">×${state.stk[x.id]}</span></p></div><button class="btn ghost" data-act="close">Cerrar</button>`)}
   else if(d.rdel){state.rec=state.rec.filter(r=>r.id!==d.rdel);save();render();recSheet();snack('Recurrente eliminado. Lo ya anotado se queda.')}
   else if(d.act==='recs')recSheet();
