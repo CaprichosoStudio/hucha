@@ -11,7 +11,10 @@ App de ingresos y gastos con Nerito. Es una web estática: no necesita servidor 
 Abre la dirección de Vercel en **Safari** → botón Compartir → **Añadir a pantalla de inicio**.
 
 ## Datos
-Se guardan en el propio dispositivo (localStorage). En Ajustes → «Copiar copia» puedes sacar una copia de seguridad.
+Se guardan en el propio dispositivo (localStorage). En Ajustes → «Guardar copia» puedes sacar una copia de seguridad. La política de privacidad está en `privacidad.html` (rellena el correo de contacto antes de publicar).
+
+## Sin terceros
+Las fuentes (Inter y Nunito) y Three.js se sirven desde `vendor/`, sin Google Fonts ni CDN.
 
 ## Icono
 Pon tu icono de 1024×1024 como `icono.png` y ejecuta `python3 make_icons.py icono.png`.
