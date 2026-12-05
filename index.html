@@ -14,14 +14,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 /* Fuentes servidas desde la propia app (sin Google Fonts) */
-@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(/vendor/fonts/inter-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(/vendor/fonts/inter-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(/vendor/fonts/inter-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(/vendor/fonts/inter-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(/vendor/fonts/inter-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Nunito";font-style:normal;font-weight:700;font-display:swap;src:url(/vendor/fonts/nunito-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Nunito";font-style:normal;font-weight:800;font-display:swap;src:url(/vendor/fonts/nunito-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Nunito";font-style:normal;font-weight:900;font-display:swap;src:url(/vendor/fonts/nunito-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/inter-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:900;font-display:swap;src:url(vendor/fonts/nunito-latin-900-normal.woff2) format("woff2")}
 
 /* VOICE everyday: a personal money app that feels like a shipped iPhone app, playful but calm
    IDEA an iOS home screen app: frosted liquid-glass panels floating over a bright wallpaper
@@ -1839,7 +1839,7 @@ function openBook(start,col){col=col||mach;const P=bookPages(col);let i=Math.min
     pv.addEventListener('click',e=>{if(e.target.closest('.pvcard'))return;pv.remove()})};
   el.addEventListener('keydown',e=>{const pv=el.querySelector('.bprev');if(pv){if(e.key==='Escape'){pv.remove();e.stopPropagation()}return}if(e.key==='ArrowRight')turn('f');else if(e.key==='ArrowLeft')turn('b');else if(e.key==='Escape')closeB()});}
 const G3={q:[]};
-function loadThree(cb){if(window.THREE||G3.failed)return cb();G3.q.push(cb);if(G3.loading)return;G3.loading=true;const sc=document.createElement('script');sc.src='/vendor/three.min.js';
+function loadThree(cb){if(window.THREE||G3.failed)return cb();G3.q.push(cb);if(G3.loading)return;G3.loading=true;const sc=document.createElement('script');sc.src='vendor/three.min.js';
   const fin=()=>{const q=G3.q;G3.q=[];q.forEach(f=>f())};sc.onload=fin;sc.onerror=()=>{G3.failed=true;fin()};setTimeout(()=>{if(!window.THREE){G3.failed=true;fin()}},12000);document.head.append(sc)}
 function cssCol(v){const e=document.createElement('span');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c}
 function mount3d(){const host=$('#m3d');if(!host)return;
@@ -2176,7 +2176,7 @@ function moreHTML(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}>
   ${L('pig','Objetivo de ahorro',state.plan&&state.plan.save?`${f0(state.plan.save)} al mes`:'Sin objetivo','data-x="plan"','var(--green)')}
   ${isStandalone()?'':L('phone','Instalar en el móvil','Añádela a tu pantalla de inicio','data-x="install"','var(--blue)')}
   ${L('replay','Ver la bienvenida otra vez','Cómo funciona Nerito','data-x="onbagain"','#ff9f0a')}
-  ${L('doc','Privacidad y aviso legal','Qué datos guarda Nerito y cómo funcionan los premios','data-x="priv"','#8e8e93')}</section>`}
+  <a class="srow" href="privacidad.html" target="_blank" rel="noopener" style="color:inherit;font-weight:inherit;text-decoration:none"><span class="ci" style="background:#8e8e93">${ic('doc')}</span><span><b>Privacidad y aviso legal</b><small>Qué datos guarda Nerito y cómo funcionan los premios</small></span>${ic('right')}</a></section>`}
 
 /* ---------- cada día: tirita y cierre de mes ---------- */
 function dayCheck(){if(!state.onb||state.sample)return;let ch=false;const fz=applyFreeze();
