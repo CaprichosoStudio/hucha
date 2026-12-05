@@ -384,6 +384,9 @@ details[open].card>summary{margin-bottom:12px}
 .o3res{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(26px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;text-align:center;opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s .9s,transform .4s .9s}
 .open3.opened .o3res{opacity:1;pointer-events:auto;transform:none}
 .o3res h3{font-size:30px;margin:0;letter-spacing:-.01em}.o3res p{margin:0;font-size:16px;opacity:.95}
+.o3cnt{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font-weight:800;font-size:15px;opacity:.9;pointer-events:none}
+.open3.o3-nx{animation:none}
+.s10{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.s10>div{display:grid;justify-items:center;gap:2px;text-align:center;padding:10px 4px;border-radius:16px;background:var(--fill)}.s10 b{font-size:13px;line-height:1.2}.s10 small{font-size:12px;font-weight:700}.s10 .nw{box-shadow:inset 0 0 0 2px var(--blue)}
 .o3b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px;width:min(460px,100%)}
 .o3b button{flex:1;min-height:50px;border-radius:99px;font-weight:800;font-size:16px;background:rgba(255,255,255,.22);color:#fff}
 .o3b button:first-child{background:#fff;color:var(--blue)}
@@ -1168,11 +1171,12 @@ function fxMat(tex,mode,kk=1){return new THREE.ShaderMaterial({uniforms:{kk:{val
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform sampler2D map;uniform float t;uniform float rot;uniform float mode;uniform float kk;varying vec2 vUv;vec3 hsv(float h){vec3 k=abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.;return clamp(k,0.,1.);}void main(){float a=texture2D(map,vUv).a;if(a<.05)discard;float d=vUv.x*.8+vUv.y*.6;float p=fract(t*.3+rot*.12)*2.8-.6;float band=smoothstep(.1,0.,abs(d-p));vec3 col=vec3(1.)*band*.8;if(mode>1.5){col+=hsv(fract(d*1.4+t*.1+rot*.3))*(mode>2.5?.3:.42);}if(mode>2.5){vec2 gc=floor(vUv*150.);float h=fract(sin(dot(gc,vec2(12.9898,78.233)))*43758.5453);float tw=pow(max(0.,sin(t*2.6+h*50.+rot*5.)),10.);col+=vec3(1.,.93,.72)*step(.86,h)*tw*1.3;}else{col+=vec3(.07)+vec3(1.)*smoothstep(.5,0.,length(vUv-vec2(.3,.75)))*.12;}gl_FragColor=vec4(col*a*kk,1.);}'})}
 function dotTex(){if(R3.dt)return R3.dt;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return R3.dt=new THREE.CanvasTexture(c)}
-function openFull(x,col,isNew){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac8fa','#30d158','#ff9f0a','#ffd60a'][Math.floor(Math.random()*5)];
-  const ov=document.createElement('div');ov.className='open3 o3-'+x.col;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Abre tu cápsula');ov.tabIndex=0;
+function openFull(x,col,isNew,B){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac8fa','#30d158','#ff9f0a','#ffd60a'][Math.floor(Math.random()*5)];
+  const ov=document.createElement('div');ov.className='open3 o3-'+x.col+(B&&B.i?' o3-nx':'');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Abre tu cápsula');ov.tabIndex=0;
   ov.innerHTML=`<div class="o3c"></div><div class="o3hint"><b>Toca la pantalla para abrirla</b><span class="dots"><i></i><i></i><i></i></span></div>
-  <div class="o3res"><h3>${x.n}</h3><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><p>${isNew?'¡Nueva para tu álbum!':`Repetida · ahora tienes ×${state.stk[x.id]}`}</p>
-  <div class="o3b"><button data-o3="again">${dailyOk()||state.free?'Otra gratis':`Otra · ${COST}`}</button><button data-o3="album">Ver álbum</button><button data-o3="close">Cerrar</button></div></div>`;
+  <div class="o3res"><h3>${x.n}</h3><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><p>${isNew?'¡Nueva para tu álbum!':`Repetida · ahora tienes ×${B?B.L[B.i].cnt:state.stk[x.id]}`}</p>
+  <div class="o3b">${!B?`<button data-o3="again">${dailyOk()||state.free?'Otra gratis':`Otra · ${COST}`}</button><button data-o3="album">Ver álbum</button><button data-o3="close">Cerrar</button>`
+  :B.i<B.n-1?`<button data-o3="next">Siguiente · ${B.i+2} de ${B.n}</button><button data-o3="sum">Ver las ${B.n}</button>`:`<button data-o3="sum">Ver las ${B.n}</button><button data-o3="album">Ver álbum</button><button data-o3="close">Cerrar</button>`}</div></div>${B?`<div class="o3cnt">${B.i+1} de ${B.n}</div>`:''}`;
   document.body.append(ov);ov.focus();
   if(!R3.r){R3.r=new T.WebGLRenderer({antialias:true,alpha:true});R3.r.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.r.outputEncoding=T.sRGBEncoding}
   const r=R3.r,host=ov.querySelector('.o3c');host.append(r.domElement);
@@ -1201,9 +1205,9 @@ function openFull(x,col,isNew){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac8f
   ov.addEventListener('pointermove',e=>{if(dx!==null){dragV+=(e.clientX-dx)*.01;dx=e.clientX}});
   ov.addEventListener('pointerup',()=>{dx=null});
   const done=()=>{if(closed)return;closed=true;removeEventListener('resize',fit);ov.remove()};
-  ov.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){if(!opened){e.preventDefault();tap()}}else if(e.key==='Escape'&&opened)done()});
+  ov.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){if(!opened){e.preventDefault();tap()}}else if(e.key==='Escape'&&opened){done();if(B)s10Sheet(B.L)}});
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-o3]');if(!b)return;const k=b.dataset.o3;done();
-    if(k==='again')setTimeout(spin,200);else if(k==='album'){tab='game';sub='stk';render();openBook(pageOf(x),x.col)}});
+    if(k==='again')setTimeout(spin,200);else if(k==='next')open10(B.L,B.i+1);else if(k==='sum')s10Sheet(B.L);else if(k==='album'){tab='game';sub='stk';render();openBook(pageOf(x),x.col)}});
   const ease=k=>1-(1-k)**3,back_=k=>{const c1=1.70158,c3=c1+1;return 1+c3*(k-1)**3+c1*(k-1)**2};
   const loop=now=>{if(closed||!document.body.contains(r.domElement))return;const e=(now-st)/1000,dt=Math.min((now-last)/1000,.05);last=now;
     if(!opened){cap.scale.setScalar(Math.max(.001,back_(Math.min(e/.5,1))));cap.rotation.y+=dt*.8;cap.position.y=Math.sin(e*2)*.08;
@@ -2026,6 +2030,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if
     state.goals.push({id:nid(),n:nm,t,s:Math.min(t,+h||0),dl});checkAll();save();close();render();hap('success');snack(`Hucha creada: ${f0(t)} para ${MES[pd(dl).getMonth()]}`)}});
 function calcLink(){return `<button class="g card linkcard" data-calc="all"><span class="ci">${ic('calc')}</span><span><b>Calculadoras</b><small>Interés compuesto, inflación, 50/30/20, préstamos, fondo de emergencia…</small></span>${ic('right')}</button>`}
 
+/* ---------- 10 tiradas ---------- */
+const COST10=280;
+function spin10(){if(spinning)return;preloadStk();if(!seasonOpen(mach)){snack('Esta máquina vuelve el 1 de diciembre');return}if(state.coins<COST10){snack(dupes()>0?`Te faltan ${COST10-state.coins} monedas. Puedes cambiar repetidas en el álbum.`:`Te faltan ${COST10-state.coins} monedas`);return}
+  spinning=true;state.coins-=COST10;state.spins=(state.spins||0)+10;const L=[];for(let k=0;k<10;k++){const x=pickStk(),isNew=!state.stk[x.id];state.stk[x.id]=(state.stk[x.id]||0)+1;L.push({x,isNew,cnt:state.stk[x.id]})}
+  checkAll();save();for(const b of document.querySelectorAll('#spin,#spin10'))b.disabled=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reveal=()=>{spinning=false;if(window.THREE&&!G3.failed&&!reduce){try{open10(L,0);render();return}catch(e){const o=document.querySelector('.open3');if(o)o.remove()}}render();s10Sheet(L)};
+  if(reduce){reveal();return}
+  if(G3.r&&document.body.contains(G3.r.domElement)){spin3d(RARS[L[0].x.r].col,reveal);return}
+  reveal()}
+function open10(L,i){const e=L[i];openFull(e.x,RARS[e.x.r].col,e.isNew,{L,i,n:L.length})}
+function s10Sheet(L){const nn=L.filter(e=>e.isNew).length;
+  open(`<h3>Tus ${L.length} tiradas</h3><p class="note" style="margin-top:0">${nn?`${nn} ${nn===1?'nueva':'nuevas'} para tu álbum`:'Ninguna nueva esta vez'}${L.length-nn?` · ${L.length-nn} ${L.length-nn===1?'repetida':'repetidas'}`:''}</p>
+  <div class="s10">${L.map(e=>`<div class="${e.isNew?'nw':''}">${stkSvg(e.x,1,64)}<b>${esc(e.x.n)}</b><small style="color:${RARS[e.x.r].col}">${RARS[e.x.r].n}${e.isNew?' · Nueva':''}</small></div>`).join('')}</div>
+  <div class="duo" style="margin-top:8px"><button class="btn ghost" data-act="book">Ver álbum</button><button class="btn" data-act="close">Cerrar</button></div>`)}
+
 let state;
 try{state=JSON.parse(localStorage.getItem(K)||'null')}catch(e){state=null}
 state=state?norm(state):null;
@@ -2404,6 +2423,7 @@ function vGame(){
     <section class="g card mcard-${mach}" style="text-align:center">${mach==='nav'?`<div class="seas">${SNOW}<span>${op?`Máquina de temporada · quedan <b>${seasonLeft('nav')} días</b> (hasta el 6 de enero)`:'Vuelve el 1 de diciembre. Tus pegatinas de Navidad se quedan.'}</span></div>`:''}<div class="gbal"><span class="coin">${ic('coin')}</span>${state.coins} monedas</div>
     <div id="m3d" class="m3d" aria-label="Máquina de cápsulas de ${C.n} en 3D. Arrastra para girarla"></div>
     <button class="btn" id="spin" data-act="spin" style="max-width:320px;margin-top:6px" ${op?'':'disabled'}>${!op?'Fuera de temporada':dailyOk()?'Tirada gratis del día':state.free?`Girar gratis · ${state.free} ${state.free===1?'tirada':'tiradas'}`:`Girar · ${COST} monedas`}</button>
+    ${op?`<button class="btn ghost" id="spin10" data-act="spin10" style="max-width:320px;margin-top:8px">10 tiradas · ${COST10} monedas</button>`:''}
     <p class="note">${dailyOk()?'Tienes 1 tirada gratis hoy.':'Mañana tendrás otra tirada gratis.'} Esta máquina solo da pegatinas de ${C.n}. Arrastra para girarla.<br>${['c','r','e','l'].map(k=>`${RARS[k].n} ${colW(mach)[k]} %`).join(' · ')}${C.pityL&&inCol(mach).some(x=>x.r==='l'&&!state.stk[x.id])?`<br>La legendaria te sale seguro como mucho en ${Math.max(1,C.pityL-((state.pity||{})[mach]||0))} ${C.pityL-((state.pity||{})[mach]||0)===1?'tirada':'tiradas'}.`:''}</p></section>
     <section class="g card" id="album"><div class="h2"><h2>Álbumes</h2><span class="lbl">${Object.keys(COLS).length} colecciones</span></div>${Object.entries(COLS).map(([k,o])=>{const L=inCol(k),own=L.filter(x=>state.stk[x.id]).length,f=L.filter(x=>state.stk[x.id]).slice(-1)[0];
       return `<button class="albcover alb-${k}" data-book="${k}" aria-label="Abrir álbum ${o.n}${state.seals&&state.seals[k]?', completado':''}"><span class="bookic">${state.seals&&state.seals[k]?sealSvg(k,46):''}<span>${o.n}</span>${f?stkSvg(f,1,46):''}</span><span><b style="font-size:18px">Álbum ${o.n}</b><small class="lbl" style="display:block">${state.seals&&state.seals[k]?'<b class="donet">Completado</b> · ':''}${own} de ${L.length}${o.from?' · de temporada':''} · Toca para abrirlo</small><span class="bar" style="--c:${o.c};--c2:${o.c2}"><i style="width:${own/L.length*100}%"></i></span></span>${ic('right')}</button>`}).join('')}</section>`}
@@ -3109,6 +3129,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='recs')recSheet();
   else if(d.pet!==undefined){petTap++;petReact=null;render();const h=$('.petimg');if(h&&h._rig)NeritoRig.tap(h._rig)}
   else if(d.act==='spin')spin();
+  else if(d.act==='spin10')spin10();
   else if(d.act==='book'){close();openBook(0)}
   else if(d.book){openBook(0,d.book)}
   else if(d.mach){if(mach!==d.mach){mach=d.mach;try{localStorage.setItem('hucha-v1-mach',mach)}catch(e){}render()}}
