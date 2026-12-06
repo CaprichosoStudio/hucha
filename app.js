@@ -523,7 +523,7 @@ function sample(){
   {const d0=addD(t,-70),dl=nid();s.debts=[{id:dl,k:'owe',n:'Préstamo del coche',who:'Banco',a:6000,r:5.5,q:180,d:d0,ac:'a_main',p:[{id:nid(),d:addD(d0,30),a:180},{id:nid(),d:addD(d0,61),a:180}]},{id:nid(),k:'lent',n:'Entradas del concierto',who:'Marta',a:45,r:0,q:0,d:addD(t,-12),ac:'a_main',p:[]}];
    s.budgets={comida:150,super:260};s.budRoll={super:1};s.goals[0].dl=ds(new Date(now.getFullYear()+1,5,1));}
   s.coins=95;s.stk={s_pig:1,s_cart:2,s_heart:1};s.spins=4;
-  s.xp=420;s.sample=true;
+  s.xp=420;s.sample=true;s.freeze=1;
   state=s;checkAll(true);if(s.pins.p_s20)s.feat='p_s20';return s;
 }
 
@@ -1562,6 +1562,73 @@ function frame(now){const t=now/1000;for(let i=INST.length-1;i>=0;i--)if(!INST[i
 return{mount(host,mood){const I=make(host,mood);if(!run){run=true;requestAnimationFrame(frame)}return I},tap}})();
 let petReact=null,petTap=0;const PETMAP={sleepy:'sleepy',worried:'worried',excited:'excited',happy:'happy',meh:'calm',react:'happy'};
 const PETL={sleepy:'dormido',worried:'preocupado',excited:'emocionado',happy:'feliz',meh:'tranquilo',react:'contento'};
+/* ---------- Nerito vivo: energía, etapas y protector de racha ---------- */
+I.heart=P('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z');
+I.bolt=P('M13 3L5 13.5h6L10 21l8-10.5h-6z');
+const NSTG=[
+  {n:'Saquito',min:0,img:'st/comun_nerito_feliz.webp',c:'#ffb3c7',d:'Acaba de llegar y ya quiere monedas.'},
+  {n:'Saco con estilo',min:150,img:'st/comun_nerito_guay.webp',c:'#ff8fb1',d:'Gafas puestas: ya se cree importante (y con razón).'},
+  {n:'Súper saco',min:600,img:'st/rara_super_nerito.webp',c:'#c77dff',d:'Capa puesta. Tus ahorros tienen héroe.'},
+  {n:'Saco forzudo',min:2000,img:'st/rara_nerito_forzudo.webp',c:'#ff9f0a',d:'Levanta cualquier imprevisto sin despeinarse.'},
+  {n:'Rey Nerito',min:6000,img:'st/legendaria_rey_nerito.webp',c:'#ffcc00',d:'Corona de oro. Lo has conseguido.'}];
+const NW=[.3,.22,.16,.12,.09,.06,.05],NDAY=['D','L','M','X','J','V','S'];
+function nSaved(){const M={};for(const t of state.tx){const m=t.d.slice(0,7);M[m]=M[m]||[0,0];M[m][t.t==='in'?0:1]+=t.a}
+  let s=0;for(const m in M)if(m<=today().slice(0,7))s+=Math.max(0,M[m][0]-M[m][1]);return Math.round(s)}
+function nStage(sv=nSaved()){let i=0;NSTG.forEach((x,k)=>{if(sv>=x.min)i=k});return i}
+function nDays(){const A=new Set(state.act),F=new Set(state.frz||[]),t=today();return NW.map((w,i)=>{const d=addD(t,-i);return{d,w,on:A.has(d),fz:!A.has(d)&&F.has(d)}})}
+function nEnergy(){if(!state.tx.length)return 50;let e=0;for(const x of nDays()){const ok=x.on||x.fz;e+=x.w*(ok?1:(x.d===today()?.55:0))}return Math.max(8,Math.round(e*100))}
+const NMOOD=[[80,'Radiante','excited','Le brillan hasta las monedas. Sigue así.'],[55,'Contento','happy','Está a gusto contigo. Apunta algo hoy y se viene arriba.'],
+  [30,'Tranquilo','calm','Le falta un poco de cariño. Un movimiento hoy y se anima.'],[0,'Cansado','sleepy','Te echa de menos, pero no se va a ningún sitio. Vuelve cuando quieras.']];
+const nMood=e=>NMOOD.find(m=>e>=m[0]);
+const PROT_MAX=3;
+/* gana un protector cada 7 días seguidos de racha */
+function protEarn(){const st=streaks();if(!st.today||st.cur<7||st.cur%7)return 0;const key=today();state.protGot=state.protGot||{};if(state.protGot[key])return 0;
+  state.protGot={[key]:1};if((state.freeze||0)>=PROT_MAX)return 0;state.freeze=(state.freeze||0)+1;return 1}
+/* etapa nueva: se celebra (la primera vez solo se apunta, sin fiesta) */
+function stageCheck(){if(state.sample)return;const s=nStage();if(state.nst===undefined){state.nst=s;save();return}
+  if(s>state.nst){const from=state.nst;state.nst=s;save();setTimeout(()=>nCelebrate(from,s),700)}}
+function nRing(e,col){const R=27,C=2*Math.PI*R;return `<svg class="nring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" class="nr0"/><circle cx="32" cy="32" r="${R}" class="nr1" style="stroke:${col}" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-e/100)).toFixed(1)}"/></svg>`}
+function nMini(){const e=nEnergy(),mo=nMood(e),sv=nSaved(),s=nStage(sv),S=NSTG[s];
+  return `<button class="nmini" data-nero aria-label="Ver a Nerito: ${S.n}, energía ${e} %"><span class="nchip" style="--nc:${S.c}">${ic('crown')}${S.n}</span><span class="nen"><i style="width:${e}%"></i></span><span class="nmo">${ic('bolt')}${e} %</span>${ic('right','nar')}</button>`}
+function nTrack(sv,s){return `<div class="ntrack">${NSTG.map((x,k)=>{const got=k<=s;return `<button class="nst ${got?'got':''} ${k===s?'cur':''}" ${got?`data-nevo="${k}"`:'disabled'} style="--nc:${x.c}" aria-label="${x.n}${got?(k===s?', etapa actual. Toca para revivir la celebración':', conseguida'):`, a partir de ${f0(x.min)} ahorrados`}">
+   <span class="nsti">${got?'':ic('lock')}<img src="${x.img}" alt="" ${got?'':'class="sil"'}></span><b>${x.n}</b><small>${k===s?'Ahora':got?'Conseguida':f0(x.min)}</small></button>`}).join('<i class="nlink" aria-hidden="true"></i>')}</div>`}
+function protCard(){const n=state.freeze||0,st=streaks(),full=n>=PROT_MAX,days=nDays().slice().reverse(),toNext=7-(st.cur%7||(st.today?7:0));
+  return `<section class="g card nprot"><div class="npr-h"><div class="npr-f">${icRaw('flame')}<b>${st.cur}</b><small>${st.cur===1?'día':'días'} de racha</small></div>
+   <div class="npr-s">${[0,1,2].map(k=>`<span class="sh ${k<n?'on':''}">${ic('shield')}</span>`).join('')}</div></div>
+   <div class="nweek">${days.map(x=>`<span class="${x.on?'on':x.fz?'fz':''} ${x.d===today()?'td':''}"><i>${x.on?icRaw('flame'):x.fz?ic('shield'):''}</i><small>${NDAY[pd(x.d).getDay()]}</small></span>`).join('')}</div>
+   <p class="lbl"><b>Protector de racha.</b> Si un día se te olvida apuntar, uno de tus protectores salva la racha solo (y a Nerito no le baja la energía). Tienes ${n} de ${PROT_MAX}.</p>
+   <div class="npr-b"><span class="lbl">${ic('star')}Ganas uno cada 7 días de racha${st.cur?` · te ${toNext===1?'falta 1 día':`faltan ${toNext} días`}`:''}</span>
+   <button class="btn sm" data-x="buyfrz" ${full?'disabled':''}>${full?'Completo':`${ic('coin')} ${FRZ_COST}`}</button></div></section>`}
+function nSheet(){const e=nEnergy(),mo=nMood(e),sv=nSaved(),s=nStage(sv),S=NSTG[s],N=NSTG[s+1],p=N?Math.min(100,(sv-S.min)/(N.min-S.min)*100):100,days=nDays().slice().reverse();
+  open(`<div class="nhero" style="--nc:${S.c}" data-lv="${s}"><div class="nglow"></div><div class="nflo">${'<i></i>'.repeat(8)}</div>
+    <div class="nrig petimg" data-pet data-mood="${mo[2]}" style="--ns:${(.8+s*.06).toFixed(2)};--sat:${(.55+.45*e/100).toFixed(2)}"></div>
+    <span class="nstag">${ic('crown')}Etapa ${s+1} · ${S.n}</span></div>
+   <h3 class="nname">Nerito</h3><p class="nsub">${mo[1]} · ${mo[3]}</p>
+   <div class="card nbox"><div class="nbh">${nRing(e,'var(--blue)')}<div><b>Energía ${e} %</b><small class="lbl">Sube cada día que apuntas algo. Si faltas se cansa, pero nunca se va.</small></div></div>
+     <div class="nweek sm">${days.map(x=>`<span class="${x.on?'on':x.fz?'fz':''} ${x.d===today()?'td':''}"><i>${x.on?ic('heart'):x.fz?ic('shield'):''}</i><small>${NDAY[pd(x.d).getDay()]}</small></span>`).join('')}</div></div>
+   <div class="card nbox"><div class="nbh2"><b>Crece contigo</b><span class="lbl">${f0(sv)} ahorrados</span></div>
+     <div class="bar ngrow"><i style="width:${p.toFixed(1)}%;background:linear-gradient(90deg,${S.c},${N?N.c:S.c})"></i></div>
+     <small class="lbl">${N?`Te faltan <b>${f0(N.min-sv)}</b> para que Nerito se convierta en <b>${N.n}</b>.`:'Nerito ha llegado a lo más alto. Corona merecida.'}</small>
+     ${nTrack(sv,s)}</div>
+   ${protCard()}
+   <button class="btn" data-act="close">Seguir</button>`);
+  const h=$('.nrig');if(h){try{h._rig=NeritoRig.mount(h,h.dataset.mood)}catch(_){h.innerHTML=`<img src="nerito.webp" alt="Nerito">`}}}
+function nCelebrate(from,to){const A=NSTG[from]||NSTG[0],B=NSTG[to];const ov=document.createElement('div');ov.className='nevo';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',`Nerito ha crecido: ahora es ${B.n}`);
+  ov.style.setProperty('--nc',B.c);
+  ov.innerHTML=`<div class="nevo-bg"></div><div class="nevo-rays"></div>
+   <div class="nevo-st"><img class="nevo-a" src="${A.img}" alt=""><img class="nevo-b" src="${B.img}" alt=""><div class="nevo-flash"></div></div>
+   <div class="nevo-coins">${Array.from({length:26},(_,k)=>`<img src="p/coin.webp" alt="" style="--x:${(Math.random()*100).toFixed(1)}%;--d:${(1.6+Math.random()*1.6).toFixed(2)}s;--w:${(2.1+Math.random()*1.2).toFixed(2)}s;--r:${Math.round(Math.random()*720-360)}deg;--s:${(.5+Math.random()*.7).toFixed(2)}">`).join('')}</div>
+   <div class="nevo-tx"><small>¡Nerito ha crecido!</small><h2>${B.n}</h2><p>${B.d}</p><button class="btn" data-nevox>¡Vamos!</button></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('go'));hap('medium');setTimeout(()=>hap('success'),1700);
+  const done=()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),400)};ov.querySelector('[data-nevox]').addEventListener('click',done)}
+function nShieldShow(run){const ov=document.createElement('div');ov.className='nevo nshield';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.style.setProperty('--nc','#5ac8fa');
+  ov.innerHTML=`<div class="nevo-bg"></div><div class="nevo-rays"></div><div class="nevo-st"><span class="nsh-big">${ic('shield')}</span><img class="nevo-b" src="nerito.webp" alt=""></div>
+   <div class="nevo-tx"><small>Protector usado</small><h2>¡Racha salvada!</h2><p>Ayer se te pasó apuntar, pero tu protector ha guardado tu racha de ${run} días. ${(state.freeze||0)===1?'Te queda 1 protector':`Te quedan ${state.freeze||0} protectores`}.</p><button class="btn" data-nevox>¡Gracias, Nerito!</button></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('go'));hap('success');
+  ov.querySelector('[data-nevox]').addEventListener('click',()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),400)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nero],[data-nevo]');if(!b)return;
+  if(b.dataset.nevo!==undefined){const k=+b.dataset.nevo;nCelebrate(Math.max(0,k-1),k);return}
+  nSheet();hap()});
 function petMood(bal,rate,n,st){
   const pick=a=>a[(new Date().getDate()+petTap)%a.length];
   if(!n)return{k:'sleepy',m:pick(['Zzz… Anota tu primer movimiento del mes y me despierto.','Estoy echando una siesta. ¿Me cuentas qué has gastado hoy?'])};
@@ -1574,12 +1641,13 @@ function petMood(bal,rate,n,st){
   if(wn)return{k:'meh',m:`Ojo con ${esc(cat(wn.k).n)}: te quedan ${f0(Math.max(0,wn.b-wn.sp))} de presupuesto.`};
   if(rate>=10)return{k:'happy',m:pick([`Vas bien: te quedan ${f0(bal)} este mes.`,`Un ${rate} % ahorrado. ¡Sigue así y me llenas!`])};
   return{k:'meh',m:pick(['Vamos justitos este mes. Cada euro cuenta.',`Te quedan ${f0(bal)}. Un pequeño ahorro hoy y me pongo contento.`])}}
-function petHTML(bal,rate,n,st){let P=petMood(bal,rate,n,st),react=false;
+function petHTML(bal,rate,n,st){let P=petMood(bal,rate,n,st),react=false;const ne=nEnergy(),nsg=nStage();
+  if(n&&ne<30&&P.k!=='worried')P={k:'sleepy',m:'Estoy un poco flojito… Apunta algo hoy y recupero la energía.'};else if(n&&ne<55&&(P.k==='excited'||P.k==='happy'))P={k:'meh',m:P.m};
   if(petReact&&Date.now()-petReact.at<6000){react=true;P={k:bal<0?'worried':'react',m:petReact.t==='in'?`¡Bien! ${f(petReact.a)} más para la hucha.`:bal<0?`Anotado… pero vamos ${f0(-bal)} en rojo.`:'Anotado. ¡Gracias por contármelo!'}}
   const deco={sleepy:'<span class="zz"><i>z</i><i>z</i><i>Z</i></span>',worried:'<svg class="sweat" viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2C6 10 3 14 3 18a7 7 0 0 0 14 0c0-4-3-8-7-16z" fill="#7cc8ff" stroke="#fff" stroke-width="2"/></svg>',
     excited:'<span class="spk"><i></i><i></i><i></i></span>',happy:'<span class="hrt"><i></i><i></i></span>',react:'<span class="spk"><i></i><i></i><i></i></span>',meh:''}[P.k];
-  return `<section class="g card pet pet-${P.k} ${react?'react':''}"><button class="petimg" data-pet data-mood="${PETMAP[P.k]}" ${react?'data-react="1"':''} aria-label="Nerito está ${PETL[P.k]}. Tócalo"></button>
-  <div class="bubble" aria-live="polite"><b>Nerito</b><span>${P.m}</span></div></section>`}
+  return `<section class="g card pet pet-${P.k} ${react?'react':''}"><button class="petimg" data-pet data-mood="${PETMAP[P.k]}" ${react?'data-react="1"':''} style="--ns:${(.84+nsg*.04).toFixed(2)};--sat:${(.6+.4*ne/100).toFixed(2)}" aria-label="Nerito está ${PETL[P.k]}. Tócalo"></button>
+  <div class="bubble" aria-live="polite"><b>Nerito</b><span>${P.m}</span></div>${nMini()}</section>`}
 function vHome(){
   const [y,m]=month.split('-').map(Number),cur=month===today().slice(0,7);
   const {i,o}=monthSum(month),bal=i-o,rate=i>0?Math.max(0,Math.round(bal/i*100)):0;
@@ -1664,7 +1732,7 @@ function vGame(){
   return head+plusCard()+`
   <section class="g card lvl"><div class="badge" style="width:78px;height:78px;font-size:36px;border-radius:24px">${lv.L}</div>
     <div><div class="h2" style="margin:0"><h2>Nivel ${lv.L} · ${TITLES[Math.min(lv.L-1,TITLES.length-1)]}</h2></div><div class="bar"><i style="width:${lv.into/lv.need*100}%"></i></div><div class="lbl">${lv.into} / ${lv.need} XP · ${state.xp} XP en total</div></div></section>
-  ${frzCard()}
+  ${protCard()}
   ${missionsCard()}
   ${svrCard()}
   ${nearCard(c)}
@@ -2365,7 +2433,7 @@ function openTx(id,type){
       for(const x in state.xpDay)if(x<addD(k,-7))delete state.xpDay[x];
       if(state.xpDay[k]<=10)grant(10,rec.t==='in'?'Ingreso anotado':'Gasto anotado');petReact={t:rec.t,a:rec.a,at:Date.now()};if(tab!=='home'){tab='home';scrollTo(0,0)}}
     if(newTx&&state.onbFirst){delete state.onbFirst;state.free=(state.free||0)+1;setTimeout(firstGift,1100)}
-    checkAll();save();close();render();hap('success');if(newTx){const nt=newTx;lastUndo=()=>{state.tx=state.tx.filter(x=>x.id!==nt.id);if(nt.rec)state.rec=state.rec.filter(r=>r.id!==nt.rec);save();render()};snack(`${rec.t==='in'?'Ingreso':'Gasto'} de ${f(rec.a)} añadido`,1)}if(rec.t==='out')budAlert(rec.c,bm,bb);if(newTx&&!notifAsked)notifAutoT=setTimeout(notifAuto,2600);
+    checkAll();save();close();render();hap('success');if(newTx){const nt=newTx;lastUndo=()=>{state.tx=state.tx.filter(x=>x.id!==nt.id);if(nt.rec)state.rec=state.rec.filter(r=>r.id!==nt.rec);save();render()};snack(`${rec.t==='in'?'Ingreso':'Gasto'} de ${f(rec.a)} añadido`,1)}if(rec.t==='out')budAlert(rec.c,bm,bb);if(newTx){if(protEarn()){save();setTimeout(()=>toast(`${ic('shield')}<span>¡7 días de racha! Has ganado un protector</span>`,'lv'),1500)}setTimeout(stageCheck,1800)}if(newTx&&!notifAsked)notifAutoT=setTimeout(notifAuto,2600);
   });
 }
 function goalSheet(id){
@@ -2699,7 +2767,7 @@ function closeSheet(r){const mn=MES[+r.pm.slice(5)-1];
   <button class="btn" data-act="close" style="margin-top:12px">${r.coins?'¡Genial!':'Entendido'}</button>`);if(r.coins)hap('success')}
 
 /* ---------- tirita de racha ---------- */
-const FRZ_COST=60,FRZ_MAX=2;
+const FRZ_COST=60,FRZ_MAX=3;
 function applyFreeze(){const t=today(),y=addD(t,-1),A=new Set([...state.act,...(state.frz||[])]);if(A.has(y)||!(state.freeze>0))return 0;
   const past=[...A].filter(d=>d<t).sort();const last=past[past.length-1];if(!last)return 0;
   let run=0,d=last;while(A.has(d)){run++;d=addD(d,-1)}if(run<2)return 0;
@@ -2819,7 +2887,7 @@ function moreHTML(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}>
 
 /* ---------- cada día: tirita y cierre de mes ---------- */
 function dayCheck(){if(!state.onb||state.sample)return;let ch=false;const fz=applyFreeze();
-  if(fz){ch=true;toast(`${ic('band','flame')}<span>Una tirita ha salvado tu racha de ${fz} días</span>`,'lv')}
+  if(fz){ch=true;setTimeout(()=>nShieldShow(fz),900)}if(protEarn()){ch=true;toast(`${ic('shield')}<span>¡Protector de racha ganado! Tienes ${state.freeze}</span>`,'lv')}setTimeout(stageCheck,fz?4000:1200);
   const r=monthClose();if(r)ch=true;if(ch){checkAll();save();render()}
   if(r&&r.show){if(pinMode)pendClose=r;else setTimeout(()=>{if(pinMode){pendClose=r;return}closeSheet(r)},fz?2600:400)}}
 function initExtras(){if(!state.onb){onbStep=0;showOnb();return}if(getLock())showLock('unlock');setTimeout(dayCheck,600)}
@@ -2849,7 +2917,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ob],[data-
   if(x==='plan')planSheet();
   else if(x==='planoff'){delete state.plan;save();close();render();snack('Objetivo de ahorro quitado')}
   else if(x==='gift'){close();tab='game';sub='stk';render();scrollTo(0,0)}
-  else if(x==='buyfrz'){if((state.freeze||0)>=FRZ_MAX)return;if(state.coins<FRZ_COST){snack(`Te faltan ${FRZ_COST-state.coins} monedas`);return}state.coins-=FRZ_COST;state.freeze=(state.freeze||0)+1;save();render();hap('success');toast(`${ic('band')}<span>Tirita guardada. Tienes ${state.freeze}</span>`)}
+  else if(x==='buyfrz'){if((state.freeze||0)>=FRZ_MAX)return;if(state.coins<FRZ_COST){snack(`Te faltan ${FRZ_COST-state.coins} monedas`);return}state.coins-=FRZ_COST;state.freeze=(state.freeze||0)+1;save();render();if($('.nhero'))nSheet();hap('success');toast(`${ic('shield')}<span>Protector guardado. Tienes ${state.freeze}</span>`)}
   else if(x==='fclear'){fcat='';facc='';per='all';filt='all';q='';render()}
   else if(x==='bkhide'){state.bkHide=today().slice(0,7);save();render()}
   else if(x==='insthide'){state.installHide=1;save();render()}
