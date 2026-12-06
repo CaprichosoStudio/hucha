@@ -980,3 +980,6 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .nfdemo{display:grid;gap:8px;margin-bottom:12px}
 .nfn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:20px;background:var(--glass2);box-shadow:0 4px 14px var(--sh);font-size:14px;line-height:1.35}
 .nfn img{border-radius:9px}.nfn b{display:block;font-size:14px}.nfn small{color:var(--mute);font-size:12px;white-space:nowrap}
+/* Nombre para los avisos personalizados */
+.mename .field{margin:4px 0 6px}
+.mename small{display:block;line-height:1.35}

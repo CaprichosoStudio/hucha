@@ -1,8 +1,9 @@
 // Hucha: funciona sin conexión. Cambia VERSION en cada despliegue para refrescar la caché.
-const VERSION='hucha-v34';
-const CORE=['/','/index.html','/app.css?v=34','/app.js?v=34','/privacidad.html','/manifest.webmanifest','/nerito.webp','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
+const VERSION='hucha-v35';
+importScripts('/nmsg.js?v=35'); // textos personalizados de los avisos
+const CORE=['/','/index.html','/app.css?v=35','/app.js?v=35','/nmsg.js?v=35','/privacidad.html','/manifest.webmanifest','/nerito.webp','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==NMSG.CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   const url=new URL(r.url);
   if(url.pathname.startsWith('/api/'))return; // los recordatorios siempre van a la red
@@ -14,7 +15,12 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
 });
 
 // Recordatorios de Nerito (Web Push)
+// Si el aviso trae su tipo (kind), se reescribe aquí con tu nombre y tus datos (ficha local
+// que guarda la app en la caché «nerito-me»). Si algo falla o tarda, sale el texto genérico.
+function personal(d){if(!d.kind)return Promise.resolve(null);
+  const me=caches.open(NMSG.CACHE).then(c=>c.match(NMSG.KEY)).then(r=>r?r.json():null).catch(()=>null);
+  return Promise.race([me,new Promise(r=>setTimeout(()=>r(null),1500))]).then(m=>m?NMSG.compose(d.kind,d,m,new Date()):null).catch(()=>null)}
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'Nerito',{body:d.body||'',icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',tag:d.tag||'nerito',renotify:false,data:{url:d.url||'/'}}))});
+  e.waitUntil(personal(d).then(x=>{const [t,b]=x||[d.title,d.body];return self.registration.showNotification(t||'Nerito',{body:b||'',icon:'/icons/icon-192.png',badge:'/icons/icon-192.png',tag:d.tag||'nerito',renotify:false,data:{url:d.url||'/'}})}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'/';
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{for(const c of L){if('focus' in c){c.navigate(url).catch(()=>{});return c.focus()}}return clients.openWindow(url)}))});
