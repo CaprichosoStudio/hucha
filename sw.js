@@ -1,6 +1,6 @@
 // Hucha: funciona sin conexión. Cambia VERSION en cada despliegue para refrescar la caché.
-const VERSION='hucha-v33';
-const CORE=['/','/index.html','/app.css?v=33','/app.js?v=33','/privacidad.html','/manifest.webmanifest','/nerito.webp','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
+const VERSION='hucha-v32';
+const CORE=['/','/index.html','/app.css?v=32','/app.js?v=32','/privacidad.html','/manifest.webmanifest','/nerito.webp','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
