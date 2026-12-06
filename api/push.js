@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
     }
 
     if (b.action === 'test') {
-      const r = await send(cur.sub, { title: 'Nerito', body: '¡Hola! Así te llegarán mis recordatorios. Prometo ser pesado solo lo justo 🐷', tag: 'test', url: '/' });
+      const r = await send(cur.sub, { title: '¡Hola! 👋', body: 'Así te llegarán mis recordatorios. Prometo ser pesado solo lo justo 🐷', tag: 'test', url: '/' });
       if (r === 'gone') { await db(['DEL', key]); await db(['SREM', 'push:subs', b.id]); }
       return res.json({ ok: r === 'ok', result: r });
     }

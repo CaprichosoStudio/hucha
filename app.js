@@ -2205,15 +2205,15 @@ async function notifSub(){const reg=await navigator.serviceWorker.ready;let sub=
 async function notifSave(){const n=notifS(),sub=await notifSub();
   await notifApi({action:'save',id:n.id,sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,prefs:n.prefs,...notifAct()});n.last=JSON.stringify(notifAct())}
 let notifBusy=false;
-async function notifEnable(){const sp=notifSupport();if(sp==='ios'){notifIosSheet();return}
+async function notifEnable(auto){const sp=notifSupport();if(sp==='ios'){notifSheet();return}
   if(sp==='no'){snack('Este navegador no permite notificaciones');return}
   if(notifBusy)return;notifBusy=true;
   try{const p=await Notification.requestPermission();
     if(p!=='granted'){snack(p==='denied'?'Las notificaciones están bloqueadas. Actívalas en los ajustes del móvil para Nerito.':'Sin permiso no te puedo avisar');return}
-    await notifSave();const n=notifS();n.on=1;save();hap('success');snack('¡Recordatorios activados!');notifSheet()}
+    await notifSave();const n=notifS();n.on=1;n.asked=1;n.optout=0;save();hap('success');snack('¡Hecho! Te escribiré cuando toque 🐷');if(auto)close();else notifSheet()}
   catch(e){console.error(e);snack(e.message==='not-configured'?'Los recordatorios aún no están listos en el servidor. Prueba más tarde.':'No he podido activar los avisos. Revisa la conexión y prueba otra vez.')}
   finally{notifBusy=false}}
-async function notifOff(){const n=notifS();n.on=0;save();notifSheet();
+async function notifOff(){const n=notifS();n.on=0;n.optout=1;save();notifSheet();
   try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();await notifApi({action:'del',id:n.id})}catch(e){}
   snack('Recordatorios desactivados')}
 let notifSaveT=0;
@@ -2231,26 +2231,39 @@ function notifSheet(){const n=notifS(),P=n.prefs,sp=notifSupport(),opts=[];for(l
     ${T('streak','Aviso de racha','A las 21:30, si tu racha está a punto de perderse')}
     ${T('weekly','Repaso del domingo','Domingo a las 19:00, cómo ha ido la semana')}</div>
     <button class="btn ghost" data-nfa="test">Mandarme una de prueba</button><button class="btn danger" data-nfa="off">Desactivar recordatorios</button>`
-  :sp==='ios'?`${notifDemo()}<div class="card nfios"><p><b>En iPhone, primero añade Nerito a tu pantalla de inicio.</b> Apple solo deja mandar notificaciones a las apps instaladas así.</p>
-    <ol class="steps"><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrado con la flecha).</li><li>Elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.</li><li>Abre Nerito <b>desde el icono nuevo</b> y vuelve aquí: Ajustes → Recordatorios.</li></ol>
-    <small class="lbl">Tus datos no se pierden: la app instalada es la misma.</small></div><button class="btn" data-act="close">Entendido</button>`
-  :sp==='no'?`<div class="card"><p>Este navegador no permite notificaciones. Prueba con Safari en iPhone (con la app en la pantalla de inicio) o con Chrome en Android.</p></div><button class="btn" data-act="close">Cerrar</button>`
+  :notifDenied()?`<div class="card nfios">${notifDeniedHelp()}</div><button class="btn" data-act="close">Entendido</button>`
+  :sp!=='ok'?`<div class="card"><p>Desde aquí no puedo mandarte avisos. Abre Nerito desde su icono y actívalos en Ajustes → Recordatorios.</p></div><button class="btn" data-act="close">Cerrar</button>`
   :`${notifDemo()}
     <div class="card nfpitch"><p>🕘 Un aviso a la hora que elijas para apuntar lo del día.</p><p>🔥 Un toque si tu racha está a punto de perderse.</p><p>📅 Si quieres, un repaso el domingo.</p><small class="lbl">Si desapareces, me pondré dramático, pero a las dos semanas dejo de insistir. Nunca mando nada de tu dinero.</small></div>
     <button class="btn" data-nfa="on">Activar recordatorios</button><button class="btn ghost" data-act="close">Ahora no</button>`}`)}
-function notifIosSheet(){notifSheet()}
-const notifDemo=()=>`<p class="note" style="margin:0 0 8px">Así te escribiré:</p><div class="nfdemo">${[['Nerito','Toc, toc. Soy tu hucha. Vengo a por los gastos de hoy 🐷','ahora'],['🔥 12 días de racha en peligro','Quedan horas. Un gasto, un ingreso, lo que sea. ¡Sálvala!','21:30'],['Nerito','Llevo 3 días mirando la puerta. Vuelve, aunque sea para apuntar un chicle.','hace 3 días']].map(([t,b,h])=>`<div class="nfn"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><b>${t}</b><span>${b}</span></div><small>${h}</small></div>`).join('')}</div>`;
-function notifRow(){const n=notifS(),P=n.prefs;return n.on?`${P.daily?'Diario a las '+notifTime(P.time):'Activados'}${P.streak?' · racha':''}${P.weekly?' · domingo':''}`:notifSupport()==='ios'?'Añade Nerito a tu pantalla de inicio para activarlos':'Desactivados'}
+/* Al abrir la app sin avisos activados, Nerito pide permiso (con un toque, como exige el navegador) */
+const notifDenied=()=>notifSupport()==='ok'&&Notification.permission==='denied';
+const notifDeniedHelp=()=>`<p><b>Las notificaciones de Nerito están bloqueadas en el móvil.</b> Desde la app ya no puedo volver a pedirlas, pero tú las activas en un momento:</p>
+  ${isIOS?`<ol class="steps"><li>Abre <b>Ajustes</b> del iPhone.</li><li>Entra en <b>Notificaciones</b> y busca <b>Nerito</b>.</li><li>Activa <b>Permitir notificaciones</b> y vuelve aquí.</li></ol>`
+  :`<ol class="steps"><li>Mantén pulsado el icono de <b>Nerito</b>.</li><li>Toca <b>Información de la app</b> (ⓘ) y luego <b>Notificaciones</b>.</li><li>Actívalas y vuelve aquí.</li></ol>`}`;
+let notifAsked=false,notifAutoT=0;
+function notifAsk(){notifAsked=true;const den=notifDenied();
+  open(`<div class="nfhead"><img src="nerito.webp" alt="" width="64" height="64"><div><h3 style="margin:0">${den?'No me dejan avisarte 🥺':'¿Te aviso para no olvidarte?'}</h3><p class="note" style="margin:2px 0 0">Un mensajito al día para apuntar lo de hoy y salvar tu racha.</p></div></div>
+  ${den?`<div class="card nfios">${notifDeniedHelp()}</div><button class="btn" data-act="close">Vale, ahora lo activo</button><button class="btn ghost" data-act="close">Ahora no</button>`
+  :`${notifDemo()}<button class="btn" data-nfa="auto">Sí, avísame</button><button class="btn ghost" data-act="close">Ahora no</button>`}`)}
+function notifAuto(tries){clearTimeout(notifAutoT);try{
+  if(notifAsked)return;const n=notifS(),sp=notifSupport();if(n.on||n.optout||sp!=='ok')return;
+  if(Notification.permission==='granted'){notifSave().then(()=>{n.on=1;save()}).catch(()=>{});return}
+  if(document.querySelector('[data-ob]')||document.body.classList.contains('sheet-on')){if((tries||0)<20)notifAutoT=setTimeout(()=>notifAuto((tries||0)+1),3000);return}
+  notifAsk()}catch(_){}}
+const notifDemo=()=>`<p class="note" style="margin:0 0 8px">Así te escribiré:</p><div class="nfdemo">${[['Toc, toc 🐷','Toc, toc. Soy tu hucha. Vengo a por los gastos de hoy 🐷','ahora'],['🔥 12 días de racha en peligro','Quedan horas. Un gasto, un ingreso, lo que sea. ¡Sálvala!','21:30'],['3 días sin ti','Llevo 3 días mirando la puerta. Vuelve, aunque sea para apuntar un chicle.','hace 3 días']].map(([t,b,h])=>`<div class="nfn"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><b>${t}</b><span>${b}</span></div><small>${h}</small></div>`).join('')}</div>`;
+function notifRow(){const n=notifS(),P=n.prefs;return n.on?`${P.daily?'Diario a las '+notifTime(P.time):'Activados'}${P.streak?' · racha':''}${P.weekly?' · domingo':''}`:notifDenied()?'Bloqueados en el móvil':'Desactivados'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nfa]');if(!b)return;hap();const a=b.dataset.nfa;
   if(a==='open')notifSheet();
   else if(a==='on')notifEnable();
+  else if(a==='auto')notifEnable(true);
   else if(a==='off')notifOff();
   else if(a==='hide'){state.notifHide=1;save();render()}
   else if(a==='test'){b.disabled=true;notifApi({action:'test',id:notifS().id}).then(r=>snack(r.ok?'Enviada: te llegará en unos segundos':'No ha llegado. Desactiva y vuelve a activar los avisos.')).catch(()=>snack('No he podido mandarla ahora')).finally(()=>{b.disabled=false})}});
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-nf]')){notifS().prefs[t.dataset.nf]=t.checked;notifPrefs();if(t.dataset.nf==='daily')notifSheet();hap()}
   else if(t.id==='nf-time'){notifS().prefs.time=+t.value;notifPrefs()}});
 /* si el sistema ha quitado la suscripción (permiso retirado), se apaga sola */
-setTimeout(()=>{try{if(state.notif&&state.notif.on&&'Notification' in window&&Notification.permission!=='granted'){state.notif.on=0;save()}else notifPingSoon()}catch(_){}},1500);
+setTimeout(()=>{try{if(state.notif&&state.notif.on&&'Notification' in window&&Notification.permission!=='granted'){state.notif.on=0;save()}else notifPingSoon();notifAuto()}catch(_){}},3000);
 
 const TABS=[['home','Inicio','home'],['list','Movimientos','list'],['add','Añadir','plus'],['goals','Planes','target'],['game','Premios','trophy']];
 function render(){finNorm(state);syncCats();if(budClean())save();
@@ -2351,7 +2364,7 @@ function openTx(id,type){
       for(const x in state.xpDay)if(x<addD(k,-7))delete state.xpDay[x];
       if(state.xpDay[k]<=10)grant(10,rec.t==='in'?'Ingreso anotado':'Gasto anotado');petReact={t:rec.t,a:rec.a,at:Date.now()};if(tab!=='home'){tab='home';scrollTo(0,0)}}
     if(newTx&&state.onbFirst){delete state.onbFirst;state.free=(state.free||0)+1;setTimeout(firstGift,1100)}
-    checkAll();save();close();render();hap('success');if(newTx){const nt=newTx;lastUndo=()=>{state.tx=state.tx.filter(x=>x.id!==nt.id);if(nt.rec)state.rec=state.rec.filter(r=>r.id!==nt.rec);save();render()};snack(`${rec.t==='in'?'Ingreso':'Gasto'} de ${f(rec.a)} añadido`,1)}if(rec.t==='out')budAlert(rec.c,bm,bb);
+    checkAll();save();close();render();hap('success');if(newTx){const nt=newTx;lastUndo=()=>{state.tx=state.tx.filter(x=>x.id!==nt.id);if(nt.rec)state.rec=state.rec.filter(r=>r.id!==nt.rec);save();render()};snack(`${rec.t==='in'?'Ingreso':'Gasto'} de ${f(rec.a)} añadido`,1)}if(rec.t==='out')budAlert(rec.c,bm,bb);if(newTx&&!notifAsked)notifAutoT=setTimeout(notifAuto,2600);
   });
 }
 function goalSheet(id){
