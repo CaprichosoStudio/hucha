@@ -875,6 +875,35 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .srk .srkn{width:22px;text-align:center;font-weight:800;color:var(--mute)}.srk.me{background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:14px;margin:0 -8px;padding:8px}
 .sprivacy{display:flex;gap:12px;align-items:flex-start}.sprivacy .ci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}.sprivacy .ci svg{width:18px;height:18px}
 .sprivacy p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.sprivacy b{display:block;color:var(--ink);font-size:15px}
+/* ---------- Nerito Plus (pago simulado) ---------- */
+.plhero{text-align:center;padding:22px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 18%,var(--glass2)),var(--glass2))}
+.plhero img{object-fit:contain;filter:drop-shadow(0 8px 16px var(--sh))}.plhero h2{margin:6px 0 4px;font-size:26px}.plhero p{margin:0;color:var(--mute)}
+.plplans{display:grid;gap:10px;margin-bottom:12px}
+.plplan{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px;border:2px solid transparent;text-align:left;border-radius:22px;width:100%}
+.plplan.on{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 15%,transparent)}
+.plr{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:block}
+.on>.plr{border:7px solid var(--blue)}
+.pln b{display:block;font-size:17px}.pln small{display:block;color:var(--mute);font-size:13px;line-height:1.35}.pln .pltr{color:var(--blue);font-weight:700;margin-top:2px}
+.plp{text-align:right;display:flex;flex-direction:column;align-items:flex-end}.plp b{font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}.plp small{color:var(--mute);font-size:12px}.plp s{color:var(--mute);font-size:12px}
+.pltag{position:absolute;top:-9px;right:16px;font-size:11px;font-weight:800;color:#fff;background:var(--blue);border-radius:99px;padding:2px 9px}
+.plplan.fund{background:linear-gradient(135deg,color-mix(in srgb,#ffd36e 30%,var(--glass2)),var(--glass2))}.plplan.fund .pltag{background:linear-gradient(135deg,#f0a500,#e0306e)}
+.plsticky{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;text-align:center;padding:8px 0 4px;margin-bottom:8px}
+.plsticky .btn{box-shadow:0 8px 22px color-mix(in srgb,var(--blue) 40%,transparent)}.plsticky small{display:block;margin-top:6px;background:var(--glass2);border-radius:12px;padding:4px 8px;backdrop-filter:blur(8px)}
+.plcmp .plrow{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;gap:6px;padding:9px 0;font-size:14px;align-items:center}.plcmp .plrow+.plrow{border-top:1px solid var(--line)}
+.plcmp .plrow>:not(:first-child){text-align:center}.plcmp .plrow>b:last-child{color:var(--blue)}.plcmp .plh{font-size:13px;color:var(--mute)}
+.plpays{display:flex;flex-wrap:wrap;gap:12px 16px}.plpays span{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.plpi{display:grid;place-items:center;border-radius:10px;color:#fff;flex:none;font-style:normal}.plpi svg{width:60%;height:60%}.plpi em{font-style:normal;font-weight:900;font-size:16px;font-family:inherit}
+.pllinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}.pllinks a{color:var(--blue);font-weight:600;font-size:14px;min-height:40px;display:grid;place-items:center;text-decoration:none}.pllinks button{color:var(--blue);font-weight:600;font-size:14px;min-height:40px}
+.plsum{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px}.plsum small{display:block}
+.plmeth{padding:4px 14px}.plmeth .srow .plr{margin-left:auto}.plmeth .srow.on .plr{border:7px solid var(--blue)}.plmeth .srow span:nth-child(2){flex:1}
+.plmeth small{display:block;color:var(--mute);font-size:13px}
+.plcard{padding:12px 14px;margin-top:10px;display:grid;gap:8px}.plcard .field{margin:0}
+.btn.plapple{background:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px}.btn.plapple svg{width:20px;height:20px;fill:#fff;stroke:none}
+.plproc{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-weight:700}
+.plproc i{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:plspin .8s linear infinite}
+@keyframes plspin{to{transform:rotate(360deg)}}
+.plcardl .ci{background:linear-gradient(145deg,#ffd36e,#f0a500)!important}.plcardl.on .ci{background:linear-gradient(145deg,#ffd36e,#e0306e)!important}
+.plbadge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f0a500,#e0306e);border-radius:99px;padding:2px 8px;vertical-align:3px}.plbadge svg{width:12px;height:12px}
 </style>
 </head>
 <body>
@@ -2553,7 +2582,7 @@ function vGame(){
     <section class="g card" id="album"><div class="h2"><h2>Álbumes</h2><span class="lbl">${Object.keys(COLS).length} colecciones</span></div>${Object.entries(COLS).map(([k,o])=>{const L=inCol(k),own=L.filter(x=>state.stk[x.id]).length,f=L.filter(x=>state.stk[x.id]).slice(-1)[0];
       return `<button class="albcover alb-${k}" data-book="${k}" aria-label="Abrir álbum ${o.n}${state.seals&&state.seals[k]?', completado':''}"><span class="bookic">${state.seals&&state.seals[k]?sealSvg(k,46):''}<span>${o.n}</span>${f?stkSvg(f,1,46):''}</span><span><b style="font-size:18px">Álbum ${o.n}</b><small class="lbl" style="display:block">${state.seals&&state.seals[k]?'<b class="donet">Completado</b> · ':''}${own} de ${L.length}${o.from?' · de temporada':''} · Toca para abrirlo</small><span class="bar" style="--c:${o.c};--c2:${o.c2}"><i style="width:${own/L.length*100}%"></i></span></span>${ic('right')}</button>`}).join('')}</section>`}
   const w=monday(today()),left=7-((pd(today()).getDay()+6)%7);
-  return head+`
+  return head+plusCard()+`
   <section class="g card lvl"><div class="badge" style="width:78px;height:78px;font-size:36px;border-radius:24px">${lv.L}</div>
     <div><div class="h2" style="margin:0"><h2>Nivel ${lv.L} · ${TITLES[Math.min(lv.L-1,TITLES.length-1)]}</h2></div><div class="bar"><i style="width:${lv.into/lv.need*100}%"></i></div><div class="lbl">${lv.into} / ${lv.need} XP · ${state.xp} XP en total</div></div></section>
   ${frzCard()}
@@ -2580,6 +2609,7 @@ const A11Y=[['big','Texto más grande','Agranda letras y botones en toda la app'
 function applyA11y(){const a=state.a11y||{};for(const [k] of A11Y)document.documentElement.classList.toggle('a-'+k,!!a[k])}
 function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}><span class="ci" style="background:${col||'var(--blue)'}">${ic(ico)}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${ic('right')}</button>`;
   return `<header class="top"><button class="navb g" data-act="sback" aria-label="Volver">${ic('left')}</button><h1>Ajustes</h1></header>
+  ${plusCard()}
   <div class="sgh">Apariencia</div>
   <section class="g card"><div class="h2" style="margin-bottom:8px"><b>Color de la app</b><span class="lbl">${THEMES[state.theme.acc]?THEMES[state.theme.acc].n:'Azul'}</span></div>
     <div class="sw" role="radiogroup" aria-label="Color">${Object.entries(THEMES).map(([k,t])=>`<button data-acc="${k}" role="radio" aria-checked="${state.theme.acc===k}" aria-label="${t.n}" class="${state.theme.acc===k?'on':''}" style="background:linear-gradient(145deg,${t.a2},${t.a})">${state.theme.acc===k?'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`).join('')}</div>
@@ -2768,7 +2798,7 @@ function eduRtRow(r){const st=eduS().rt[r.id],n=st?st.d.length:0,done=st&&st.ok,
   ${done?'':`<div class="svact">${st?`<button data-edu="rtday:${r.id}" ${td&&r.goal>1?'disabled style="opacity:.5"':''}>${td&&r.goal>1?'Hoy ya cuenta':r.goal>1?'Hecho hoy':'¡Hecho!'}</button><button data-edu="rtquit:${r.id}" class="sec">Dejarlo</button>`:`<button data-edu="rtgo:${r.id}">Empezar reto</button>`}</div>`}</div></div>`}
 function eduSoon(){return `<div class="sgh">Próximamente</div><section class="g card edsoon">
   <div class="edsoong"><div class="edsoont"><span>${ic('play')}</span><b>Vídeos</b><small>Píldoras de 1 minuto</small></div><div class="edsoont"><span>${ic('book')}</span><b>Cursos</b><small>Paso a paso, con certificado</small></div></div>
-  <p class="note" style="margin:10px 0 0">Muy pronto podrás aprender con vídeos y cursos cortos sin salir de Nerito.</p></section>`}
+  <p class="note" style="margin:10px 0 0">Muy pronto podrás aprender con vídeos y cursos cortos sin salir de Nerito. Vendrán incluidos en <button class="linkb" style="width:auto;min-height:0;margin:0;display:inline" data-plus="open">Nerito Plus</button>.</p></section>`}
 function vLearn(){const p=eduProg(),e=eduS();
   const segs=[['hoy','Hoy'],['leer','Lecturas'],['quiz','Quiz'],['glo','Glosario']];
   let body='';
@@ -2911,6 +2941,99 @@ function homeShortcuts(){const S=[
   ['Deudas','data-fa="godebt"',ic('deudas'),'#a2845e']];
   return `<nav class="hsc g card" aria-label="Accesos rápidos">${S.map(([l,a,i,c])=>`<button ${a}><span class="ci" style="background:${c}">${i}</span><span>${l}</span></button>`).join('')}</nav>`}
 
+/* =====================================================================
+   NERITO PLUS — PAGOS SIMULADOS
+   ---------------------------------------------------------------------
+   OJO: aquí no se cobra nada. No hay pasarela de pago, ni App Store,
+   ni Google Play, ni Stripe. Los botones de pago solo simulan el flujo
+   (elegir plan → elegir método → «procesando» → listo) y guardan
+   state.plusDemo en este móvil para que se vea cómo queda la app con Plus.
+   Cuando se conecte de verdad:
+   - En las apps de iOS y Android, las suscripciones digitales tienen que
+     ir por la compra integrada de cada tienda (RevenueCat encima).
+   - En la web, una pasarela tipo Stripe (tarjeta, Apple Pay, Google Pay,
+     PayPal) o Redsys para Bizum.
+   Los precios están en PLUS_PLANS: se cambian solo ahí.
+   ===================================================================== */
+Object.assign(I,{
+crown:P('M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5zM5 19h14'),
+apple:P('M15.5 3.5c-1 .1-2.2.8-2.8 1.6-.6.7-1 1.8-.9 2.8 1.1.1 2.2-.6 2.8-1.4.6-.8 1-1.9.9-3zM16.8 12.6c0-2 1.6-2.9 1.7-3a3.8 3.8 0 0 0-3-1.6c-1.3-.1-2.5.8-3.1.8-.7 0-1.7-.8-2.8-.7a4.1 4.1 0 0 0-3.5 2.1c-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.5 2.2 2.6 2.1 1.1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2.1.8-1.2 1.1-2.3 1.1-2.4 0 0-2-.8-2-3.8z'),
+card:P('M3 6h18v12H3zM3 10h18M7 15h4'),
+});
+const PLUS_PLANS=[
+{id:'m',n:'Mensual',p:2.99,per:'/mes',sub:'Cancela cuando quieras',trial:7,rec:1},
+{id:'y',n:'Anual',p:29.99,per:'/año',sub:'Sale a 2,50 € al mes · ahorras un 16 %',trial:7,rec:1,tag:'Más elegido'},
+{id:'l',n:'De por vida',p:69.99,per:'una vez',sub:'Pagas una vez y es tuyo para siempre'},
+{id:'f',n:'Fundador',p:39.99,per:'una vez',sub:'De por vida + sticker exclusivo «Nerito Fundador»',tag:'Solo los 500 primeros',left:137,old:69.99}];
+const PLUS_PAY=[
+{id:'apple',n:'Apple Pay',d:'Con Face ID',ic:'apple',c:'#000'},
+{id:'google',n:'Google Pay',d:'Con tu cuenta de Google',ic:'card',c:'#1a73e8',lbl:'G'},
+{id:'card',n:'Tarjeta',d:'Visa, Mastercard o Amex',ic:'card',c:'#5e5ce6'},
+{id:'paypal',n:'PayPal',d:'Con tu cuenta de PayPal',ic:'card',c:'#003087',lbl:'P'},
+{id:'bizum',n:'Bizum',d:'Desde la app de tu banco',ic:'card',c:'#05c3b4',lbl:'b'}];
+const PLUS_FEAT=[
+['star','Nerito IA de verdad','Pregúntale lo que quieras, sin límite de mensajes'],
+['shield','Copia en la nube','Tus datos a salvo y en todos tus dispositivos'],
+['invers','Estadísticas avanzadas','Previsión a 6 meses, informes PDF y comparativas'],
+['book','Cursos y vídeos','Toda la parte de Aprende, cuando llegue'],
+['users','Retos con amigos sin límite','Crea todos los retos y huchas comunes que quieras'],
+['gift2','Extras exclusivos','Temas de color, stickers Plus y 1 tirada extra al día']];
+const PLUS_CMP=[['Registrar gastos e ingresos','✓','✓'],['Huchas, presupuestos y retos','✓','✓'],['Stickers, niveles y rachas','✓','✓'],['Nerito IA','5 al día','Sin límite'],['Copia en la nube','—','✓'],['Estadísticas avanzadas y PDF','—','✓'],['Cursos y vídeos','—','✓'],['Retos con amigos','1 a la vez','Sin límite'],['Anuncios','Nunca','Nunca']];
+let plusPlan='y',plusPay='apple',plusPrev='home',plusBusy=false;
+const plusP=id=>PLUS_PLANS.find(x=>x.id===id)||PLUS_PLANS[1];
+const isPlus=()=>!!(state.plusDemo&&state.plusDemo.plan);
+function openPlus(){if(tab!=='plus')plusPrev=['stats','settings','ai','learn','social'].includes(tab)?'home':tab;tab='plus';close();render();scrollTo(0,0)}
+function plusCTA(){const p=plusP(plusPlan);return p.trial?`Probar ${p.trial} días gratis`:`Pagar ${f(p.p)}`}
+function vPlus(){const P_=plusP(plusPlan),me=state.plusDemo;
+  if(me&&me.plan){const p=plusP(me.plan);return `<header class="top"><button class="navb g" data-plus="back" aria-label="Volver">${ic('left')}</button><h1>Nerito Plus</h1><span class="aibeta">Pago simulado</span></header>
+  <section class="g card plhero on"><img src="st/legendaria_rey_nerito.webp" alt="" width="120" height="120"><h2>¡Ya eres Plus!</h2><p>Plan ${esc(p.n.toLowerCase())}${p.rec?` · ${me.trial?`prueba gratis hasta el ${pd(me.trialEnd).getDate()} de ${MES[pd(me.trialEnd).getMonth()]}`:`se renueva el ${pd(me.next).getDate()} de ${MES[pd(me.next).getMonth()]}`}`:' · para siempre'}</p><small class="lbl">Pagado con ${esc((PLUS_PAY.find(x=>x.id===me.pay)||{}).n||'')}</small></section>
+  <div class="sgh">Lo que tienes</div><section class="g card slist">${PLUS_FEAT.map(([i,t,d])=>`<div class="srow"><span class="ci" style="background:var(--blue)">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span><span class="edok">${ic('check')}</span></div>`).join('')}</section>
+  ${p.rec?`<button class="btn ghost" data-plus="soon:gestionar">Gestionar suscripción</button>`:''}
+  <button class="btn danger" data-plus="reset">Quitar Plus de la demo</button>
+  <p class="note aidisc" style="text-align:center">Es una simulación: no se ha cobrado nada.</p>`}
+  return `<header class="top"><button class="navb g" data-plus="back" aria-label="Volver">${ic('left')}</button><h1>Nerito Plus</h1><span class="aibeta">Pago simulado</span></header>
+  <section class="g card plhero"><img src="st/legendaria_rey_nerito.webp" alt="" width="120" height="120"><h2>Ahorra a lo grande</h2><p>Ahorrar en Nerito siempre es gratis. Plus es para ir más allá.</p></section>
+  <section class="g card slist">${PLUS_FEAT.map(([i,t,d])=>`<div class="srow"><span class="ci" style="background:var(--blue)">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</section>
+  <div class="sgh">Elige tu plan</div>
+  <div class="plplans" role="radiogroup" aria-label="Plan">${PLUS_PLANS.map(p=>`<button role="radio" aria-checked="${plusPlan===p.id}" class="g plplan ${plusPlan===p.id?'on':''} ${p.id==='f'?'fund':''}" data-plus="plan:${p.id}">
+    ${p.tag?`<span class="pltag">${esc(p.tag)}</span>`:''}<span class="plr"></span>
+    <span class="pln"><b>${esc(p.n)}</b><small>${esc(p.sub)}</small>${p.trial?`<small class="pltr">${p.trial} días gratis</small>`:''}${p.left?`<small class="pltr">Quedan ${p.left} plazas</small>`:''}</span>
+    <span class="plp">${p.old?`<s>${f(p.old)}</s>`:''}<b>${f(p.p)}</b><small>${esc(p.per)}</small></span></button>`).join('')}</div>
+  <div class="plsticky"><button class="btn" data-plus="buy">${plusCTA()}</button>
+  <small class="lbl">${P_.rec?(P_.trial?`Gratis ${P_.trial} días y después ${f(P_.p)}${P_.per}. `:'')+'Se renueva solo. Cancela cuando quieras desde Ajustes.':'Pago único, sin renovaciones.'}</small></div>
+  <div class="sgh">Gratis frente a Plus</div>
+  <section class="g card plcmp"><div class="plrow plh"><span></span><b>Gratis</b><b>Plus</b></div>${PLUS_CMP.map(([t,a,b])=>`<div class="plrow"><span>${t}</span><span>${a}</span><b>${b}</b></div>`).join('')}</section>
+  <div class="sgh">Formas de pago</div>
+  <section class="g card plpays">${PLUS_PAY.map(m=>`<span>${plusPayIc(m,30)}${esc(m.n)}</span>`).join('')}</section>
+  <div class="pllinks"><button data-plus="soon:restaurar">Restaurar compras</button><button data-plus="soon:codigo">Tengo un código</button><a href="privacidad.html" target="_blank" rel="noopener">Términos y privacidad</a></div>
+  <p class="note aidisc" style="text-align:center">Vista previa: los pagos son simulados y no se cobra nada. Tienes 14 días para desistir de la compra.</p>`}
+const plusPayIc=(m,s=36)=>`<i class="plpi" style="background:${m.c};width:${s}px;height:${s}px">${m.lbl?`<em>${m.lbl}</em>`:ic(m.ic)}</i>`;
+function plusCheckout(){const p=plusP(plusPlan);
+  open(`<h3>Confirma tu plan</h3>
+  <div class="card plsum"><div><b>Nerito Plus · ${esc(p.n)}</b><small class="lbl">${p.trial?`Hoy pagas 0 €. Después, ${f(p.p)}${p.per}`:p.rec?`${f(p.p)}${p.per}`:'Pago único'}</small></div><b>${p.trial?'0,00 €':f(p.p)}</b></div>
+  <div class="lbl" style="margin:14px 4px 6px">Paga con</div>
+  <div class="card slist plmeth">${PLUS_PAY.map(m=>`<button class="srow ${plusPay===m.id?'on':''}" data-plus="pay:${m.id}" role="radio" aria-checked="${plusPay===m.id}">${plusPayIc(m)}<span><b>${esc(m.n)}</b><small>${esc(m.d)}</small></span><span class="plr"></span></button>`).join('')}</div>
+  ${plusPay==='card'?`<div class="card plcard"><input class="field" inputmode="numeric" placeholder="Número de tarjeta" aria-label="Número de tarjeta" value="4242 4242 4242 4242"><div class="rgrid"><input class="field" placeholder="MM/AA" aria-label="Caducidad" value="12/29"><input class="field" placeholder="CVC" aria-label="CVC" inputmode="numeric" value="123"></div><small class="lbl">Datos de prueba: no se envían a ningún sitio.</small></div>`:''}
+  ${plusPay==='bizum'?`<div class="card plcard"><input class="field" type="tel" placeholder="Tu móvil" aria-label="Teléfono" value="600 000 000"><small class="lbl">Te llegaría una notificación en la app de tu banco para aceptar.</small></div>`:''}
+  <button class="btn ${plusPay==='apple'?'plapple':''}" data-plus="pay">${plusPay==='apple'?`${ic('apple')} Pagar con Apple Pay`:plusPay==='google'?'Pagar con Google Pay':plusPay==='paypal'?'Continuar con PayPal':plusPay==='bizum'?'Pagar con Bizum':p.trial?'Empezar prueba gratis':'Pagar '+f(p.p)}</button>
+  <p class="note" style="text-align:center">Simulación: no se cobra nada.${p.rec?' En la versión real se renueva sola y puedes cancelar cuando quieras.':''}</p>`)}
+function plusPayNow(){if(plusBusy)return;plusBusy=true;const p=plusP(plusPlan);
+  sheet.querySelector('[data-plus="pay"]').outerHTML=`<div class="plproc"><i></i><span>${plusPay==='bizum'?'Esperando confirmación de tu banco…':plusPay==='paypal'?'Conectando con PayPal…':'Procesando el pago…'}</span></div>`;
+  setTimeout(()=>{plusBusy=false;const t=today();
+    state.plusDemo={plan:p.id,pay:plusPay,since:t,trial:!!p.trial,trialEnd:p.trial?addD(t,p.trial):null,next:p.rec?(p.id==='m'?addD(t,30):addD(t,365)):null};
+    save();close();hap('success');render();scrollTo(0,0);snack('¡Bienvenido a Nerito Plus! (simulado)')},1400)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plus]');if(!b)return;const [k,a]=b.dataset.plus.split(':');hap();
+  if(k==='open')openPlus();
+  else if(k==='back'){tab=plusPrev||'home';render();scrollTo(0,0)}
+  else if(k==='plan'){plusPlan=a;render()}
+  else if(k==='buy')plusCheckout();
+  else if(k==='pay'&&a){plusPay=a;plusCheckout()}
+  else if(k==='pay')plusPayNow();
+  else if(k==='reset'){delete state.plusDemo;save();render();scrollTo(0,0)}
+  else if(k==='soon')snack({gestionar:'En la versión real se gestiona desde la App Store, Google Play o tu cuenta.',restaurar:'Restaurar compras llegará con las cuentas de usuario.',codigo:'Los códigos promocionales llegarán con la versión real.'}[a]||'Próximamente')});
+function plusCard(){return isPlus()?`<button class="g card linkcard plcardl on" data-plus="open"><span class="ci">${ic('crown')}</span><span><b>Nerito Plus</b><small>Activo · ${esc(plusP(state.plusDemo.plan).n)}</small></span>${ic('right')}</button>`
+  :`<button class="g card linkcard plcardl" data-plus="open"><span class="ci">${ic('crown')}</span><span><b>Hazte Plus</b><small>Nerito IA sin límite, nube, cursos y más · desde 2,50 €/mes</small></span>${ic('right')}</button>`}
+
 const TABS=[['home','Inicio','home'],['list','Movimientos','list'],['add','Añadir','plus'],['goals','Planes','target'],['game','Premios','trophy']];
 function render(){finNorm(state);syncCats();if(budClean())save();
   applyTheme();
@@ -2918,7 +3041,7 @@ function render(){finNorm(state);syncCats();if(budClean())save();
   $('#tabs').innerHTML=TABS.map(([k,l,i])=>k==='add'?`<button class="add" data-add="out" aria-label="Añadir gasto o ingreso"><span class="plus">${ic('plus')}</span><span>Añadir</span></button>`:`<button data-tab="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
   placePill(from);
   if(tab==='game'){try{localStorage.setItem(K+'-sub',sub)}catch(e){}}
-  const V=$('#view'),newTab=V.dataset.tab!==tab;applyA11y();V.innerHTML=tab==='home'?vHome():tab==='list'?vList():tab==='goals'?vGoals():tab==='settings'?vSettings():tab==='stats'?vStats():tab==='ai'?vAI():tab==='learn'?vLearn():tab==='social'?vSocial():vGame();
+  const V=$('#view'),newTab=V.dataset.tab!==tab;applyA11y();V.innerHTML=tab==='home'?vHome():tab==='list'?vList():tab==='goals'?vGoals():tab==='settings'?vSettings():tab==='stats'?vStats():tab==='ai'?vAI():tab==='learn'?vLearn():tab==='social'?vSocial():tab==='plus'?vPlus():vGame();
   if(newTab){V.dataset.tab=tab;V.classList.remove('enter');void V.offsetWidth;V.classList.add('enter')}
   const h1=V.querySelector('.top h1');$('#navc').textContent=h1?h1.textContent:'';navTick();
   if(tab==='game')preloadStk();
