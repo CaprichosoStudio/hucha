@@ -1,6 +1,8 @@
 // Lo llama Vercel cada 30 minutos (ver "schedules" en vercel.json).
 // Recorre las suscripciones y manda los avisos que tocan en la hora local de cada persona.
 // Se puede llamar más veces sin problema: cada aviso se manda como mucho una vez al día.
+// Cada aviso lleva un texto genérico y su tipo (kind); el móvil lo reescribe con el nombre
+// y los datos de la persona (ver nmsg.js), que nunca llegan al servidor.
 const { db, ready, send } = require('../lib/push');
 
 const M = require('../lib/msgs');
@@ -32,17 +34,17 @@ module.exports = async (req, res) => {
     const quiet = away > 14 && away !== 21 && away !== 30;
     if (P.daily && L.min >= P.time && S.daily !== L.date && !(P.skip && did) && !quiet) {
       const [title, body] = M.daily(id, L.date, away);
-      out.push(['daily', { title, body, tag: 'daily', url: '/?add=out' }]);
+      out.push(['daily', { title, body, tag: 'daily', url: '/?add=out', kind: away >= 2 ? 'miss' : 'daily', d: away, n: r.streak || 0 }]);
     }
     // 2) racha en peligro a las 21:30 si no ha apuntado nada hoy
     if (P.streak && r.streak >= 2 && !did && L.min >= 1290 && S.streak !== L.date && S.daily !== L.date) {
       const [title, body] = M.streak(id, L.date, r.streak);
-      out.push(['streak', { title, body, tag: 'streak', url: '/?add=out' }]);
+      out.push(['streak', { title, body, tag: 'streak', url: '/?add=out', kind: 'streak', n: r.streak }]);
     }
     // 3) domingo a las 19:00: repaso de la semana
     if (P.weekly && L.dow === 'Sun' && L.min >= 1140 && S.weekly !== L.date) {
       const [title, body] = M.weekly(id, L.date);
-      out.push(['weekly', { title, body, tag: 'weekly', url: '/?go=stats' }]);
+      out.push(['weekly', { title, body, tag: 'weekly', url: '/?go=stats', kind: 'weekly' }]);
     }
     if (!out.length) continue;
     let dead = false;

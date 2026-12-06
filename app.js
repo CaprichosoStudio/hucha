@@ -1455,7 +1455,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='impf')return;const f=e.
     try{localStorage.setItem(K+'-prev',JSON.stringify(state))}catch(_){}
     state=norm(d);state.sample=false;save();close();render();snack(`Copia recuperada: ${state.tx.length} movimientos`)}).catch(()=>snack('Ese archivo no es una copia de Hucha'))});
 let ref=null,wq=Promise.resolve(),wt=0;
-function save(){state.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}if(typeof notifPingSoon==='function')notifPingSoon();if(ref){clearTimeout(wt);wt=setTimeout(push,700)}}
+function save(){state.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}if(typeof notifPingSoon==='function')notifPingSoon();if(typeof meSoon==='function')meSoon();if(ref){clearTimeout(wt);wt=setTimeout(push,700)}}
 function push(){const body={upd:state.upd,json:JSON.stringify(state)};wq=wq.then(()=>ref.set(body)).then(()=>{syncSt='ok';paintSync()}).catch(e=>{syncSt=e&&e.code==='quota_exceeded'?'full':'err';paintSync()})}
 function paintSync(){const el=$('#sync');if(el)el.textContent=SYNC[syncSt]}
 const SYNC={local:'Tus datos se guardan solo en este dispositivo. Nadie más los ve.',ok:'Guardado en tu cuenta. Lo verás igual en cualquier dispositivo.',slow:'Aún no se puede conectar con tu cuenta; guardamos en este dispositivo.',err:'No se pudo guardar en tu cuenta; los datos siguen en este dispositivo.',full:'Tu almacenamiento en la cuenta está lleno.'};
@@ -1695,7 +1695,8 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
     <button class="swsh" data-shop="open">Temas exclusivos en la tienda →</button>
     <div class="lbl" style="margin:12px 0 6px">Modo</div>
     <div class="seg">${[['auto','Automática'],['light','Clara'],['dark','Oscura']].map(([k,l])=>`<button data-mode="${k}" class="${(state.theme.mode||'auto')===k?'on':''}">${l}</button>`).join('')}</div></section>
-  <div class="sgh">Recordatorios</div>
+  <div class="sgh">Tú y tus avisos</div>
+  <section class="g card">${meField('set-name')}</section>
   <section class="g card slist"><button class="srow" data-nfa="open"><span class="ci" style="background:#ff9f0a">${ic('cal')}</span><span><b>Notificaciones</b><small>${esc(notifRow())}</small></span>${ic('right')}</button></section>
   <div class="sgh">Accesibilidad</div>
   <section class="g card slist">${A11Y.map(([k,t,d])=>`<label class="tog srow"><input type="checkbox" data-a11y="${k}" ${(state.a11y||{})[k]?'checked':''}><span></span><div><b>${t}</b><br><small class="lbl">${d}</small></div></label>`).join('')}</section>
@@ -2230,6 +2231,7 @@ function notifSheet(){const n=notifS(),P=n.prefs,sp=notifSupport(),opts=[];for(l
     ${T('skip','Solo si no he apuntado nada','Si ya has apuntado algo ese día, no te molesto')}`:''}
     ${T('streak','Aviso de racha','A las 21:30, si tu racha está a punto de perderse')}
     ${T('weekly','Repaso del domingo','Domingo a las 19:00, cómo ha ido la semana')}</div>
+    <div class="card">${meField('nf-name')}</div>${notifDemo()}
     <button class="btn ghost" data-nfa="test">Mandarme una de prueba</button><button class="btn danger" data-nfa="off">Desactivar recordatorios</button>`
   :notifDenied()?`<div class="card nfios">${notifDeniedHelp()}</div><button class="btn" data-act="close">Entendido</button>`
   :sp!=='ok'?`<div class="card"><p>Desde aquí no puedo mandarte avisos. Abre Nerito desde su icono y actívalos en Ajustes → Recordatorios.</p></div><button class="btn" data-act="close">Cerrar</button>`
@@ -2252,7 +2254,28 @@ function notifAuto(){clearTimeout(notifAutoT);try{
   if(Notification.permission==='granted'){notifSave().then(()=>{n.on=1;save()}).catch(()=>{});return}
   if(document.querySelector('[data-ob]')||document.body.classList.contains('sheet-on')||document.hidden){notifAutoT=setTimeout(notifAuto,2000);return}
   notifAsk()}catch(_){}}
-const notifDemo=()=>`<p class="note" style="margin:0 0 8px">Así te escribiré:</p><div class="nfdemo">${[['Toc, toc 💰','Toc, toc. Soy tu hucha. Vengo a por los gastos de hoy 🪙','ahora'],['🔥 12 días de racha en peligro','Quedan horas. Un gasto, un ingreso, lo que sea. ¡Sálvala!','21:30'],['3 días sin ti','Llevo 3 días mirando la puerta. Vuelve, aunque sea para apuntar un chicle.','hace 3 días']].map(([t,b,h])=>`<div class="nfn"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><b>${t}</b><span>${b}</span></div><small>${h}</small></div>`).join('')}</div>`;
+const notifDemo=()=>`<div class="nfdemo-w"><p class="note" style="margin:0 0 8px">Así te escribiré${meName()?`, ${esc(meName())}`:''}:</p>${notifDemoList()}</div>`;
+function notifDemoList(){const me=meSnap(true),now=new Date(),C=(k,i)=>(self.NMSG&&NMSG.compose(k,i,me,now))||null;
+  const L=[[C('daily',{n:me.streak,prefer:['Enhorabuena','Vas bien','Ojo','verde']}),'21:00'],[C('streak',{n:Math.max(me.streak,12),prefer:['No lo tires']}),'21:30'],[C('weekly',{}),'domingo']].filter(x=>x[0]);
+  return `<div class="nfdemo">${L.map(([[t,b],h])=>`<div class="nfn"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><b>${esc(t)}</b><span>${esc(b)}</span></div><small>${h}</small></div>`).join('')}</div>`}
+/* Ficha local para los avisos personalizados: nombre, presupuestos, huchas, racha y semana.
+   Se guarda en la caché del navegador del propio móvil; el service worker la lee al recibir
+   un aviso y escribe el texto con nmsg.js. Nunca se manda al servidor. */
+const meName=()=>String(state.name||'').trim();
+function meSnap(demo){const t=today(),m=t.slice(0,7),x=monthSum(m),now=pd(t),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const k=ds(mon),pk=ds(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7));let o=0,p=0;
+  for(const tx of state.tx)if(tx.t!=='in'&&tx.c!=='trf'){if(tx.d>=k&&tx.d<=t)o+=tx.a;else if(tx.d>=pk&&tx.d<k)p+=tx.a}
+  const real=demo||!state.sample;
+  return{v:1,id:notifS().id,name:meName(),day:t,mon:m,streak:streaks().cur,
+    bud:real?budList(m).filter(b=>b.b>0).map(b=>({n:cat(b.k).n,pc:b.pc,sp:b.sp,b:b.b,left:Math.max(0,b.b-b.sp)})):[],
+    goals:real?state.goals.filter(g=>g.t>0&&g.s<g.t).map(g=>({n:g.n,pc:g.s/g.t*100,left:g.t-g.s})):[],
+    mi:real?x.i:0,mo:real?x.o:0,wk:real?{k,o,p}:null}}
+let meT=0;function meSoon(){clearTimeout(meT);meT=setTimeout(meWrite,1500)}
+function meWrite(){try{if(!('caches' in self)||!self.NMSG)return;const j=JSON.stringify(meSnap());
+  caches.open(NMSG.CACHE).then(c=>c.put(NMSG.KEY,new Response(j,{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(_){}}
+setTimeout(meWrite,2500);
+const meField=(id)=>`<div class="mename"><label class="flbl" for="${id}">¿Cómo te llamas?</label><input class="field" id="${id}" data-mename maxlength="24" autocomplete="given-name" autocapitalize="words" placeholder="Tu nombre" value="${esc(meName())}"><small class="lbl">Nerito te llamará así en los avisos y te hablará de tus presupuestos, tus huchas y tu racha. Tu nombre y tus números se quedan en el móvil: no se mandan a ningún servidor.</small></div>`;
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches('[data-mename]'))return;state.name=t.value.replace(/[<>]/g,'').slice(0,24);clearTimeout(t._sv);t._sv=setTimeout(()=>{save();const d=document.querySelector('.nfdemo-w');if(d)d.outerHTML=notifDemo()},400)});
 function notifRow(){const n=notifS(),P=n.prefs;return n.on?`${P.daily?'Diario a las '+notifTime(P.time):'Activados'}${P.streak?' · racha':''}${P.weekly?' · domingo':''}`:notifDenied()?'Bloqueados en el móvil':'Desactivados'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nfa]');if(!b)return;hap();const a=b.dataset.nfa;
   if(a==='open')notifSheet();
