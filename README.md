@@ -18,3 +18,9 @@ Las fuentes (Inter y Nunito) y Three.js se sirven desde `vendor/`, sin Google Fo
 
 ## Icono
 Pon tu icono de 1024×1024 como `icono.png` y ejecuta `python3 make_icons.py icono.png`.
+
+## Recordatorios (notificaciones push)
+- `api/push.js` guarda las suscripciones y `api/cron.js` envía los avisos cada 30 minutos (Vercel Schedules en `vercel.json`).
+- Usan la base de datos Upstash Redis «hucha-recordatorios», conectada en Vercel → Storage con el prefijo `KV` (`KV_REST_API_URL` y `KV_REST_API_TOKEN`).
+- Las claves VAPID se generan solas la primera vez y se guardan en Redis (`push:vapid`).
+- Los textos de Nerito están en `lib/msgs.js`.
