@@ -2242,14 +2242,15 @@ const notifDeniedHelp=()=>`<p><b>Las notificaciones de Nerito están bloqueadas 
   ${isIOS?`<ol class="steps"><li>Abre <b>Ajustes</b> del iPhone.</li><li>Entra en <b>Notificaciones</b> y busca <b>Nerito</b>.</li><li>Activa <b>Permitir notificaciones</b> y vuelve aquí.</li></ol>`
   :`<ol class="steps"><li>Mantén pulsado el icono de <b>Nerito</b>.</li><li>Toca <b>Información de la app</b> (ⓘ) y luego <b>Notificaciones</b>.</li><li>Actívalas y vuelve aquí.</li></ol>`}`;
 let notifAsked=false,notifAutoT=0;
+let notifHidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){notifHidAt=Date.now();return}if(notifHidAt&&Date.now()-notifHidAt>5*60e3){notifAsked=false;notifAutoT=setTimeout(notifAuto,1200)}});
 function notifAsk(){notifAsked=true;const den=notifDenied();
   open(`<div class="nfhead"><img src="nerito.webp" alt="" width="64" height="64"><div><h3 style="margin:0">${den?'No me dejan avisarte 🥺':'¿Te aviso para no olvidarte?'}</h3><p class="note" style="margin:2px 0 0">Un mensajito al día para apuntar lo de hoy y salvar tu racha.</p></div></div>
   ${den?`<div class="card nfios">${notifDeniedHelp()}</div><button class="btn" data-act="close">Vale, ahora lo activo</button><button class="btn ghost" data-act="close">Ahora no</button>`
   :`${notifDemo()}<button class="btn" data-nfa="auto">Sí, avísame</button><button class="btn ghost" data-act="close">Ahora no</button>`}`)}
-function notifAuto(tries){clearTimeout(notifAutoT);try{
+function notifAuto(){clearTimeout(notifAutoT);try{
   if(notifAsked)return;const n=notifS(),sp=notifSupport();if(n.on||n.optout||sp!=='ok')return;
   if(Notification.permission==='granted'){notifSave().then(()=>{n.on=1;save()}).catch(()=>{});return}
-  if(document.querySelector('[data-ob]')||document.body.classList.contains('sheet-on')){if((tries||0)<20)notifAutoT=setTimeout(()=>notifAuto((tries||0)+1),3000);return}
+  if(document.querySelector('[data-ob]')||document.body.classList.contains('sheet-on')||document.hidden){notifAutoT=setTimeout(notifAuto,2000);return}
   notifAsk()}catch(_){}}
 const notifDemo=()=>`<p class="note" style="margin:0 0 8px">Así te escribiré:</p><div class="nfdemo">${[['Toc, toc 🐷','Toc, toc. Soy tu hucha. Vengo a por los gastos de hoy 🐷','ahora'],['🔥 12 días de racha en peligro','Quedan horas. Un gasto, un ingreso, lo que sea. ¡Sálvala!','21:30'],['3 días sin ti','Llevo 3 días mirando la puerta. Vuelve, aunque sea para apuntar un chicle.','hace 3 días']].map(([t,b,h])=>`<div class="nfn"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><b>${t}</b><span>${b}</span></div><small>${h}</small></div>`).join('')}</div>`;
 function notifRow(){const n=notifS(),P=n.prefs;return n.on?`${P.daily?'Diario a las '+notifTime(P.time):'Activados'}${P.streak?' · racha':''}${P.weekly?' · domingo':''}`:notifDenied()?'Bloqueados en el móvil':'Desactivados'}
