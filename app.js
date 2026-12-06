@@ -42,7 +42,7 @@ flame:P('M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-3 2-4.2 2-6.5 1.2 1 2 2.3 2 4 1
 star:P('M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'),
 left:P('M15 5l-7 7 7 7'),coin:'<circle cx="12" cy="12" r="9"/>'+P('M15 8.8a4 4 0 1 0 0 6.4M7.5 11h6M7.5 13.2h6'),close:P('M6 6l12 12M18 6L6 18'),gift2:P('M12 3v4M5 7h14v4H5zM6 11h12v9H6zM12 7v13'),cal2:P('M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15h6'),plus:P('M12 5v14M5 12h14'),minus:P('M5 12h14'),gear:P('M4 7h9M17 7h3M4 17h3M11 17h9')+'<circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',right:P('M9 5l7 7-7 7'),
 cal:P('M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'),
-pig:P('M5 11a7 6 0 0 1 12-3h2v3l2 1v3h-2.5L17 17v3h-3v-2h-4v2H7v-3.5A6 6 0 0 1 5 11zM14 9h.01')
+pig:P('M9 3.5h6l-1.6 3.3h-2.8zM10.6 6.8C6.6 8.6 4.5 12.4 5 16c.4 3 3.2 5 7 5s6.6-2 7-5c.5-3.6-1.6-7.4-5.6-9.2M12 12.3a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2')
 };
 const ic=(n,c='')=>{if(n==='flame'&&document.documentElement.dataset.skin==='rosa')n='salud';return icRaw(n,c)};
 const icRaw=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||I.otros}</svg>`;
@@ -532,7 +532,7 @@ function sample(){
    deudas y préstamos, estadísticas, comparativas, previsión y exportación.
    Todo local (localStorage), sin servidor.
    ===================================================================== */
-const ACT={banco:{n:'Banco',e:'🏦',c:'#0a84ff'},efectivo:{n:'Efectivo',e:'💶',c:'#30b55c'},tarjeta:{n:'Tarjeta',e:'💳',c:'#ff9f0a'},compartida:{n:'Compartida',e:'👥',c:'#bf5af2'},ahorro:{n:'Ahorro',e:'🐷',c:'#ff375f'}};
+const ACT={banco:{n:'Banco',e:'🏦',c:'#0a84ff'},efectivo:{n:'Efectivo',e:'💶',c:'#30b55c'},tarjeta:{n:'Tarjeta',e:'💳',c:'#ff9f0a'},compartida:{n:'Compartida',e:'👥',c:'#bf5af2'},ahorro:{n:'Ahorro',e:'💰',c:'#ff375f'}};
 const sg=v=>(v<-0.004?'−':'')+f(Math.abs(v)),sg0=v=>(v<-0.5?'−':'')+f0(Math.abs(v));
 const dayIn=(m,day)=>{const [y,mm]=m.split('-').map(Number),dim=new Date(y,mm,0).getDate();return m+'-'+pad(Math.min(Math.max(1,day||1),dim))};
 const shiftM=(m,k)=>{const [y,mm]=m.split('-').map(Number);return ds(new Date(y,mm-1+k,1)).slice(0,7)};
@@ -1009,7 +1009,7 @@ function aiMonth(m){m=m||today().slice(0,7);const cur=m===today().slice(0,7),R={
 /* ---------- motor de respuestas ---------- */
 function aiAnswer(raw){const q=fold(raw).replace(/[¿?¡!.,]/g,' ').replace(/\s+/g,' ').trim(),P=aiPeriod(q),amt=aiNum(raw),A=[];
   if(!state.tx.length&&!/hola|ayuda|que puedes/.test(q))return{h:'<p>Aún no tienes movimientos, así que no puedo sacar mucho. Apunta tus gastos de unos días y pregúntame otra vez.</p>',a:[aiBtn('Añadir gasto','data-add="out"')]};
-  if(/^(hola|buenas|hey|que tal|buenos dias|buenas tardes)\b/.test(q))return{h:`<p>¡Hola! Soy Nerito 🐷. Me sé todos tus movimientos de memoria: pregúntame cuánto gastas, cómo acabarás el mes, si puedes permitirte algo o cómo llegar a un objetivo.</p>`};
+  if(/^(hola|buenas|hey|que tal|buenos dias|buenas tardes)\b/.test(q))return{h:`<p>¡Hola! Soy Nerito 💰. Me sé todos tus movimientos de memoria: pregúntame cuánto gastas, cómo acabarás el mes, si puedes permitirte algo o cómo llegar a un objetivo.</p>`};
   if(/que (puedes|sabes) hacer|ayuda|como funcionas/.test(q))return{h:`<p>Puedo:</p><ul><li>Decirte cuánto gastas o ingresas, por categoría, concepto o fechas.</li><li>Hacerte resúmenes de la semana y del mes.</li><li>Predecir cómo acabarás el mes y el año.</li><li>Darte consejos y avisarte de cosas raras.</li><li>Simular una compra o un objetivo de ahorro.</li></ul>`};
   if(/calculadora|interes compuesto|inflacion|50 ?30 ?20|fondo de emergencia|colchon|gasto hormiga|gastos hormiga|(cuota|simula\w*|calcula\w*) (de )?(un |una |mi )?(prestamo|hipoteca|credito)/.test(q)){
     const k=/interes compuesto/.test(q)?'ci':/inflacion/.test(q)?'inf':/50 ?30 ?20/.test(q)?'r50':/emergencia|colchon/.test(q)?'em':/hormiga/.test(q)?'hor':/prestamo|hipoteca|credito/.test(q)?'loan':'';
@@ -1081,7 +1081,7 @@ function aiCard(){if(state.sample&&!state.tx.length)return '';const L=aiAlerts()
   return `<button class="g card linkcard aihome" data-ai="open"><span class="ci"><img src="nerito.webp" alt="" width="30" height="30"></span><span><b>Pregúntale a Nerito <span class="aibeta">IA</span></b><small>${L.length?esc(L[0].t):'Resúmenes, consejos y «¿me lo puedo permitir?»'}</small></span>${ic('right')}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai],[data-aiq]');if(!b)return;if(b.dataset.aiq){aiAsk(b.dataset.aiq);return}const [k,a,c,d]=b.dataset.ai.split(':');hap();
   if(k==='open')openAI();else if(k==='back'){tab=aiPrev||'home';render();scrollTo(0,0)}
-  else if(k==='goal'){const t=+a,mo=+c||3,dl=ds(new Date(new Date().getFullYear(),new Date().getMonth()+mo,1));state.goals.push({id:nid(),n:(d||'Mi objetivo').replace(/[<>]/g,'').slice(0,40)||'Mi objetivo',t,s:0,dl});checkAll();save();snack(`Hucha creada: ${f0(t)} para ${MES[pd(dl).getMonth()]}`);aiMsgs.push({h:`<p>¡Hecho! Tienes la hucha en Planes. Te iré diciendo si vas a buen ritmo 🐷</p>`,a:[aiBtn('Ver Planes','data-tab="goals"')]});aiPaint()}
+  else if(k==='goal'){const t=+a,mo=+c||3,dl=ds(new Date(new Date().getFullYear(),new Date().getMonth()+mo,1));state.goals.push({id:nid(),n:(d||'Mi objetivo').replace(/[<>]/g,'').slice(0,40)||'Mi objetivo',t,s:0,dl});checkAll();save();snack(`Hucha creada: ${f0(t)} para ${MES[pd(dl).getMonth()]}`);aiMsgs.push({h:`<p>¡Hecho! Tienes la hucha en Planes. Te iré diciendo si vas a buen ritmo 💰</p>`,a:[aiBtn('Ver Planes','data-tab="goals"')]});aiPaint()}
   else if(k==='bud'&&CAT[a]){state.budgets=state.budgets||{};state.budgets[a]=+c;save();snack(`Presupuesto de ${f0(+c)} para ${cat(a).n}`);aiMsgs.push({h:`<p>Listo: ${esc(cat(a).n)} tiene ahora un límite de ${f0(+c)} al mes. Te aviso al llegar al 80 %.</p>`});aiPaint()}
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='aiform')return;e.preventDefault();const i=$('#aiin');aiAsk(i.value);i.value=''});
@@ -1964,7 +1964,7 @@ challenges:[
   p:[['me',180],['marta',300],['laura',220],['sara',80]]},
  {id:'w52',n:'Reto de las 52 semanas',d:'Marta te ha invitado · 4 amigos dentro',i:'cal',joined:0,goal:52,ends:'Empieza el lunes',
   p:[['marta',0],['sara',0],['laura',0],['dani',0]]}]};
-const SOC_RX=[['pig','🐷'],['clap','👏'],['fire','🔥']];
+const SOC_RX=[['pig','💰'],['clap','👏'],['fire','🔥']];
 let socSub='amigos',socPrev='home',socRk='rate';
 const socMine={rx:{},joined:{},cheer:{}}; /* solo en memoria: se pierde al recargar */
 function socMe(){const t=today().slice(0,7),x=monthSum(t);return{id:'me',n:'Tú',av:'nerito.webp',lv:lvlOf(state.xp).L,st:streaks().cur,rate:x.i>0?Math.max(0,Math.round((x.i-x.o)/x.i*100)):0}}
@@ -2210,7 +2210,7 @@ async function notifEnable(auto){const sp=notifSupport();if(sp==='ios'){notifShe
   if(notifBusy)return;notifBusy=true;
   try{const p=await Notification.requestPermission();
     if(p!=='granted'){snack(p==='denied'?'Las notificaciones están bloqueadas. Actívalas en los ajustes del móvil para Nerito.':'Sin permiso no te puedo avisar');return}
-    await notifSave();const n=notifS();n.on=1;n.asked=1;n.optout=0;save();hap('success');snack('¡Hecho! Te escribiré cuando toque 🐷');if(auto)close();else notifSheet()}
+    await notifSave();const n=notifS();n.on=1;n.asked=1;n.optout=0;save();hap('success');snack('¡Hecho! Te escribiré cuando toque 💰');if(auto)close();else notifSheet()}
   catch(e){console.error(e);snack(e.message==='not-configured'?'Los recordatorios aún no están listos en el servidor. Prueba más tarde.':'No he podido activar los avisos. Revisa la conexión y prueba otra vez.')}
   finally{notifBusy=false}}
 async function notifOff(){const n=notifS();n.on=0;n.optout=1;save();notifSheet();
@@ -2252,7 +2252,7 @@ function notifAuto(){clearTimeout(notifAutoT);try{
   if(Notification.permission==='granted'){notifSave().then(()=>{n.on=1;save()}).catch(()=>{});return}
   if(document.querySelector('[data-ob]')||document.body.classList.contains('sheet-on')||document.hidden){notifAutoT=setTimeout(notifAuto,2000);return}
   notifAsk()}catch(_){}}
-const notifDemo=()=>`<p class="note" style="margin:0 0 8px">Así te escribiré:</p><div class="nfdemo">${[['Toc, toc 🐷','Toc, toc. Soy tu hucha. Vengo a por los gastos de hoy 🐷','ahora'],['🔥 12 días de racha en peligro','Quedan horas. Un gasto, un ingreso, lo que sea. ¡Sálvala!','21:30'],['3 días sin ti','Llevo 3 días mirando la puerta. Vuelve, aunque sea para apuntar un chicle.','hace 3 días']].map(([t,b,h])=>`<div class="nfn"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><b>${t}</b><span>${b}</span></div><small>${h}</small></div>`).join('')}</div>`;
+const notifDemo=()=>`<p class="note" style="margin:0 0 8px">Así te escribiré:</p><div class="nfdemo">${[['Toc, toc 💰','Toc, toc. Soy tu hucha. Vengo a por los gastos de hoy 🪙','ahora'],['🔥 12 días de racha en peligro','Quedan horas. Un gasto, un ingreso, lo que sea. ¡Sálvala!','21:30'],['3 días sin ti','Llevo 3 días mirando la puerta. Vuelve, aunque sea para apuntar un chicle.','hace 3 días']].map(([t,b,h])=>`<div class="nfn"><img src="icons/icon-192.png" alt="" width="38" height="38"><div><b>${t}</b><span>${b}</span></div><small>${h}</small></div>`).join('')}</div>`;
 function notifRow(){const n=notifS(),P=n.prefs;return n.on?`${P.daily?'Diario a las '+notifTime(P.time):'Activados'}${P.streak?' · racha':''}${P.weekly?' · domingo':''}`:notifDenied()?'Bloqueados en el móvil':'Desactivados'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nfa]');if(!b)return;hap();const a=b.dataset.nfa;
   if(a==='open')notifSheet();
