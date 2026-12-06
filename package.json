@@ -1,0 +1,9 @@
+{
+  "name": "hucha",
+  "private": true,
+  "description": "Nerito: web estática + funciones de recordatorios (Web Push)",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "web-push": "3.6.7"
+  }
+}
