@@ -822,6 +822,59 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .ch.fail .ci{background:var(--mute)}.ch.warn .ci{background:#ff9f0a}
 .svact{display:flex;gap:8px;margin-top:6px}.svact button{min-height:34px;padding:0 12px;border-radius:99px;background:var(--fill);font-weight:700;font-size:13px;color:var(--blue)}
 .seg button small{font-weight:700;margin-left:2px}
+/* ---------- accesos rápidos de inicio ---------- */
+.hsc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 4px;padding:16px 8px}
+.hsc button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink);min-width:0;text-align:center;line-height:1.2}
+.hsc .ci{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff;overflow:hidden;box-shadow:0 4px 12px var(--sh)}
+.hsc .ci svg{width:24px;height:24px}.hsc .ci img{width:40px;height:40px;object-fit:contain}
+.hsc button:active .ci{transform:scale(.92)}
+[data-skin=rosa] .hsc .ci{border-radius:50%}
+/* ---------- Aprende ---------- */
+.edseg button{font-size:14px}
+.edtip .edtiph{display:flex;gap:12px;align-items:center}.edtip .edtiph img{flex:none;object-fit:contain}
+.edtip h2{margin:2px 0 0;font-size:20px;line-height:1.2}.edtip p{margin:10px 0 4px;line-height:1.5}
+.edk{grid-template-columns:repeat(3,1fr)}.edk>div{text-align:center}.edk b{font-size:20px}
+.edok{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}.edok svg{width:15px;height:15px}
+.edrt .ch{padding:12px 0}.edrt .ch+.ch{border-top:1px solid var(--line)}
+.svact button.sec{color:var(--mute)}
+.edsoong{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edsoont{position:relative;border-radius:18px;padding:16px 12px;background:linear-gradient(145deg,var(--fill),color-mix(in srgb,var(--blue) 14%,transparent));display:flex;flex-direction:column;gap:2px;opacity:.85}
+.edsoont span{width:38px;height:38px;border-radius:12px;background:var(--glass2);display:grid;place-items:center;color:var(--blue);margin-bottom:6px}
+.edsoont small{color:var(--mute);font-size:12px}
+.edsoont::after{content:"Pronto";position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;color:#fff;background:var(--blue);border-radius:99px;padding:2px 8px}
+.edmore{display:block;text-align:center;border-top:1px solid var(--line)}
+.edglo{padding:10px 0}.edglo+.edglo{border-top:1px solid var(--line)}.edglo p{margin:2px 0 0;color:var(--mute);font-size:14px;line-height:1.45}
+.edarth{display:flex;align-items:center;gap:10px;margin-bottom:4px}.edarth .ci{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff}.edarth .ci svg{width:20px;height:20px}
+.edp{line-height:1.55;margin:0 0 10px}
+.edkey{background:var(--fill);border-left:4px solid var(--green);border-radius:14px;padding:10px 14px;margin:12px 0}.edkey.ko{border-color:var(--red)}.edkey p{margin:2px 0 0;line-height:1.45}
+.edqh{display:flex;justify-content:space-between}
+.edopts{display:grid;gap:8px;margin:12px 0}
+.edopts button{min-height:52px;border-radius:16px;background:var(--fill);font-weight:600;font-size:16px;text-align:left;padding:10px 16px;border:2px solid transparent;color:var(--ink)}
+.edopts button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--fill))}
+.edopts button.ko{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--fill))}
+.edopts button.off{opacity:.55}
+.edres{text-align:center}.edres img{object-fit:contain}
+/* ---------- Amigos (maqueta) ---------- */
+.sav{border-radius:50%;background:var(--fill);object-fit:contain;flex:none;box-shadow:0 2px 6px var(--sh)}
+.sme{display:flex;gap:14px;align-items:center}.sme small{display:block;margin-top:2px}
+.sfeed{display:flex;gap:10px;padding:10px 0}.sfeed+.sfeed{border-top:1px solid var(--line)}.sfeed p{margin:0;line-height:1.4}.sfeed>div{min-width:0;flex:1}
+.srx{display:flex;gap:6px;margin-top:6px}.srx button{min-height:30px;padding:0 10px;border-radius:99px;background:var(--fill);font-size:13px;font-weight:700;border:1px solid transparent;color:var(--ink)}
+.srx button.on{border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--fill))}
+.schip{min-height:34px;padding:0 12px;border-radius:99px;background:var(--fill);font-weight:700;font-size:13px;color:var(--blue);flex:none}.schip.on{color:var(--mute)}
+.schh{display:flex;gap:12px;align-items:center;margin-bottom:12px}.schh>div{flex:1;min-width:0}.schh small{display:block;color:var(--mute);font-size:13px}
+.schh .ci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--acc2),var(--blue));flex:none}
+.sprow{display:grid;grid-template-columns:auto 56px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}.sprow .bar{margin:0}.sprow b{font-variant-numeric:tabular-nums}
+.sstack{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--fill);margin:8px 0}.sstack i{display:block;height:100%}
+.slegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.slegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.savs{display:flex}.savs .sav{margin-right:-8px;border:2px solid var(--glass2)}
+.spod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;text-align:center;padding-bottom:0;overflow:hidden}
+.spd{display:flex;flex-direction:column;align-items:center;gap:3px}.spd b{font-size:14px}.spd span{font-size:13px;color:var(--mute);font-weight:700}
+.spd i{display:grid;place-items:center;width:100%;border-radius:14px 14px 0 0;font-style:normal;font-weight:900;font-size:20px;color:#fff;background:linear-gradient(180deg,var(--acc2),var(--blue));margin-top:6px}
+.spd.p1 i{height:78px;background:linear-gradient(180deg,#ffd36e,#f0a500)}.spd.p2 i{height:56px;background:linear-gradient(180deg,#e3e7ec,#9aa1ab)}.spd.p3 i{height:42px;background:linear-gradient(180deg,#f6c08e,#c27a3e)}
+.spd.me b{color:var(--blue)}
+.srk .srkn{width:22px;text-align:center;font-weight:800;color:var(--mute)}.srk.me{background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:14px;margin:0 -8px;padding:8px}
+.sprivacy{display:flex;gap:12px;align-items:flex-start}.sprivacy .ci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}.sprivacy .ci svg{width:18px;height:18px}
+.sprivacy p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.sprivacy b{display:block;color:var(--ink);font-size:15px}
 </style>
 </head>
 <body>
@@ -2449,10 +2502,14 @@ function vHome(){
     ${cur?planLine(bal):''}
     <div class="qa"><button class="btn qo" data-add="out">${ic('minus')}Añadir gasto</button><button class="btn qi" data-add="in">${ic('plus')}Añadir ingreso</button></div>
   </section>
+  ${homeShortcuts()}
   ${cur?petHTML(bal,rate,mtx.length,st):''}
-  ${cur?aiCard():''}
   ${(()=>{const it=[];if(cur&&dailyOk()&&seasonOpen('bas'))it.push(`<button class="srow" data-act="spingo"><span class="ci" style="background:var(--blue)">${GIFT}</span><span><b>Tirada gratis del día</b><small>Máquina de pegatinas</small></span>${ic('right')}</button>`);
     {const M=dayMissionsLeft();if(cur&&M.left&&!state.sample)it.push(`<button class="srow" data-gm="go"><span class="ci" style="background:#30b55c">${ic('cal')}</span><span><b>Misiones de hoy</b><small>${M.done} de ${M.tot} hechas · ganan XP y monedas</small></span>${ic('right')}</button>`)}
+    if(cur&&!(state.sample&&!state.tx.length)){const A=aiAlerts();if(A.length)it.push(`<button class="srow" data-ai="open"><span class="ci" style="background:linear-gradient(145deg,#bf5af2,var(--blue))">${ic('star')}</span><span><b>Nerito ha visto algo</b><small>${esc(A[0].t)}</small></span>${ic('right')}</button>`)}
+    if(cur&&wm&&state.tx.some(t=>t.d.slice(0,7)===wm))it.push(`<button class="srow" data-wrap="${wm}"><span class="ci" style="background:linear-gradient(145deg,var(--acc2),var(--blue))">${ic('cal2')}</span><span><b>Tu resumen de ${MES[+wm.slice(5)-1]}</b><small>${state.wrapSeen[wm]?'Vuelve a verlo':'Nuevo · +50 monedas al verlo'}</small></span>${ic('right')}</button>`);
+    if(cur)it.push(`<button class="srow" data-edu="tip"><span class="ci" style="background:#ff9f0a">${ic('bulb')}</span><span><b>Consejo del día</b><small>${esc(EDU_TIPS[eduTipIdx()][0])}</small></span>${ic('right')}</button>`);
+    if(cur)it.push(`<button class="srow" data-soc="open:retos"><span class="ci" style="background:#bf5af2">${ic('users')}</span><span><b>Semana sin delivery</b><small>Reto con amigos · vas 1.º con Laura</small></span>${ic('right')}</button>`);
     if(advPending())it.push(`<button class="srow" data-act="adventgo"><span class="ci" style="background:linear-gradient(135deg,#c8203d,#1f8a4c)">${GIFT}</span><span><b>${advTodayOpen()?'Tu casilla de Adviento':'Casillas de Adviento sin abrir'}</b><small>${advPending()} por abrir</small></span>${ic('right')}</button>`);
     return it.length?`<div class="sgh" style="margin-top:6px">Para hoy</div><section class="g card slist">${it.join('')}</section>`:''})()}
   <button class="g card lvl mini" data-tab="game" aria-label="Ver tu progreso">
@@ -2460,12 +2517,9 @@ function vHome(){
     <span><span class="h2" style="margin:0"><b>Nivel ${lv.L} · ${TITLES[Math.min(lv.L-1,TITLES.length-1)]}</b><span style="display:flex;gap:10px"><span class="lbl coin" style="display:flex;align-items:center;gap:3px">${ic('coin')}${state.coins}</span><span class="lbl flame" style="display:flex;align-items:center;gap:3px">${ic('flame')}${st.cur}</span></span></span>
     <span class="bar"><i style="width:${lv.into/lv.need*100}%"></i></span><span class="lbl">${hint}</span></span>
   </button>
-  ${wm&&state.tx.some(t=>t.d.slice(0,7)===wm)?`<button class="g card linkcard" data-wrap="${wm}"><span class="ci">${ic('cal2')}</span><span><b>Tu resumen de ${MES[+wm.slice(5)-1]}</b><small>${state.wrapSeen[wm]?'Vuelve a verlo':'Nuevo · +50 monedas al verlo'}</small></span>${ic('right')}</button>`:''}
+  ${!cur&&wm&&state.tx.some(t=>t.d.slice(0,7)===wm)?`<button class="g card linkcard" data-wrap="${wm}"><span class="ci">${ic('cal2')}</span><span><b>Tu resumen de ${MES[+wm.slice(5)-1]}</b><small>${state.wrapSeen[wm]?'Vuelve a verlo':'Nuevo · +50 monedas al verlo'}</small></span>${ic('right')}</button>`:''}
   ${(()=>{const L=budList(month);return L.length?`<section class="g card"><div class="h2"><h2>Presupuestos</h2><button data-tab="goals">Ver todos</button></div>${L.slice(0,3).map(x=>budRow(x,1)).join('')}</section>`:''})()}
-  ${cur?acctCard():''}
   ${spendCard()}
-  ${trendCard()}
-  ${cur?statsLink():''}
   <section class="g card"><div class="h2"><h2>Últimos movimientos</h2>${mtx.length?'<button data-tab="list">Ver todos</button>':''}</div>
     ${mtx.length?mtx.slice(0,5).map(txRow).join(''):emptyN('No hay movimientos este mes. Cuéntame tu primer gasto o ingreso.',cur?'<button class="btn" data-add="out" style="max-width:260px">Añadir gasto</button>':'')}
   </section>`;
@@ -2541,6 +2595,8 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
     ${L('pig','Cuentas',`${accts().length} ${accts().length===1?'cuenta':'cuentas'} · total ${sg0(totBal())}`,'data-fa="acall"','#0a84ff')}
     ${L('coin','Deudas y préstamos',state.debts.length?`${state.debts.length} apuntadas`:'Lo que debes y lo que te deben','data-fa="godebt"','#a2845e')}
     ${L('invers','Estadísticas y previsión','Comparativas mensuales y anuales','data-fa="stats"','#30b0c7')}
+    ${L('book','Aprende','Consejos, lecturas, quizzes y glosario','data-edu="open"','#ff9f0a')}
+    ${L('users','Amigos','Ranking y retos con amigos (vista previa)','data-soc="open"','#bf5af2')}
     ${L('star','Pregúntale a Nerito','Chat, resúmenes, consejos y simulador (prueba)','data-ai="open"','#bf5af2')}
     ${L('cal2','Exportar','Excel, CSV o informe en PDF','data-fa="expsheet"','#5e5ce6')}
   </section>
@@ -2581,6 +2637,280 @@ function vGoals(){
   <button class="g card linkcard" data-fa="stats"><span class="ci">${ic('invers')}</span><span><b>Estadísticas y previsión</b><small>Comparativas, gráficos y cómo acabarás el mes</small></span>${ic('right')}</button>
   ${calcLink()}`;
 }
+/* =====================================================================
+   APRENDE: educación financiera dentro de la app.
+   Sin cursos ni vídeos (van marcados como «Próximamente»): consejo del
+   día, lecturas cortas, quizzes, minirretos y glosario.
+   Todo es contenido local: no se descarga nada ni se envía nada fuera.
+   ===================================================================== */
+Object.assign(I,{
+book:P('M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2zM4 5v16M20 5v16'),
+users:'<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/>'+P('M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.6c.8-.4 1.6-.6 2.5-.6 2.5 0 4.5 2 4.5 4.5'),
+bulb:P('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z'),
+quiz:'<circle cx="12" cy="12" r="9"/>'+P('M9.5 9.5a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.8M12 17.2h.01'),
+abc:P('M3 18l4-12 4 12M4.4 14h5.2M14 6h4a3 3 0 0 1 0 6h-4zM14 12h4.5a3 3 0 0 1 0 6H14z'),
+play:'<circle cx="12" cy="12" r="9"/>'+P('M10 8.5v7l6-3.5z'),
+lock:P('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3'),
+check:P('M5 12.5l4.5 4.5L19 7.5'),
+chat:P('M4 5h16v11H9l-5 4z')
+});
+let eduRtAll=false,eduSub='hoy',eduPrev='home',eduTip=null,eduQz=null;
+function eduS(){const e=state.edu=state.edu&&typeof state.edu==='object'?state.edu:{};for(const k of['read','quiz','rt'])if(!e[k]||typeof e[k]!=='object')e[k]={};return e}
+const EDU_TIPS=[
+['Págate a ti primero','El día que cobras, mueve tu ahorro a una hucha antes de gastar nada. Lo que no ves, no lo gastas.'],
+['La regla de las 24 horas','¿Un capricho de más de 30 €? Espera un día. Si mañana lo sigues queriendo, adelante; si no, te lo has ahorrado.'],
+['Cuidado con los gastos hormiga','Un café de 1,80 € al día son unos 650 € al año. No hace falta quitarlo: solo saber lo que cuesta.'],
+['Revisa tus suscripciones','Una vez al trimestre, mira qué pagas cada mes. Lo que no hayas usado en 30 días, fuera.'],
+['Ve al súper con lista','Comprar con lista y sin hambre reduce el gasto en el súper. Y si puedes, paga con una cantidad fija.'],
+['Ten un colchón','Antes de invertir, guarda de 3 a 6 meses de gastos básicos para imprevistos. Es tu red de seguridad.'],
+['Automatiza el ahorro','Una transferencia automática el día de cobro funciona mejor que la fuerza de voluntad.'],
+['Las rebajas no son ahorro','Si no lo ibas a comprar, gastar 40 € en algo que costaba 80 € no es ahorrar 40 €: es gastar 40 €.'],
+['Pon nombre a tus huchas','«Viaje a Japón» motiva más que «Ahorros». Una meta con nombre y fecha se cumple más.'],
+['Compara antes de renovar','Seguros, luz, móvil e internet: cada año compara al menos dos ofertas antes de renovar.'],
+['Cuidado con «pagar a plazos»','Fraccionar sin intereses está bien si lo puedes pagar ya. Si no, es una deuda con otro nombre.'],
+['Celebra lo pequeño','Ahorrar 5 € también cuenta. Lo importante es el hábito, no la cantidad.'],
+['Mira tu mes de un vistazo','Dedica 5 minutos cada domingo a ver en qué se fue tu dinero. Sin juzgarte: solo mirar.'],
+['El efectivo duele más','Pagar en efectivo hace que notes más el gasto. Prueba una semana con un sobre para el ocio.'],
+['Usa la regla 50/30/20','50 % necesidades, 30 % caprichos y 20 % ahorro. Es un punto de partida, no una ley.'],
+['Negocia tus facturas','Llama a tu compañía y pregunta por ofertas para clientes. Muchas veces bajan el precio solo por pedirlo.'],
+['Ahorra los «redondeos»','Cada vez que gastes 3,40 €, guarda los 0,60 € que faltan hasta 4 €. Al año suma más de lo que parece.'],
+['Cuidado con la inflación','El dinero quieto en una cuenta pierde valor cada año. Infórmate de opciones con poco riesgo para lo que no vayas a usar pronto.'],
+['Planifica los gastos de cada año','Seguro del coche, IBI, regalos de Navidad… Divide lo que cuestan entre 12 y guárdalo cada mes.'],
+['No compares tu vida con Instagram','Lo que ves en redes es lo bonito, no la factura. Ahorra para tus metas, no para las de otros.']];
+const EDU_ART=[
+{id:'fondo',t:'El fondo de emergencia',min:2,i:'shield',c:'#30b55c',k:'Guarda de 3 a 6 meses de gastos básicos en un sitio seguro y fácil de sacar.',
+ b:['Un fondo de emergencia es dinero apartado solo para imprevistos: una avería del coche, el dentista, quedarte sin trabajo…','Sin él, cualquier susto acaba en la tarjeta de crédito o en un préstamo, y eso sale caro.','¿Cuánto? Suma lo que necesitas al mes para vivir (alquiler, comida, facturas) y multiplícalo por 3 si tu trabajo es estable o por 6 si no lo es.','¿Dónde? En una cuenta aparte, que no uses para el día a día pero de la que puedas sacarlo rápido.'],
+ go:['Calcula tu fondo','data-calc="open:em"']},
+{id:'r50',t:'La regla 50/30/20',min:2,i:'target',c:'#0a84ff',k:'Reparte lo que ingresas: 50 % necesidades, 30 % caprichos, 20 % ahorro.',
+ b:['Es la forma más fácil de empezar a ordenar tu dinero.','50 % para lo que necesitas sí o sí: casa, comida, transporte, facturas.','30 % para lo que te apetece: salir, ropa, viajes, plataformas.','20 % para tu futuro: ahorro, fondo de emergencia o pagar deudas antes de tiempo.','Si al principio no llegas al 20 %, empieza por un 5 % y ve subiendo.'],
+ go:['Haz tu 50/30/20','data-calc="open:r50"']},
+{id:'ci',t:'El interés compuesto',min:3,i:'invers',c:'#bf5af2',k:'Cuanto antes empiezas, más trabaja el tiempo por ti.',
+ b:['El interés compuesto es ganar intereses sobre los intereses que ya has ganado.','Ejemplo: 100 € al mes durante 20 años son 24.000 €. Con un 5 % anual, acabarías con unos 41.000 €.','La clave no es la cantidad, es el tiempo. Empezar 5 años antes puede valer más que ahorrar el doble.','Funciona igual al revés: las deudas con intereses altos crecen solas. Por eso conviene quitarlas pronto.'],
+ go:['Pruébalo con tus números','data-calc="open:ci"']},
+{id:'inf',t:'Qué es la inflación',min:2,i:'flame',c:'#ff9f0a',k:'Si tus ahorros no crecen, cada año compran menos.',
+ b:['La inflación es la subida general de precios. Si es del 3 %, lo que hoy cuesta 100 € el año que viene costará 103 €.','El dinero quieto pierde poder de compra: tus 1.000 € seguirán siendo 1.000 €, pero comprarán menos.','No hace falta hacer nada raro: basta con saberlo y, para el dinero que no vayas a usar en años, informarte de opciones que al menos sigan el ritmo de los precios.'],
+ go:['Mira cuánto pierde tu dinero','data-calc="open:inf"']},
+{id:'deuda',t:'Cómo salir de deudas',min:3,i:'deudas',c:'#a2845e',k:'Paga el mínimo en todas y ataca una: la más pequeña o la más cara.',
+ b:['Método bola de nieve: pagas primero la deuda más pequeña. Ver que desaparece motiva mucho.','Método avalancha: pagas primero la que tiene el interés más alto. Es el que menos dinero te cuesta.','En los dos, sigues pagando el mínimo en el resto. Cuando acabas una, lo que pagabas pasa a la siguiente.','Y lo más importante: no abrir deudas nuevas mientras sales de las viejas.'],
+ go:['Apunta tus deudas','data-fa="godebt"']},
+{id:'pagarte',t:'Págate a ti primero',min:1,i:'pig',c:'#ff375f',k:'Ahorra al cobrar, no lo que sobra a final de mes.',
+ b:['Casi nunca sobra dinero a final de mes. Por eso funciona al revés: el día que cobras, separas tu ahorro.','Prográmalo como una transferencia automática. Así no depende de acordarte ni de la fuerza de voluntad.','Vive con el resto. Al principio cuesta un poco; al mes ni te acuerdas.'],
+ go:['Crea una hucha','data-tab="goals"']},
+{id:'hormiga',t:'Gastos hormiga',min:2,i:'comida',c:'#ff7a45',k:'Los gastos pequeños y diarios son los que más se escapan.',
+ b:['Café, snack, delivery, apps… Son gastos pequeños que no notas, pero que se repiten mucho.','No se trata de quitártelos todos, sino de elegir. ¿Cuál te hace feliz de verdad? Ese se queda.','Truco: apúntalos durante una semana. Solo con verlos ya se gasta menos.'],
+ go:['Calcula tu gasto hormiga','data-calc="open:hor"']},
+{id:'invertir',t:'Antes de invertir',min:3,i:'star',c:'#5e5ce6',k:'Primero colchón y cero deudas caras; después, invertir con calma.',
+ b:['1. ¿Tienes fondo de emergencia? Si no, empieza por ahí.','2. ¿Tienes deudas con intereses altos? Quitarlas es la mejor «inversión».','3. ¿Cuándo vas a necesitar el dinero? Lo que necesites en menos de 3 años no debería ir a productos que suben y bajan mucho.','4. ¿Entiendes en qué inviertes? Si no lo puedes explicar en dos frases, espera.','5. Desconfía de lo que promete ganar mucho y rápido.','Esto es información general, no asesoramiento financiero.']}];
+const EDU_QZ=[
+{id:'basico',t:'Lo básico del ahorro',i:'pig',qs:[
+ ['¿Cuándo es mejor ahorrar?',['Lo que sobre a final de mes','Justo al cobrar','Solo en verano'],1,'Si esperas a fin de mes casi nunca sobra. Ahorrar al cobrar es el truco que más funciona.'],
+ ['Un fondo de emergencia debería cubrir…',['1 semana de gastos','De 3 a 6 meses de gastos básicos','2 años de sueldo'],1,'Entre 3 y 6 meses te da margen para casi cualquier imprevisto.'],
+ ['En la regla 50/30/20, el 20 % es para…',['Ocio','Ahorro y deudas','Comida'],1,'El 20 % va a tu futuro: ahorrar o pagar deudas antes de tiempo.'],
+ ['Un café de 2 € todos los días son al año unos…',['70 €','250 €','730 €'],2,'2 € × 365 días = 730 €. Los gastos hormiga suman mucho.']]},
+{id:'interes',t:'Intereses e inflación',i:'invers',qs:[
+ ['El interés compuesto es…',['Interés sobre los intereses','Un tipo de préstamo','Un impuesto'],0,'Ganas intereses también sobre lo que ya ganaste. Por eso el tiempo es tan importante.'],
+ ['Si la inflación es del 3 % y tus ahorros no crecen…',['Ganas dinero','Pierdes poder de compra','No pasa nada'],1,'Tienes los mismos euros, pero cada año compran un poco menos.'],
+ ['¿Qué suele ser más caro?',['Una tarjeta revolving','Una hipoteca','Un préstamo de estudios'],0,'Las tarjetas revolving pueden tener intereses de más del 20 % al año.'],
+ ['TAE significa…',['Tasa Anual Equivalente','Tipo Anual Estimado','Total A Entregar'],0,'La TAE incluye intereses y comisiones. Úsala para comparar productos.']]},
+{id:'deudas',t:'Deudas sin miedo',i:'deudas',qs:[
+ ['El método «avalancha» paga primero la deuda…',['Más pequeña','Con el interés más alto','Más antigua'],1,'Pagar primero la más cara es lo que menos intereses te cuesta en total.'],
+ ['El método «bola de nieve» paga primero la deuda…',['Más pequeña','Más grande','Del banco'],0,'Quitar rápido la más pequeña da un subidón de motivación.'],
+ ['«Paga en 3 plazos sin intereses» es buena idea si…',['Lo podrías pagar ya','No te llega el sueldo','Quieres algo caro'],0,'Si no lo puedes pagar ahora, solo estás aplazando el problema.'],
+ ['Mientras sales de deudas, lo más importante es…',['Pedir otra tarjeta','No abrir deudas nuevas','Invertir en bolsa'],1,'Primero cierra el grifo y después vacía la bañera.']]}];
+const EDU_RT=[
+{id:'cafe',n:'Café en casa',d:'Prepárate el café en casa 5 días',goal:5,i:'comida',x:40},
+{id:'lista',n:'Súper con lista',d:'Ve al súper con lista 3 veces',goal:3,i:'super',x:30},
+{id:'unsub',n:'Limpieza de suscripciones',d:'Revisa tus suscripciones y cancela una que no uses',goal:1,i:'subs',x:40},
+{id:'h24',n:'Regla de las 24 horas',d:'Espera un día antes de 3 caprichos',goal:3,i:'cal',x:30},
+{id:'finde',n:'Finde sin extras',d:'Pasa 2 días del fin de semana sin gastos extra',goal:2,i:'flame',x:40},
+{id:'compara',n:'Compara antes de comprar',d:'Compara precios en 2 tiendas antes de una compra',goal:1,i:'target',x:20}];
+const EDU_GLO=[
+['Ahorro','La parte de lo que ingresas que no gastas y guardas para más adelante.'],
+['Amortizar','Devolver parte de un préstamo antes de tiempo. Así pagas menos intereses.'],
+['Bola de nieve','Forma de pagar deudas empezando por la más pequeña.'],
+['Comisión','Lo que te cobra un banco o una empresa por un servicio, como mantener una cuenta.'],
+['Cuenta remunerada','Cuenta que te paga un pequeño interés por el dinero que tienes en ella.'],
+['Depósito a plazo','Dejas dinero en el banco un tiempo fijo a cambio de un interés acordado.'],
+['Diversificar','Repartir lo que inviertes en cosas distintas para no depender de una sola.'],
+['Domiciliación','Orden para que un recibo se cobre solo de tu cuenta cada mes.'],
+['Euríbor','Índice que marca el precio de muchas hipotecas variables en España.'],
+['Fondo de emergencia','Dinero apartado solo para imprevistos: de 3 a 6 meses de gastos básicos.'],
+['Fondo indexado','Fondo que copia un índice (por ejemplo, las mayores empresas del mundo) con comisiones bajas.'],
+['Gasto fijo','Lo que pagas cada mes y casi no cambia: alquiler, seguros, suscripciones.'],
+['Gasto hormiga','Gasto pequeño y frecuente que no notas pero que suma mucho al año.'],
+['Gasto variable','Lo que cambia cada mes: comida fuera, ocio, ropa.'],
+['Hipoteca','Préstamo para comprar una vivienda, con la casa como garantía.'],
+['IBI','Impuesto anual sobre la vivienda que cobra el ayuntamiento.'],
+['Inflación','Subida general de los precios. Hace que tu dinero compre menos con el tiempo.'],
+['Interés compuesto','Ganar intereses sobre los intereses que ya has ganado.'],
+['IRPF','Impuesto sobre lo que ganas. Se descuenta de tu nómina cada mes.'],
+['Liquidez','Lo rápido que puedes convertir algo en dinero disponible sin perder valor.'],
+['Nómina','El documento (y el dinero) que te paga la empresa cada mes.'],
+['Patrimonio','Todo lo que tienes menos todo lo que debes.'],
+['Presupuesto','Límite que te pones para gastar en algo durante un periodo.'],
+['Revolving','Tarjeta que aplaza lo que debes con intereses muy altos. Mejor evitarla.'],
+['Rentabilidad','Lo que ganas (o pierdes) con una inversión, normalmente en % al año.'],
+['Riesgo','La posibilidad de perder dinero. Más rentabilidad suele ir con más riesgo.'],
+['TAE','Tasa Anual Equivalente: el coste o la ganancia real al año, con comisiones incluidas. Sirve para comparar.'],
+['TIN','Tipo de interés nominal: el interés «a secas», sin comisiones.'],
+['Transferencia','Enviar dinero de una cuenta a otra.']];
+const eduTipIdx=()=>eduTip!==null?eduTip:hsh(today())%EDU_TIPS.length;
+function eduProg(){const e=eduS();return{r:EDU_ART.filter(a=>e.read[a.id]).length,q:EDU_QZ.filter(z=>e.quiz[z.id]!=null).length,t:EDU_RT.filter(r=>e.rt[r.id]&&e.rt[r.id].ok).length}}
+function openLearn(s){if(tab!=='learn')eduPrev=['stats','settings','ai','social'].includes(tab)?'home':tab;if(s)eduSub=s;tab='learn';close();render();scrollTo(0,0)}
+function eduTipCard(){const [t,d]=EDU_TIPS[eduTipIdx()];
+  return `<section class="g card edtip"><div class="edtiph"><img src="nerito.webp" alt="" width="54" height="54"><div><span class="lbl">Consejo del día</span><h2>${esc(t)}</h2></div></div><p>${esc(d)}</p>
+  <div class="svact"><button data-edu="tipnext">Otro consejo</button><button data-ai="open">Pregúntale a Nerito</button></div></section>`}
+function eduArtRow(a){const r=eduS().read[a.id];return `<button class="srow" data-edu="art:${a.id}"><span class="ci" style="background:${a.c}">${ic(a.i)}</span><span><b>${esc(a.t)}</b><small>${a.min} min de lectura${r?' · Leído':' · +10 XP'}</small></span>${r?`<span class="edok">${ic('check')}</span>`:ic('right')}</button>`}
+function eduQzRow(z){const s=eduS().quiz[z.id];return `<button class="srow" data-edu="qz:${z.id}"><span class="ci" style="background:var(--blue)">${ic(z.i)}</span><span><b>${esc(z.t)}</b><small>${z.qs.length} preguntas${s!=null?` · Mejor nota: ${s} de ${z.qs.length}`:' · hasta +'+z.qs.length*5+' XP'}</small></span>${s===z.qs.length?`<span class="edok">${ic('check')}</span>`:ic('right')}</button>`}
+function eduRtRow(r){const st=eduS().rt[r.id],n=st?st.d.length:0,done=st&&st.ok,td=st&&st.d.includes(today());
+  return `<div class="ch ${done?'done':''}"><span class="ci">${ic(r.i)}</span><div><div class="h2" style="margin:0"><b>${esc(r.n)}</b>${done?'<span class="done-tag">Hecho</span>':`<span class="lbl">+${r.x} XP</span>`}</div>
+  <small class="lbl">${esc(r.d)}</small>${st&&!done?`<div class="bar"><i style="width:${n/r.goal*100}%"></i></div><small class="lbl">${n} de ${r.goal}</small>`:''}
+  ${done?'':`<div class="svact">${st?`<button data-edu="rtday:${r.id}" ${td&&r.goal>1?'disabled style="opacity:.5"':''}>${td&&r.goal>1?'Hoy ya cuenta':r.goal>1?'Hecho hoy':'¡Hecho!'}</button><button data-edu="rtquit:${r.id}" class="sec">Dejarlo</button>`:`<button data-edu="rtgo:${r.id}">Empezar reto</button>`}</div>`}</div></div>`}
+function eduSoon(){return `<div class="sgh">Próximamente</div><section class="g card edsoon">
+  <div class="edsoong"><div class="edsoont"><span>${ic('play')}</span><b>Vídeos</b><small>Píldoras de 1 minuto</small></div><div class="edsoont"><span>${ic('book')}</span><b>Cursos</b><small>Paso a paso, con certificado</small></div></div>
+  <p class="note" style="margin:10px 0 0">Muy pronto podrás aprender con vídeos y cursos cortos sin salir de Nerito.</p></section>`}
+function vLearn(){const p=eduProg(),e=eduS();
+  const segs=[['hoy','Hoy'],['leer','Lecturas'],['quiz','Quiz'],['glo','Glosario']];
+  let body='';
+  if(eduSub==='hoy')body=`${eduTipCard()}
+    <section class="g card"><div class="h2"><h2>Tu progreso</h2></div><div class="kpis edk"><div><small>Lecturas</small><b>${p.r}/${EDU_ART.length}</b></div><div><small>Quizzes</small><b>${p.q}/${EDU_QZ.length}</b></div><div><small>Minirretos</small><b>${p.t}/${EDU_RT.length}</b></div></div></section>
+    <div class="sgh">Para leer hoy</div><section class="g card slist">${EDU_ART.filter(a=>!e.read[a.id]).concat(EDU_ART.filter(a=>e.read[a.id])).slice(0,2).map(eduArtRow).join('')}</section>
+    <div class="sgh">Minirretos</div><section class="g card slist edrt">${(()=>{const L=EDU_RT.filter(r=>e.rt[r.id]&&!e.rt[r.id].ok).concat(EDU_RT.filter(r=>!e.rt[r.id]),EDU_RT.filter(r=>e.rt[r.id]&&e.rt[r.id].ok)),V=eduRtAll?L:L.slice(0,3);return V.map(eduRtRow).join('')+(L.length>3?`<button class="linkb edmore" data-edu="rtall">${eduRtAll?'Ver menos':'Ver los '+L.length+' minirretos'}</button>`:'')})()}</section>
+    ${eduSoon()}`;
+  else if(eduSub==='leer')body=`<p class="note aidisc">Lecturas de 1 a 3 minutos. Cada una acaba con una idea clave y algo que puedes probar en la app.</p><section class="g card slist">${EDU_ART.map(eduArtRow).join('')}</section>${eduSoon()}`;
+  else if(eduSub==='quiz')body=`<p class="note aidisc">Pon a prueba lo que sabes. Ganas 5 XP por cada acierto nuevo.</p><section class="g card slist">${EDU_QZ.map(eduQzRow).join('')}</section>`;
+  else body=`<input class="field search" id="edq" type="search" placeholder="Buscar palabra (TAE, IRPF…)" aria-label="Buscar en el glosario" autocomplete="off" style="margin-bottom:12px">
+    <section class="g card slist" id="edglo">${eduGlo('')}</section>`;
+  return `<header class="top"><button class="navb g" data-edu="back" aria-label="Volver">${ic('left')}</button><h1>Aprende</h1></header>
+  <div class="seg edseg" style="margin-bottom:14px">${segs.map(([k,l])=>`<button data-edu="sub:${k}" class="${eduSub===k?'on':''}">${l}</button>`).join('')}</div>${body}`}
+function eduGlo(q){const Q=fold(q),L=EDU_GLO.filter(([t,d])=>!Q||fold(t).includes(Q)||fold(d).includes(Q));
+  return L.length?L.map(([t,d])=>`<div class="edglo"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join(''):`<p class="note" style="margin:6px 0">No encuentro «${esc(q)}». Prueba a preguntárselo a Nerito.</p>`}
+function eduArt(id){const a=EDU_ART.find(x=>x.id===id);if(!a)return;const e=eduS();
+  if(!e.read[a.id]){e.read[a.id]=today();if(!state.sample)grant(10,'Lectura: '+a.t);save()}
+  open(`<div class="edarth"><span class="ci" style="background:${a.c}">${ic(a.i)}</span><span class="lbl">${a.min} min de lectura</span></div><h3>${esc(a.t)}</h3>
+  ${a.b.map(p=>`<p class="edp">${esc(p)}</p>`).join('')}
+  <div class="edkey"><b>Idea clave</b><p>${esc(a.k)}</p></div>
+  ${a.go?`<button class="btn" ${a.go[1]}>${esc(a.go[0])}</button>`:''}<button class="btn ghost" data-act="close">Cerrar</button>`)}
+function eduQuiz(){const z=EDU_QZ.find(x=>x.id===eduQz.id),i=eduQz.i;
+  if(i>=z.qs.length){const n=eduQz.ok,e=eduS(),prev=e.quiz[z.id]||0;if(n>prev){e.quiz[z.id]=n;if(!state.sample)grant((n-prev)*5,'Quiz: '+z.t);save()}else if(e.quiz[z.id]==null){e.quiz[z.id]=n;save()}
+    open(`<div class="edres"><img src="nerito.webp" alt="" width="96" height="96"><h3>${n===z.qs.length?'¡Pleno!':n>=z.qs.length/2?'¡Bien hecho!':'¡Sigue practicando!'}</h3><p class="note">Has acertado ${n} de ${z.qs.length}.</p></div>
+    <button class="btn" data-edu="qz:${z.id}">Repetir</button><button class="btn ghost" data-act="close">Cerrar</button>`);return}
+  const [q,o,a,why]=z.qs[i],ans=eduQz.ans;
+  open(`<div class="edqh"><span class="lbl">${esc(z.t)}</span><span class="lbl">${i+1} de ${z.qs.length}</span></div><div class="bar" style="margin:6px 0 14px"><i style="width:${i/z.qs.length*100}%"></i></div>
+  <h3>${esc(q)}</h3><div class="edopts">${o.map((t,k)=>`<button data-edu="qa:${k}" class="${ans==null?'':k===a?'ok':k===ans?'ko':'off'}" ${ans!=null?'disabled':''}>${esc(t)}</button>`).join('')}</div>
+  ${ans!=null?`<div class="edkey ${ans===a?'':'ko'}"><b>${ans===a?'¡Correcto!':'No exactamente'}</b><p>${esc(why)}</p></div><button class="btn" data-edu="qn">${i+1<z.qs.length?'Siguiente':'Ver resultado'}</button>`:''}`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edu]');if(!b)return;const [k,a]=b.dataset.edu.split(':');hap();const E=eduS();
+  if(k==='open')openLearn(a);
+  else if(k==='back'){tab=eduPrev||'home';render();scrollTo(0,0)}
+  else if(k==='sub'){eduSub=a;render()}
+  else if(k==='rtall'){eduRtAll=!eduRtAll;render()}
+  else if(k==='tipnext'){eduTip=(eduTipIdx()+1)%EDU_TIPS.length;render()}
+  else if(k==='tip')openLearn('hoy');
+  else if(k==='art')eduArt(a);
+  else if(k==='qz'){eduQz={id:a,i:0,ok:0,ans:null};eduQuiz()}
+  else if(k==='qa'&&eduQz&&eduQz.ans==null){eduQz.ans=+a;const z=EDU_QZ.find(x=>x.id===eduQz.id);if(+a===z.qs[eduQz.i][2]){eduQz.ok++;hap('success')}eduQuiz()}
+  else if(k==='qn'&&eduQz){eduQz.i++;eduQz.ans=null;eduQuiz();if(tab==='learn')render()}
+  else if(k==='rtgo'){E.rt[a]={s:today(),d:[]};save();render();snack('Reto empezado. Márcalo cada vez que lo cumplas.')}
+  else if(k==='rtquit'){delete E.rt[a];save();render()}
+  else if(k==='rtday'){const r=EDU_RT.find(x=>x.id===a),st=E.rt[a];if(!r||!st)return;if(r.goal>1&&st.d.includes(today()))return;st.d.push(today());
+    if(st.d.length>=r.goal){st.ok=today();if(!state.sample)grant(r.x,'Minirreto: '+r.n);hap('success')}save();render()}
+});
+/* botones de las lecturas que llevan a otra pantalla: cerrar la hoja primero */
+document.addEventListener('click',e=>{if(e.target.closest('#sheet [data-tab],#sheet [data-fa=godebt]'))close()});
+document.addEventListener('input',e=>{if(e.target.id!=='edq')return;const g=$('#edglo');if(g)g.innerHTML=eduGlo(e.target.value)});
+
+/* =====================================================================
+   SOCIAL — MAQUETA VISUAL, SIN BACKEND
+   ---------------------------------------------------------------------
+   OJO: aquí no hay servidor, cuentas de usuario ni amigos de verdad.
+   Todo lo que se ve (amigos, ranking, retos compartidos, actividad) sale
+   de SOC_MOCK, que son datos inventados y fijos en este archivo. Lo único
+   real son tus propios datos (nivel, racha y % ahorrado), que se leen del
+   móvil y NO se envían a ningún sitio.
+   Las acciones (invitar, unirse, dar ánimos, reaccionar) solo cambian la
+   pantalla en memoria o enseñan un aviso. Nada se guarda ni se comparte.
+   Cuando haya backend: cambiar SOC_MOCK por llamadas a la API y guardar
+   las reacciones y uniones en el servidor.
+   ===================================================================== */
+const SOC_MOCK={
+friends:[
+ {id:'laura',n:'Laura',av:'st/comun_nerito_feliz.webp',lv:9,st:21,rate:31},
+ {id:'dani',n:'Dani',av:'st/rara_nerito_espacial.webp',lv:6,st:8,rate:18},
+ {id:'marta',n:'Marta',av:'st/epica_dj_nerito.webp',lv:12,st:45,rate:42},
+ {id:'javi',n:'Javi',av:'st/comun_nerito_runner.webp',lv:4,st:3,rate:9},
+ {id:'sara',n:'Sara',av:'st/rara_nerito_oficinista.webp',lv:7,st:14,rate:24}],
+feed:[
+ {id:'f1',w:'marta',t:'ha llenado su hucha «Viaje a Roma» 🎉',h:'hace 2 h',r:{pig:6,clap:4,fire:2}},
+ {id:'f2',w:'laura',t:'lleva 21 días de racha',h:'hace 5 h',r:{pig:2,clap:3,fire:5}},
+ {id:'f3',w:'dani',t:'ha completado el reto «Café en casa»',h:'ayer',r:{pig:1,clap:2,fire:0}},
+ {id:'f4',w:'sara',t:'ha conseguido la pegatina legendaria Rey Nerito',h:'ayer',r:{pig:3,clap:1,fire:4}},
+ {id:'f5',w:'javi',t:'se ha unido a «Semana sin delivery»',h:'hace 2 días',r:{pig:0,clap:2,fire:1}}],
+challenges:[
+ {id:'deliv',n:'Semana sin delivery',d:'Nadie pide comida a domicilio en 7 días',i:'comida',joined:1,goal:7,ends:'Quedan 3 días',
+  p:[['me',4],['laura',4],['dani',3],['javi',2]]},
+ {id:'lisboa',n:'Hucha común: Lisboa',d:'Escapada de grupo en primavera',i:'pig',joined:1,pot:1200,
+  p:[['me',180],['marta',300],['laura',220],['sara',80]]},
+ {id:'w52',n:'Reto de las 52 semanas',d:'Marta te ha invitado · 4 amigos dentro',i:'cal',joined:0,goal:52,ends:'Empieza el lunes',
+  p:[['marta',0],['sara',0],['laura',0],['dani',0]]}]};
+const SOC_RX=[['pig','🐷'],['clap','👏'],['fire','🔥']];
+let socSub='amigos',socPrev='home',socRk='rate';
+const socMine={rx:{},joined:{},cheer:{}}; /* solo en memoria: se pierde al recargar */
+function socMe(){const t=today().slice(0,7),x=monthSum(t);return{id:'me',n:'Tú',av:'nerito.webp',lv:lvlOf(state.xp).L,st:streaks().cur,rate:x.i>0?Math.max(0,Math.round((x.i-x.o)/x.i*100)):0}}
+const socWho=id=>id==='me'?socMe():SOC_MOCK.friends.find(f=>f.id===id);
+const socAv=(u,s=40)=>`<img class="sav" src="${u.av}" alt="" width="${s}" height="${s}" loading="lazy">`;
+function openSocial(s){if(tab!=='social')socPrev=['stats','settings','ai','learn'].includes(tab)?'home':tab;if(s)socSub=s;tab='social';close();render();scrollTo(0,0)}
+function socFeed(){return SOC_MOCK.feed.map(it=>{const u=socWho(it.w);return `<div class="sfeed">${socAv(u,38)}<div><p><b>${esc(u.n)}</b> ${esc(it.t)}</p><small class="lbl">${esc(it.h)}</small>
+  <div class="srx">${SOC_RX.map(([k,em])=>{const on=socMine.rx[it.id+k];return `<button data-soc="rx:${it.id}:${k}" class="${on?'on':''}" aria-pressed="${!!on}">${em} ${it.r[k]+(on?1:0)}</button>`}).join('')}</div></div></div>`}).join('')}
+function socChallenge(c){const joined=c.joined||socMine.joined[c.id];
+  const rows=c.pot?(()=>{const tot=c.p.reduce((s,x)=>s+x[1],0);return `<div class="spot"><div class="h2" style="margin:0"><b>${f0(tot)} de ${f0(c.pot)}</b><span class="lbl">${Math.round(tot/c.pot*100)} %</span></div>
+    <div class="sstack">${c.p.map(([id,v],k)=>`<i style="width:${v/c.pot*100}%;background:${['var(--blue)','#bf5af2','#30b0c7','#ff9f0a'][k%4]}"></i>`).join('')}</div>
+    <div class="slegend">${c.p.map(([id,v],k)=>`<span><i style="background:${['var(--blue)','#bf5af2','#30b0c7','#ff9f0a'][k%4]}"></i>${esc(socWho(id).n)} ${f0(v)}</span>`).join('')}</div></div>`})()
+    :c.p.slice().sort((a,b)=>b[1]-a[1]).map(([id,v])=>{const u=socWho(id);return `<div class="sprow">${socAv(u,28)}<span>${esc(u.n)}</span><div class="bar"><i style="width:${v/c.goal*100}%"></i></div><b>${v}/${c.goal}</b></div>`}).join('');
+  return `<section class="g card schal"><div class="schh"><span class="ci">${ic(c.i)}</span><div><b>${esc(c.n)}</b><small>${esc(c.d)}</small></div>${c.ends?`<span class="lbl">${esc(c.ends)}</span>`:''}</div>
+  ${joined?rows:`<div class="savs">${c.p.map(([id])=>socAv(socWho(id),30)).join('')}</div>`}
+  <div class="svact">${joined?(c.pot?`<button data-soc="soon:aportar">Aportar</button>`:'')+`<button data-soc="soon:chat" class="sec">${ic('chat')} Chat del reto</button>`:`<button data-soc="join:${c.id}">Unirme al reto</button>`}</div></section>`}
+function vSocial(){const me=socMe(),all=[me,...SOC_MOCK.friends];let body='';
+  if(socSub==='amigos')body=`<section class="g card sme">${socAv(me,56)}<div><b>Tu perfil</b><small class="lbl">Nivel ${me.lv} · racha de ${me.st} ${me.st===1?'día':'días'} · ${me.rate} % ahorrado</small><small class="lbl">Tu código: <b>NERI-${hsh(gmS().since)%9000+1000}</b></small></div></section>
+    <div class="qa" style="margin:-4px 0 14px"><button class="btn qi" data-soc="soon:invitar">${ic('plus')}Invitar amigos</button><button class="btn ghost" data-soc="soon:codigo">Añadir con código</button></div>
+    <div class="sgh">Actividad</div><section class="g card">${socFeed()}</section>
+    <div class="sgh">Tus amigos · ${SOC_MOCK.friends.length}</div><section class="g card slist">${SOC_MOCK.friends.map(u=>`<div class="srow">${socAv(u,40)}<span style="flex:1;min-width:0"><b>${esc(u.n)}</b><small class="lbl" style="display:block">Nivel ${u.lv} · ${ic('flame')} ${u.st} días</small></span><button class="schip ${socMine.cheer[u.id]?'on':''}" data-soc="cheer:${u.id}">${socMine.cheer[u.id]?'Enviado':'👏 Ánimo'}</button></div>`).join('')}</section>`;
+  else if(socSub==='ranking'){const L=all.slice().sort((a,b)=>b[socRk]-a[socRk]),top=L.slice(0,3),un=socRk==='rate'?' %':'';
+    body=`<div class="seg" style="margin-bottom:14px">${[['rate','% ahorrado'],['st','Racha'],['lv','Nivel']].map(([k,l])=>`<button data-soc="rk:${k}" class="${socRk===k?'on':''}">${l}</button>`).join('')}</div>
+    <section class="g card spod">${[1,0,2].map(i=>top[i]?`<div class="spd p${i+1} ${top[i].id==='me'?'me':''}">${socAv(top[i],i?48:62)}<b>${esc(top[i].n)}</b><span>${top[i][socRk]}${un}</span><i>${i+1}</i></div>`:'').join('')}</section>
+    <section class="g card slist">${L.map((u,i)=>`<div class="srow srk ${u.id==='me'?'me':''}"><span class="srkn">${i+1}</span>${socAv(u,36)}<span style="flex:1"><b>${esc(u.n)}</b></span><b>${u[socRk]}${un}${socRk==='st'?' días':''}</b></div>`).join('')}</section>
+    <p class="note aidisc">Ranking de esta semana. Se compara el % que ahorras, nunca cuánto dinero tienes.</p>`}
+  else body=`${SOC_MOCK.challenges.map(socChallenge).join('')}<button class="btn ghost" data-soc="soon:crear" style="margin-bottom:14px">${ic('plus')} Crear un reto con amigos</button>`;
+  return `<header class="top"><button class="navb g" data-soc="back" aria-label="Volver">${ic('left')}</button><h1>Amigos</h1><span class="aibeta">Vista previa</span></header>
+  <p class="note aidisc">Así se verá la parte social. Los amigos y retos son de ejemplo: todavía no se conecta con nadie ni se comparte nada.</p>
+  <div class="seg" style="margin-bottom:14px">${[['amigos','Amigos'],['ranking','Ranking'],['retos','Retos']].map(([k,l])=>`<button data-soc="sub:${k}" class="${socSub===k?'on':''}">${l}</button>`).join('')}</div>${body}
+  <section class="g card sprivacy"><span class="ci" style="background:var(--green)">${ic('shield')}</span><p><b>Tu dinero no se comparte</b>Con tus amigos solo se verá tu nivel, tu racha, el % ahorrado y los retos. Nunca tus cantidades ni tus movimientos.</p></section>`}
+const SOC_SOON={invitar:'Invitar amigos llegará cuando Nerito tenga cuentas de usuario.',codigo:'Añadir amigos con código llegará con las cuentas de usuario.',aportar:'Las huchas comunes llegarán con la versión con servidor.',chat:'El chat de retos llegará con la versión con servidor.',crear:'Crear retos con amigos llegará con la versión con servidor.'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-soc]');if(!b)return;const [k,a,c]=b.dataset.soc.split(':');hap();
+  if(k==='open')openSocial(a);
+  else if(k==='back'){tab=socPrev||'home';render();scrollTo(0,0)}
+  else if(k==='sub'){socSub=a;render()}
+  else if(k==='rk'){socRk=a;render()}
+  else if(k==='rx'){socMine.rx[a+c]=!socMine.rx[a+c];render()}
+  else if(k==='cheer'){socMine.cheer[a]=1;render();snack(`Vista previa: en la versión real, ${socWho(a).n} recibiría tus ánimos.`)}
+  else if(k==='join'){socMine.joined[a]=1;render();snack('Vista previa: te has unido solo en esta pantalla.')}
+  else if(k==='soon')snack(SOC_SOON[a]||'Próximamente');
+});
+
+/* =====================================================================
+   INICIO: accesos rápidos y «Para hoy» (todo lo secundario se abre desde
+   aquí en vez de apilar tarjetas en la pantalla principal).
+   ===================================================================== */
+function homeShortcuts(){const S=[
+  ['Nerito IA','data-ai="open"','<img src="nerito.webp" alt="" width="34" height="34">','linear-gradient(145deg,#f3e8ff,#dbeafe)'],
+  ['Estadísticas','data-fa="stats"',ic('invers'),'#30b0c7'],
+  ['Aprende','data-edu="open"',ic('book'),'#ff9f0a'],
+  ['Amigos','data-soc="open"',ic('users'),'#bf5af2'],
+  ['Cuentas','data-fa="acall"',ic('pig'),'#0a84ff'],
+  ['Calculadoras','data-calc="all"',ic('calc'),'#5e5ce6'],
+  ['Recurrentes','data-act="recs"',ic('subs'),'#ff375f'],
+  ['Deudas','data-fa="godebt"',ic('deudas'),'#a2845e']];
+  return `<nav class="hsc g card" aria-label="Accesos rápidos">${S.map(([l,a,i,c])=>`<button ${a}><span class="ci" style="background:${c}">${i}</span><span>${l}</span></button>`).join('')}</nav>`}
+
 const TABS=[['home','Inicio','home'],['list','Movimientos','list'],['add','Añadir','plus'],['goals','Planes','target'],['game','Premios','trophy']];
 function render(){finNorm(state);syncCats();if(budClean())save();
   applyTheme();
@@ -2588,7 +2918,7 @@ function render(){finNorm(state);syncCats();if(budClean())save();
   $('#tabs').innerHTML=TABS.map(([k,l,i])=>k==='add'?`<button class="add" data-add="out" aria-label="Añadir gasto o ingreso"><span class="plus">${ic('plus')}</span><span>Añadir</span></button>`:`<button data-tab="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
   placePill(from);
   if(tab==='game'){try{localStorage.setItem(K+'-sub',sub)}catch(e){}}
-  const V=$('#view'),newTab=V.dataset.tab!==tab;applyA11y();V.innerHTML=tab==='home'?vHome():tab==='list'?vList():tab==='goals'?vGoals():tab==='settings'?vSettings():tab==='stats'?vStats():tab==='ai'?vAI():vGame();
+  const V=$('#view'),newTab=V.dataset.tab!==tab;applyA11y();V.innerHTML=tab==='home'?vHome():tab==='list'?vList():tab==='goals'?vGoals():tab==='settings'?vSettings():tab==='stats'?vStats():tab==='ai'?vAI():tab==='learn'?vLearn():tab==='social'?vSocial():vGame();
   if(newTab){V.dataset.tab=tab;V.classList.remove('enter');void V.offsetWidth;V.classList.add('enter')}
   const h1=V.querySelector('.top h1');$('#navc').textContent=h1?h1.textContent:'';navTick();
   if(tab==='game')preloadStk();
