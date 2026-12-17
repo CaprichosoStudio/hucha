@@ -1305,6 +1305,16 @@ function vBudgets(m){const L=budList(m),tb=L.reduce((s,x)=>s+x.b,0),ts=L.reduce(
   return `<section class="g card" id="budgets"><div class="h2"><h2>Presupuestos de ${MES[+m.slice(5)-1].toLowerCase()}</h2><button data-act="newbud">Nuevo</button></div>
   ${L.length?`<div class="budtot"><span>${f(ts)} de ${f0(tb)} en total</span><span>${tb?Math.round(ts/tb*100):0} %</span></div>${L.map(x=>budRow(x)).join('')}`:'<p class="empty" style="margin:4px 0 8px">Ponle un límite al mes a una categoría, por ejemplo 200 € en Restaurantes, y verás cuánto llevas gastado.</p>'}
   ${L.length&&cur?`<p class="note" style="margin:6px 0 0">Se reinician el día 1 de cada mes. Los que no mantienes para siempre desaparecen al acabar el mes. Te aviso al llegar al 80 % y al pasarte.</p>`:''}</section>`}
+/* Detalle de un presupuesto: lo que llevas gastado en esa categoría este mes, movimiento a movimiento */
+function openBudTx(k){const m=today().slice(0,7);if(!CAT[k]){openBud(k);return}const c=cat(k),b=budEff(k,m),sp=budSpent(k,m),pc=b?sp/b*100:0,left=b-sp,st=pc>=100?'over':pc>=80?'warn':'';
+  const L=state.tx.filter(t=>t.t==='out'&&t.c===k&&t.d.slice(0,7)===m).sort((a,z)=>z.d.localeCompare(a.d)||(z.ts||0)-(a.ts||0));
+  const td=+today().slice(8),dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),rest=dim-td+1;
+  const row=t=>{const dd=pd(t.d);return `<button class="tx" data-edit="${esc(t.id)}" aria-label="${esc(t.n||c.n)}, gasto de ${f(t.a)} el ${dd.getDate()} de ${MES[dd.getMonth()]}"><span class="ci" style="background:${c.c}">${catIc(k)}</span><span><b>${esc(t.n||c.n)}</b><small>${t.rec?`<span class="rtag">${ic('subs')}</span> `:''}${t.d===today()?'Hoy':t.d===addD(today(),-1)?'Ayer':`${DIA[dd.getDay()][0].toUpperCase()+DIA[dd.getDay()].slice(1)} ${dd.getDate()}`}${acTag(t)}</small></span><span class="num out">−${f(t.a)}</span></button>`};
+  open(`<div class="budd-h"><span class="ci" style="background:${c.c}">${catIc(k)}</span><div><h3>${esc(c.n)}</h3><p class="note">Presupuesto de ${MES[+m.slice(5)-1].toLowerCase()}${budOnce(k)?' · solo este mes':''}</p></div></div>
+  <div class="bud budd ${st}"><span><span class="hd"><b>${f(sp)} <small>de ${f0(b)}</small></b><span class="pct">${Math.round(pc)} %</span></span><span class="bar"><i style="width:${Math.min(100,pc)}%"></i></span><small>${left>=0?`Te quedan ${f(left)}${left>0&&rest>1?` para ${rest} días: unos ${f(left/rest)} al día`:''}`:`Te has pasado ${f(-left)}`}</small></span></div>
+  <div class="lbl" style="margin:14px 4px 4px">${L.length?`${L.length} ${L.length===1?'gasto':'gastos'} este mes`:'Gastos de este mes'}</div>
+  ${L.length?`<div class="g card budd-l">${L.map(row).join('')}</div>`:`<p class="note" style="margin:0 4px">Aún no has gastado nada en ${esc(c.n.toLowerCase())} este mes.</p>`}
+  <button class="btn ghost" data-budedit="${k}">Editar presupuesto</button>`)}
 function openBud(k){const B=state.budgets||{},ex=k&&B[k],used=new Set(Object.keys(B).filter(x=>B[x]>0));
   const opts=Object.entries(CAT).filter(([kk,c])=>c.t==='out'&&(kk===k||!used.has(kk))&&(kk===k||!(state.catHide||{})[kk]));
   if(!opts.length){snack('Ya tienes presupuesto en todas las categorías');return}
@@ -3093,7 +3103,8 @@ document.addEventListener('click',e=>{
   else if(d.act==='import'){const f=$('#impf');if(f){f.value='';f.click()}}
   else if(d.act==='xlout')exportXlsx();
   else if(d.act==='newbud')openBud();
-  else if(d.bud){if(tab!=='goals'){tab='goals';render();scrollTo(0,0)}openBud(d.bud)}
+  else if(d.bud)openBudTx(d.bud)
+  else if(d.budedit)openBud(d.budedit)
   else if(d.budel){const n=cat(d.budel).n;if(state.budgets)delete state.budgets[d.budel];if(state.budRoll)delete state.budRoll[d.budel];if(state.budOnce)delete state.budOnce[d.budel];save();close();render();snack(`Presupuesto de ${n} quitado`)}
   else if(d.act==='newcat'){const pn=$('#ncat');if(pn){pn.hidden=!pn.hidden;if(!pn.hidden)setTimeout(()=>{$('#nc-n').focus();pn.scrollIntoView({block:'nearest',behavior:'smooth'})},50)}}
   else if(d.emo){const i=$('#nc-e');if(i)i.value=d.emo;document.querySelectorAll('.emosug button').forEach(x=>x.classList.toggle('on',x===b))}
