@@ -1056,3 +1056,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .wa-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);margin-top:8px}
 .ya-share{color:#c2255c}
 @media (prefers-reduced-motion:reduce){.ctaxp-i,.don-big,.don-ov.won .don-n,.don-c,.yteaser img,.yteaser::after,.ygift,.ya-float,.ya-bars i,.ya-fire,.ya-stk img,.ya-per,.ya-card img{animation:none}}
+/* detalle de un presupuesto */
+.budd-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.budd-h .ci{width:48px;height:48px}.budd-h h3{margin:0!important}.budd-h .note{margin:2px 0 0}
+.budd{border:0;padding:0}.budd>span{flex:1;min-width:0}.budd .hd b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.budd .hd b small{font-size:15px;font-weight:600}.budd .pct{font-size:17px}.budd .bar{height:11px;margin:8px 0 6px}
+.budd-l{padding:4px 12px;margin-bottom:12px}
