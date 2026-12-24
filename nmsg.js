@@ -80,6 +80,8 @@
         if (w.p > 0 && w.o < w.p) L = [['¡Bravo, {N}! 👏', 'Esta semana llevas {o} gastados, {x} menos que la anterior. Ven a ver el resumen 📊', { o: eur(w.o), x: eur(w.p - w.o) }]];
         else L = [['Tu semana, {N}', 'Llevas {o} gastados esta semana. Ven a ver en qué se ha ido 📊', { o: eur(w.o) }]];
       } else L = [['Domingo de hucha, {N}', 'Café, peli y repaso de la semana. Yo pongo los gráficos 📊']];
+    } else if (kind === 'xmas') {
+      L = [['¡Feliz Navidad, {N}! 🎄', 'Te he dejado un regalo debajo del árbol. Es solo para hoy: ven a abrirlo 🎁']];
     } else if (kind === 'test') {
       // un ejemplo que se entienda solo: presupuesto o mes; si no, la hucha
       const ideas = dataIdeas(me, now).filter((x) => /\{(cat|s)\}/.test(x[1]));

@@ -1060,3 +1060,38 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .budd-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.budd-h .ci{width:48px;height:48px}.budd-h h3{margin:0!important}.budd-h .note{margin:2px 0 0}
 .budd{border:0;padding:0}.budd>span{flex:1;min-width:0}.budd .hd b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.budd .hd b small{font-size:15px;font-weight:600}.budd .pct{font-size:17px}.budd .bar{height:11px;margin:8px 0 6px}
 .budd-l{padding:4px 12px;margin-bottom:12px}
+
+/* ---------- Navidad (25 de diciembre) ---------- */
+.g.card.xmcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;background:linear-gradient(135deg,#a50f2a,#d42a45 60%,#b3122e)}
+.xmcard>span:nth-child(2){flex:1;min-width:0}.xmcard b{display:block;font-size:17px}.xmcard small{display:block;font-size:14px;margin-top:2px}
+.xmcard img,.xm-ic{width:56px;height:56px;flex:none;object-fit:contain}.xm-ic svg{width:100%;height:100%}
+.xmcard.lit .xm-ic{animation:xmwig 2.4s ease-in-out infinite}
+@keyframes xmwig{0%,60%,100%{transform:none}66%,78%{transform:rotate(-7deg)}72%,84%{transform:rotate(7deg)}}
+.xmwin{position:fixed;inset:0;z-index:68;overflow:auto;display:grid;place-items:center;text-align:center;color:#fff;background:radial-gradient(circle at 50% 42%,#cf2440,#8c0d25 55%,#3a0611);animation:fadein .25s;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom))}
+.xmwin:focus{outline:none}
+.xmwin.out{opacity:0;transition:opacity .22s}
+.xm-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:360px;width:100%}
+.xmwin h2{font:900 34px/1.1 "Nunito",-apple-system,system-ui,sans-serif;margin:0;text-wrap:balance}
+.xmwin p{margin:0;font-size:17px;line-height:1.4;text-wrap:balance}
+.xm-gift{width:230px;height:230px;margin:14px 0 4px;background:none;color:inherit;animation:xmwig 2.4s ease-in-out infinite}
+.xm-box{overflow:visible}.xm-gift .xm-box{width:100%;height:100%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.xm-gift.go{animation:xmshake .55s linear}
+.xm-gift.go .xm-lid{animation:xmlid .4s .5s cubic-bezier(.3,0,.8,.5) forwards}
+@keyframes xmshake{0%,100%{transform:none}20%,60%{transform:rotate(-9deg) scale(1.05)}40%,80%{transform:rotate(9deg) scale(1.05)}}
+@keyframes xmlid{to{transform:translate(50px,-190px) rotate(38deg);opacity:0}}
+.xmwin .xm-tap{font-weight:700}
+.xm-btn{width:100%;min-height:52px;margin-top:10px;border-radius:99px;background:#fff;color:#8c0d25;font-weight:800;font-size:17px}
+.xm-later{min-height:44px;padding:0 20px;background:none;color:#fff;font-weight:600;font-size:16px}
+.xm-prize{position:relative;width:230px;height:230px;animation:xmpop .6s cubic-bezier(.2,1.5,.4,1) both}.xm-prize .pin{position:relative}
+.xm-rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:xmrot 26s linear infinite;pointer-events:none}
+.xm-in>:not(.xm-prize){position:relative}
+@keyframes xmpop{from{transform:scale(.2) rotate(-14deg)}to{transform:none}}
+@keyframes xmrot{to{transform:rotate(1turn)}}
+.xmwin .xm-coins{display:flex;align-items:center;gap:6px;color:#ffd60a;font-size:20px}
+.xmwin .xm-tom{font-size:15px;margin-top:2px}
+.xm-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.xm-snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.65;animation:xmsnow var(--t) linear var(--d) infinite}
+@keyframes xmsnow{to{transform:translate(24px,105vh)}}
+.xm-pc{justify-content:center}.xm-pc .on{background:var(--blue);color:#fff}
+@media (prefers-reduced-motion:reduce){.xmwin *,.xmcard *{animation:none!important}}
+html.a-rm .xm-snow{display:none}

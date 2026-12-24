@@ -1619,6 +1619,7 @@ function vHome(){
     ${state.dev?'<span class="devpill">DEV</span>':''}${GEAR}
   </header>
   ${state.sample?`<div class="banner g card"><span>Datos de ejemplo</span><button data-act="reset">Empezar de cero</button></div>`:''}
+  ${cur?xmCard():''}
   ${cur?yearCard():''}
   ${cur?homeNudges():''}
   <section class="g card">
@@ -1754,7 +1755,7 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
     <div class="lbl">Monedas y XP · ahora ${state.coins} monedas, ${state.xp} XP, nivel ${lvlOf(state.xp).L}</div>
     <div class="devb"><button data-dev="c100">+100 monedas</button><button data-dev="c1000">+1000 monedas</button><button data-dev="x100">+100 XP</button><button data-dev="x1000">+1000 XP</button><button data-dev="lvl">Subir 1 nivel</button><button data-dev="zero">Monedas y XP a 0</button></div>
     <div class="lbl">Colección</div>
-    <div class="devb"><button data-dev="all">Desbloquear todo</button><button data-dev="stk">Todas las pegatinas</button><button data-dev="dup5">+5 repetidas</button><button data-dev="free">+1 tirada gratis</button><button data-dev="daily">Reponer tirada del día</button><button data-dev="season">${state.seasonOff?'Abrir Navidad':'Cerrar Navidad (fuera de fecha)'}</button><button data-dev="navall">Todas las de Navidad</button>${advOver()?'':`<button data-dev="advn">Adviento: ${state.advSim?`día ${state.advSim} → ${state.advSim>=25?'1':state.advSim+1}`:'simular día siguiente'}</button><button data-dev="adv24">Adviento: ir al día 24</button><button data-dev="adv25">Adviento: cerrar (25 dic)</button><button data-dev="advreal">Adviento: fecha real</button><button data-dev="advrst">Adviento: reiniciar casillas</button>`}<button data-dev="unlock">Bloquear todo de nuevo</button></div>
+    <div class="devb"><button data-dev="all">Desbloquear todo</button><button data-dev="stk">Todas las pegatinas</button><button data-dev="dup5">+5 repetidas</button><button data-dev="free">+1 tirada gratis</button><button data-dev="daily">Reponer tirada del día</button><button data-dev="season">${state.seasonOff?'Abrir Navidad':'Cerrar Navidad (fuera de fecha)'}</button><button data-dev="navall">Todas las de Navidad</button>${advOver()?'':`<button data-dev="advn">Adviento: ${state.advSim?`día ${state.advSim} → ${state.advSim>=25?'1':state.advSim+1}`:'simular día siguiente'}</button><button data-dev="adv24">Adviento: ir al día 24</button><button data-dev="adv25">Adviento: cerrar (25 dic)</button><button data-dev="advreal">Adviento: fecha real</button><button data-dev="advrst">Adviento: reiniciar casillas</button>`}<button data-dev="xm">${state.xmSim?'Navidad: quitar simulación':'Navidad: simular el día 25'}</button><button data-dev="xmrst">Navidad: reiniciar regalo y reto</button><button data-dev="unlock">Bloquear todo de nuevo</button></div>
     <div class="lbl">Datos de prueba</div>
     <div class="devb"><button data-dev="s7">Racha de 7 días</button><button data-dev="s30">Racha de 30 días</button><button data-dev="tx20">20 movimientos al azar</button><button data-dev="wrap">Ver resumen de este mes</button><button data-year="${new Date().getFullYear()}">Ver «Tu año con Nerito»</button><button data-dev="betwin">Doble o nada: ganar</button><button data-dev="betlose">Doble o nada: perder</button><button data-dev="recnow">Forzar recurrentes</button><button data-dev="sample">Restaurar ejemplo</button></div>
   </div>`:''}</section>
@@ -2276,7 +2277,7 @@ function notifAsk(){notifAsked=true;const den=notifDenied();
 function notifAuto(){clearTimeout(notifAutoT);try{
   if(notifAsked)return;const n=notifS(),sp=notifSupport();if(n.on||n.optout||sp!=='ok')return;
   if(Notification.permission==='granted'){notifSave().then(()=>{n.on=1;save()}).catch(()=>{});return}
-  if(document.querySelector('[data-ob]')||document.body.classList.contains('sheet-on')||document.hidden){notifAutoT=setTimeout(notifAuto,2000);return}
+  if(document.querySelector('[data-ob],.xmwin')||document.body.classList.contains('sheet-on')||document.hidden){notifAutoT=setTimeout(notifAuto,2000);return}
   notifAsk()}catch(_){}}
 const notifDemo=()=>`<div class="nfdemo-w"><p class="note" style="margin:0 0 8px">Así te escribiré${meName()?`, ${esc(meName())}`:''}:</p>${notifDemoList()}</div>`;
 function notifDemoList(){const me=meSnap(true),now=new Date(),C=(k,i)=>(self.NMSG&&NMSG.compose(k,i,me,now))||null;
@@ -2460,6 +2461,76 @@ function yearCard(){const Y=yearNow();if(!Y||state.sample&&!state.dev)return '';
   if(!Y.open)return `<button class="g card yteaser" ${state.dev?`data-year="${Y.y}"`:'disabled'}><img src="nerito.webp" alt="" width="58" height="58"><span><b>Tu año con Nerito</b><small>Llega el 26 de diciembre · ${Y.left===1?'falta 1 día':`faltan ${Y.left} días`}${state.dev?' · toca para verlo ya (modo desarrollador)':''}</small></span><span class="ygift">🎁</span></button>`;
   const seen=(state.yearSeen||{})[Y.y];return `<button class="g card yteaser open" data-year="${Y.y}"><img src="nerito.webp" alt="" width="58" height="58"><span><b>Tu ${Y.y} con Nerito</b><small>${seen?'Vuelve a verlo y compártelo':'¡Ya está aquí! · +100 monedas al verlo'}</small></span>${ic('right')}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(!b)return;hap();const y=+b.dataset.year;openYear(y,!!state.sample)});
+
+/* =====================================================================
+   NAVIDAD (solo el 25 de diciembre): regalo sorpresa y reto «Lo que me ha traído Papá Noel»
+   Fuera de ese día no se ve nada. El aviso de la mañana está en api/cron.js y nmsg.js.
+   ===================================================================== */
+const XM={coins:100,stk:'n_star',reto:50};
+const xmOn=()=>!!(state.dev&&state.xmSim)||today().slice(5)==='12-25';
+function xmRec(){if(!state.xm||typeof state.xm!=='object')state.xm={};const y=today().slice(0,4);return state.xm[y]=state.xm[y]||{}}
+const xmRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-rm');
+const XMBOX=`<svg class="xm-box" viewBox="0 0 200 200" aria-hidden="true"><g><rect x="30" y="84" width="140" height="100" rx="12" fill="#1f8a4c"/><rect x="30" y="84" width="140" height="18" fill="#146b3c"/><rect x="86" y="84" width="28" height="100" fill="#ffd60a"/></g>
+  <g class="xm-lid"><rect x="20" y="58" width="160" height="34" rx="10" fill="#2fb36a"/><rect x="86" y="58" width="28" height="34" fill="#ffe45c"/><path d="M100 58C84 22 40 16 42 40c1 16 34 20 58 18zM100 58c16-36 60-42 58-18-1 16-34 20-58 18z" fill="#ffd60a" stroke="#d9a300" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="55" r="11" fill="#ffe45c" stroke="#d9a300" stroke-width="4"/></g></svg>`;
+function xmCard(){if(!xmOn())return '';const r=xmRec();
+  if(!r.g)return `<button class="g card xmcard lit" data-xm="open"><span class="xm-ic">${XMBOX}</span><span><b>Nerito te ha dejado un regalo</b><small>Solo hoy, 25 de diciembre. Toca para abrirlo</small></span>${ic('right')}</button>`;
+  if(!r.r&&!state.sample)return `<button class="g card xmcard" data-xm="reto"><img src="st/nav_comun_regalito_de_nerito.webp" alt="" width="56" height="56"><span><b>Lo que me ha traído Papá Noel</b><small>¿Te han regalado dinero? Guarda una parte y gana ${XM.reto} monedas</small></span>${ic('right')}</button>`;
+  return ''}
+/* se abre solo una vez por visita, cuando no hay otra ventana delante */
+let xmSeen=false,xmT=0;
+function xmAuto(){clearTimeout(xmT);if(xmSeen||!xmOn()||!state.onb||xmRec().g)return;
+  if(document.hidden||pinMode||document.body.classList.contains('sheet-on')||document.querySelector('.onb,.wa,.don-ov,.advwin,.open3')){xmT=setTimeout(xmAuto,1500);return}
+  xmGift()}
+function xmGift(){if(document.querySelector('.xmwin'))return;
+  if(!xmOn()){snack('El regalo de Navidad era solo para el 25 de diciembre');return}
+  if(xmRec().g){snack('Ya has abierto tu regalo de Navidad');return}
+  xmSeen=true;const x=STK.find(s=>s.id===XM.stk),im=new Image();im.src=x.img;
+  const el=document.createElement('div');el.className='xmwin';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Regalo de Navidad de Nerito');
+  el.innerHTML=`<div class="xm-snow" aria-hidden="true">${[...Array(22)].map((_,i)=>`<i style="--x:${(i*37+5)%100}%;--s:${4+i*5%7}px;--t:${7+i*3%6}s;--d:-${i*1.7%11}s"></i>`).join('')}</div>
+  <div class="xm-in"><h2>¡Feliz Navidad${meName()?', '+esc(meName()):''}!</h2><p>Te he dejado algo debajo del árbol.</p><button class="xm-gift" data-xmo aria-label="Abrir el regalo">${XMBOX}</button><p class="xm-tap">Toca el regalo para abrirlo</p><button class="xm-later" data-xmx>Luego</button></div>`;
+  document.body.append(el);el.tabIndex=-1;el.focus({preventScroll:true});
+  const bye=()=>{el.classList.add('out');setTimeout(()=>el.remove(),240)};
+  el.addEventListener('keydown',e=>{if(e.key==='Escape')bye()});
+  el.addEventListener('click',e=>{
+    if(e.target.closest('[data-xmx]')){bye();return}
+    if(e.target.closest('[data-xmr]')){bye();setTimeout(xmReto,260);return}
+    const b=e.target.closest('[data-xmo]');if(!b||b.disabled)return;b.disabled=true;
+    const r=xmRec();if(r.g||!xmOn()){bye();render();return}
+    r.g=today();state.coins+=XM.coins;const n=state.stk[x.id]=(state.stk[x.id]||0)+1;checkAll();save();hap('heavy');
+    const show=()=>{hap('success');render();el.classList.add('open');
+      el.querySelector('.xm-in').innerHTML=`<div class="xm-prize"><div class="xm-rays"></div>${stkSvg(x,1,230)}</div><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><h2>¡${esc(x.n)}!</h2>
+      <p>${n>1?`Ya la tenías, así que ahora tienes ${n}. Las repetidas se cambian por tiradas en el álbum.`:'Una pegatina nueva para tu álbum de Navidad.'}</p><p class="xm-coins">${ic('coin')}<b>+${XM.coins} monedas</b></p>
+      ${state.sample||r.r?'<button class="xm-btn" data-xmx>¡Gracias, Nerito!</button>':'<button class="xm-btn" data-xmr>Me han regalado dinero</button><button class="xm-later" data-xmx>¡Gracias, Nerito!</button>'}
+      ${state.sample?'':'<p class="xm-tom">Y mañana, tu año con Nerito. Te espero.</p>'}`;el.focus({preventScroll:true})};
+    if(xmRM())show();else{b.classList.add('go');setTimeout(show,900)}})}
+function xmReto(){if(!xmOn()){snack('Este reto era solo para el 25 de diciembre');return}
+  if(xmRec().r){snack('Ya has hecho el reto de Navidad');return}
+  const G=state.goals.filter(g=>g.s<g.t);let pc=25;
+  open(`<form id="xmf"><div class="ctaxp"><img src="st/nav_comun_regalito_de_nerito.webp" alt="" width="104" height="104"><h3>Lo que me ha traído Papá Noel</h3><p>Apunta el dinero que te han regalado, guarda una parte en una hucha y gana <b>${XM.reto} monedas</b>.</p></div>
+  <label class="flbl" for="xm-a">¿Cuánto te han regalado?</label><div class="amt"><input id="xm-a" inputmode="decimal" autocomplete="off" placeholder="0,00"><span>€</span></div>
+  ${acChips(acDef())}
+  <span class="flbl" id="xm-pl">¿Cuánto guardas?</span><div class="quick xm-pc" role="group" aria-labelledby="xm-pl">${[10,25,50,100].map(v=>`<button type="button" data-xmp="${v}" aria-pressed="${v===pc}" class="${v===pc?'on':''}">${v===100?'Todo':v+' %'}</button>`).join('')}</div>
+  ${G.length?`<label class="flbl" for="xm-g">¿En qué hucha?</label><select class="field" id="xm-g">${G.map(g=>`<option value="${esc(g.id)}">${esc(g.n)} · faltan ${f0(g.t-g.s)}</option>`).join('')}</select>`
+  :`<label class="flbl" for="xm-n">Aún no tienes huchas abiertas. ¿Para qué quieres ahorrar?</label><input class="field" id="xm-n" maxlength="40" placeholder="Por ejemplo, Viaje a Lisboa"><input class="field" id="xm-t" inputmode="decimal" placeholder="Objetivo en €" aria-label="Objetivo de la hucha en euros">`}
+  <p class="note" id="err" role="alert" style="color:var(--red);min-height:1.4em;margin:0"></p>
+  <button class="btn" type="submit" id="xm-go">Guardar mi parte</button><button class="btn ghost" type="button" data-act="close">Ahora no</button></form>`);
+  const fm=$('#xmf'),part=()=>r2(numIn($('#xm-a').value||'0')*pc/100),upd=()=>{const p=part();$('#xm-go').textContent=p>0?`Guardar ${f(p)} en la hucha`:'Guardar mi parte'};
+  $('#xm-a').addEventListener('input',upd);
+  fm.addEventListener('click',e=>{const b=e.target.closest('[data-xmp]');if(!b)return;pc=+b.dataset.xmp;fm.querySelectorAll('[data-xmp]').forEach(z=>{z.classList.toggle('on',z===b);z.setAttribute('aria-pressed',z===b)});hap();upd()});
+  fm.addEventListener('submit',e=>{e.preventDefault();const er=t=>{$('#err').textContent=t},a=numIn($('#xm-a').value),p=part(),r=xmRec();
+    if(r.r)return;if(!xmOn()){er('Este reto era solo para el 25 de diciembre.');return}
+    if(!(a>0)||!(p>0)){er('Escribe cuánto te han regalado.');return}
+    let g;if(G.length)g=state.goals.find(z=>z.id===$('#xm-g').value);
+    else{const n=$('#xm-n').value.trim(),t=numIn($('#xm-t').value);if(!n||!(t>0)){er('Ponle nombre a la hucha y un objetivo mayor que cero.');return}g={id:nid(),n,t,s:0};state.goals.push(g)}
+    if(!g)return;const k=today(),was=g.s>=g.t;r.r=k;
+    const ac=new FormData(fm).get('ac')||acDef();state.lastAc=ac;
+    state.tx.push({id:nid(),ts:Date.now(),t:'in',a,c:'regalo',n:'Regalo de Papá Noel',d:k,ac});g.s=r2(g.s+p);state.contrib.push({g:g.id,a:p,d:k});
+    logToday();state.xpDay[k]=(state.xpDay[k]||0)+1;if(state.xpDay[k]<=10)grant(10,'Ingreso anotado');grant(15,'Aportación a '+g.n);state.coins+=XM.reto;
+    toast(`${ic('coin','flame')}<span>¡Reto de Navidad! +${XM.reto} monedas</span>`,'lv');
+    if(!was&&g.s>=g.t){state.coins+=50;toast(`${ic('trophy','flame')}<span>¡Hucha completada! +50 monedas</span>`,'lv')}
+    petReact={t:'in',a,at:Date.now()};checkAll();if(!state.sample)betCheck();save();close();tab='home';render();scrollTo(0,0);hap('success');snack(`${f(p)} guardados en «${esc(g.n)}»`)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xm]');if(!b)return;hap();if(b.dataset.xm==='open')xmGift();else xmReto()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!xmOn())return;if(tab==='home'&&!document.body.classList.contains('sheet-on'))render();xmT=setTimeout(xmAuto,900)});
 
 const TABS=[['home','Inicio','home'],['list','Movimientos','list'],['add','Añadir','plus'],['goals','Planes','target'],['game','Premios','trophy']];
 function render(){finNorm(state);syncCats();if(budClean())save();
@@ -2772,6 +2843,8 @@ function devAct(k){const t=today(),msg={c100:'+100 monedas',c1000:'+1000 monedas
   else if(k==='adv25'){state.advSim=25;msg.adv25='Adviento cerrado (25 de diciembre)'}
   else if(k==='advreal'){state.advSim=0;msg.advreal='Adviento con la fecha real'}
   else if(k==='advrst'){if(state.adv)delete state.adv[advY()];msg.advrst='Casillas de Adviento reiniciadas'}
+  else if(k==='xm'){state.xmSim=!state.xmSim;msg.xm=state.xmSim?'Simulando el 25 de diciembre: vuelve a Inicio':'Navidad con la fecha real'}
+  else if(k==='xmrst'){if(state.xm)delete state.xm[t.slice(0,4)];msg.xmrst='Regalo y reto de Navidad reiniciados'}
   else if(k==='navall'){for(const x of inCol('nav'))state.stk[x.id]=state.stk[x.id]||1;msg.navall='Álbum de Navidad completo'}
   else if(k==='unlock'){state.ach={};state.pins={};state.stk={};state.ch={};state.wrapSeen={};state.feat=''}
   else if(k==='s7'||k==='s30'){const n=k==='s7'?7:30;for(let j=1;j<=n;j++){const d=addD(t,-j);if(!state.act.includes(d))state.act.push(d)}state.act.sort()}
@@ -3019,7 +3092,7 @@ function dayCheck(){if(!state.onb||state.sample)return;let ch=false;const fz=app
   if(betCheck())ch=true;
   const r=monthClose();if(r)ch=true;if(ch){checkAll();save();render()}
   if(r&&r.show){if(pinMode)pendClose=r;else setTimeout(()=>{if(pinMode){pendClose=r;return}closeSheet(r)},fz?2600:400)}}
-function initExtras(){if(!state.onb){onbStep=0;showOnb();return}if(getLock())showLock('unlock');setTimeout(dayCheck,600)}
+function initExtras(){if(!state.onb){onbStep=0;showOnb();return}if(getLock())showLock('unlock');setTimeout(dayCheck,600);xmT=setTimeout(xmAuto,1600)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   if(hiddenAt&&getLock()&&!pinMode&&state.onb&&Date.now()-hiddenAt>60000)showLock('unlock');if(hiddenAt)dayCheck()});
 
@@ -3145,5 +3218,5 @@ sync();
 initExtras();
 /* al abrir desde una notificación */
 {const u=new URLSearchParams(location.search);if(u.has('add')||u.has('go')){try{history.replaceState(null,'',location.pathname)}catch(e){}
-  setTimeout(()=>{if(u.get('go')==='stats')openStats();else{const b=document.querySelector('[data-add="out"]');if(b)b.click()}},350)}}
+  setTimeout(()=>{if(u.get('go')==='stats')openStats();else if(u.get('go')==='xmas')xmAuto();else{const b=document.querySelector('[data-add="out"]');if(b)b.click()}},350)}}
 }

@@ -46,6 +46,11 @@ module.exports = async (req, res) => {
       const [title, body] = M.weekly(id, L.date);
       out.push(['weekly', { title, body, tag: 'weekly', url: '/?go=stats', kind: 'weekly' }]);
     }
+    // 4) 25 de diciembre, desde las 9:30: Nerito ha dejado un regalo en la app (solo por la mañana)
+    if ((P.daily || P.streak || P.weekly) && L.date.endsWith('-12-25') && L.min >= 570 && L.min < 870 && S.xmas !== L.date) {
+      const [title, body] = M.xmas();
+      out.push(['xmas', { title, body, tag: 'xmas', url: '/?go=xmas', kind: 'xmas' }]);
+    }
     if (!out.length) continue;
     let dead = false;
     for (const [k, payload] of out) {

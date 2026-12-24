@@ -24,3 +24,4 @@ Pon tu icono de 1024×1024 como `icono.png` y ejecuta `python3 make_icons.py ico
 - Usan la base de datos Upstash Redis «hucha-recordatorios», conectada en Vercel → Storage con el prefijo `KV` (`KV_REST_API_URL` y `KV_REST_API_TOKEN`).
 - Las claves VAPID se generan solas la primera vez y se guardan en Redis (`push:vapid`).
 - Los textos de Nerito están en `lib/msgs.js`.
+- El 25 de diciembre sale además un aviso de Navidad entre las 9:30 y las 14:00 (hora de cada persona), una sola vez, a quien tenga algún recordatorio activado.
