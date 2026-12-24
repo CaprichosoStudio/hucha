@@ -1060,3 +1060,65 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .budd-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.budd-h .ci{width:48px;height:48px}.budd-h h3{margin:0!important}.budd-h .note{margin:2px 0 0}
 .budd{border:0;padding:0}.budd>span{flex:1;min-width:0}.budd .hd b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.budd .hd b small{font-size:15px;font-weight:600}.budd .pct{font-size:17px}.budd .bar{height:11px;margin:8px 0 6px}
 .budd-l{padding:4px 12px;margin-bottom:12px}
+
+/* ---------- Navidad (25 de diciembre) ---------- */
+.g.card.xmcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;background:linear-gradient(135deg,#a50f2a,#d42a45 60%,#b3122e)}
+.xmcard>span:nth-child(2){flex:1;min-width:0}.xmcard b{display:block;font-size:17px}.xmcard small{display:block;font-size:14px;margin-top:2px}
+.xmcard img,.xm-ic{width:56px;height:56px;flex:none;object-fit:contain}.xm-ic svg{width:100%;height:100%}
+.xmcard.lit .xm-ic{animation:xmwig 2.4s ease-in-out infinite}
+@keyframes xmwig{0%,60%,100%{transform:none}66%,78%{transform:rotate(-7deg)}72%,84%{transform:rotate(7deg)}}
+.xmwin{position:fixed;inset:0;z-index:68;overflow:auto;display:grid;place-items:center;text-align:center;color:#fff;background:radial-gradient(circle at 50% 42%,#cf2440,#8c0d25 55%,#3a0611);animation:fadein .25s;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom))}
+.xmwin:focus{outline:none}
+.xmwin.out{opacity:0;transition:opacity .22s}
+.xm-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:360px;width:100%}
+.xmwin h2{font:900 34px/1.1 "Nunito",-apple-system,system-ui,sans-serif;margin:0;text-wrap:balance}
+.xmwin p{margin:0;font-size:17px;line-height:1.4;text-wrap:balance}
+.xm-gift{width:230px;height:230px;margin:14px 0 4px;background:none;color:inherit;animation:xmwig 2.4s ease-in-out infinite}
+.xm-box{overflow:visible}.xm-gift .xm-box{width:100%;height:100%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.xm-gift.go{animation:xmshake .55s linear}
+.xm-gift.go .xm-lid{animation:xmlid .4s .5s cubic-bezier(.3,0,.8,.5) forwards}
+@keyframes xmshake{0%,100%{transform:none}20%,60%{transform:rotate(-9deg) scale(1.05)}40%,80%{transform:rotate(9deg) scale(1.05)}}
+@keyframes xmlid{to{transform:translate(50px,-190px) rotate(38deg);opacity:0}}
+.xmwin .xm-tap{font-weight:700}
+.xm-btn{width:100%;min-height:52px;margin-top:10px;border-radius:99px;background:#fff;color:#8c0d25;font-weight:800;font-size:17px}
+.xm-later{min-height:44px;padding:0 20px;background:none;color:#fff;font-weight:600;font-size:16px}
+.xm-prize{position:relative;width:230px;height:230px;animation:xmpop .6s cubic-bezier(.2,1.5,.4,1) both}.xm-prize .pin{position:relative}
+.xm-rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:xmrot 26s linear infinite;pointer-events:none}
+.xm-in>:not(.xm-prize){position:relative}
+@keyframes xmpop{from{transform:scale(.2) rotate(-14deg)}to{transform:none}}
+@keyframes xmrot{to{transform:rotate(1turn)}}
+.xmwin .xm-coins{display:flex;align-items:center;gap:6px;color:#ffd60a;font-size:20px}
+.xmwin .xm-tom{font-size:15px;margin-top:2px}
+.xm-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.xm-snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.65;animation:xmsnow var(--t) linear var(--d) infinite}
+@keyframes xmsnow{to{transform:translate(24px,105vh)}}
+.xm-pc{justify-content:center}.xm-pc .on{background:var(--blue);color:#fff}
+@media (prefers-reduced-motion:reduce){.xmwin *,.xmcard *{animation:none!important}}
+html.a-rm .xm-snow{display:none}
+/* regalo en 3D: usa la pantalla de las cápsulas (.open3) */
+.xm3-head{position:absolute;z-index:1;top:calc(44px + env(safe-area-inset-top));left:24px;right:24px;text-align:center;pointer-events:none;transition:opacity .25s}
+.xm3-head h2{font:900 34px/1.1 "Nunito",-apple-system,system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}.xm3-head p{margin:0;font-size:17px}
+.xm3-later{position:absolute;z-index:1;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 24px;background:none;color:#fff;font-weight:600;font-size:16px}
+.open3.opened .xm3-head,.open3.opened .xm3-later{opacity:0;visibility:hidden}
+.open3 .o3res .xm3-coins{display:flex;align-items:center;justify-content:center;gap:6px;color:#ffd60a;font-size:20px}
+.open3 .o3res .xm3-tom{margin:12px 0 0;font-size:15px}
+.xm3-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.xm3-list li{display:grid;grid-template-columns:36px auto;gap:12px;align-items:center;font-size:15px;line-height:1.25}.xm3-list b{display:block;font-size:17px}
+.xm3-list i{width:36px;height:36px;display:grid;place-items:center;color:#ffd60a}.xm3-list i svg{width:100%;height:100%;overflow:visible}
+.xm3-list .xm3-th{border-radius:11px;background:radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#0f6b3c 50%,#c81e36 50%);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.xmwin .xm-prize{height:170px}.xm-prize>svg{width:200px;height:170px;overflow:visible}
+
+/* ---------- tema Navidad (regalo del 25 de diciembre) ---------- */
+[data-skin=navidad]{--glass:rgba(6,34,21,.68);--glass2:rgba(20,54,38,.9);--edge:rgba(255,224,150,.2);--hi:rgba(255,255,255,.10);--ink:#f6f7f0;--mute:#adc2b4;--ringc:#ffd27a;--streak:#ffd27a;--green:#6fe0a0;--red:#ff9a8c}
+[data-skin=navidad] body::before{opacity:.95}
+[data-skin=navidad] body::after{content:"";position:fixed;inset:-180px 0 0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,#fff 1.6px,transparent 2.2px),radial-gradient(circle,#fff 1.1px,transparent 1.6px),radial-gradient(circle,#fff 2.4px,transparent 3.2px);background-size:90px 90px,60px 60px,180px 180px;background-position:10px 20px,35px 5px,120px 70px;opacity:.55;animation:navsnow 14s linear infinite}
+@keyframes navsnow{to{transform:translateY(180px)}}
+[data-skin=navidad] .app{position:relative;padding-top:calc(38px + env(safe-area-inset-top))}
+[data-skin=navidad] .app::before,[data-skin=navidad] .app::after{content:"";position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:30px;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='30'><path d='M0 4Q20 18 40 10T80 8T120 10T160 4' fill='none' stroke='%234f8a6b' stroke-width='2.5'/><rect x='17' y='10' width='6' height='5' rx='1' fill='%234f8a6b'/><ellipse cx='20' cy='21' rx='5' ry='7' fill='%23ff5a5a'/><rect x='97' y='10' width='6' height='5' rx='1' fill='%234f8a6b'/><ellipse cx='100' cy='21' rx='5' ry='7' fill='%2356d98a'/></svg>") repeat-x 50% 0;animation:navluz 2.4s ease-in-out infinite}
+[data-skin=navidad] .app::after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='30'><rect x='57' y='10' width='6' height='5' rx='1' fill='%234f8a6b'/><ellipse cx='60' cy='21' rx='5' ry='7' fill='%23ffd24a'/><rect x='137' y='10' width='6' height='5' rx='1' fill='%234f8a6b'/><ellipse cx='140' cy='21' rx='5' ry='7' fill='%236fc3ff'/></svg>");animation-delay:-1.2s}
+@keyframes navluz{0%,100%{filter:brightness(1.15)}50%{filter:brightness(.6)}}
+[data-skin=navidad] .top h1,[data-skin=navidad] .big{font-family:"Nunito",system-ui,sans-serif;font-weight:900;color:#ffe3a3}
+[data-skin=navidad] .btn:not(.ghost):not(.danger):not(.qi),[data-skin=navidad] .tabs .add .plus{background:linear-gradient(145deg,#e0243a,#a80f26)!important;color:#fff!important}
+[data-skin=navidad] .btn.qi{background:linear-gradient(145deg,#1b8449,#0d5c33)!important}
+[data-skin=navidad] .btn.ghost{background:rgba(255,255,255,.10)!important;color:#ffd9a0!important}
+@media (prefers-reduced-motion:reduce){[data-skin=navidad] body::after,[data-skin=navidad] .app::before,[data-skin=navidad] .app::after{animation:none}}

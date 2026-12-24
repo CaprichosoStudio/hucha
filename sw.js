@@ -1,7 +1,7 @@
 // Hucha: funciona sin conexión. Cambia VERSION en cada despliegue para refrescar la caché.
-const VERSION='hucha-v38';
-importScripts('/nmsg.js?v=38'); // textos personalizados de los avisos
-const CORE=['/','/index.html','/app.css?v=38','/app.js?v=38','/nmsg.js?v=38','/privacidad.html','/manifest.webmanifest','/nerito.webp','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
+const VERSION='hucha-v39';
+importScripts('/nmsg.js?v=39'); // textos personalizados de los avisos
+const CORE=['/','/index.html','/app.css?v=39','/app.js?v=39','/nmsg.js?v=39','/privacidad.html','/manifest.webmanifest','/nerito.webp','/icons/apple-touch-icon.png','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==NMSG.CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
