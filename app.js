@@ -188,7 +188,12 @@ algodon:{n:'Algodón de azúcar',x:1,bg:['#fdf2ff','#1c1024'],a:'#c86bfa',a2:'#7
 atardecer:{n:'Atardecer',x:1,bg:['#fff4ec','#1a0d14'],a:'#ff6a3d',a2:'#ffb347',w:['#ffb38a','#ff7eb3','#ffd27a'],d:['#8a3a1a','#7a1f4c','#7a5a12']},
 galaxia:{n:'Galaxia',x:1,dk:1,bg:['#070818','#070818'],a:'#8b7bff',a2:'#4fd8ff',w:['#3a2a9a','#0f4a8a','#6a1f8a'],d:['#3a2a9a','#0f4a8a','#6a1f8a']},
 arcade:{n:'Arcade neón',x:1,dk:1,bg:['#120a1f','#120a1f'],a:'#ff2bd6',a2:'#00f0ff',w:['#5a0a7a','#05506a','#7a0a4a'],d:['#5a0a7a','#05506a','#7a0a4a']},
+/* regalo del 25 de diciembre: no se vende, solo lo ve quien lo tiene */
+navidad:{n:'Navidad',x:1,gift:1,dk:1,bg:['#0b3a25','#0b3a25'],a:'#f2505e',a2:'#ffd27a',w:['#1c8a50','#0f6b4a','#8a1a2c'],d:['#1c8a50','#0f6b4a','#8a1a2c']},
 };
+/* gorro de Papá Noel de Nerito, en las coordenadas de su dibujo */
+const HAT=`<g class="hat" stroke="#360a01" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"><path d="M365 250C390 90 490-62 640-70c125-6 205 80 214 200-34-48-72-62-104-44 26 48 38 100 40 164z" fill="#e0243a"/><path d="M750 86c-26-34-60-54-100-58" fill="none" stroke-width="11"/><rect x="330" y="196" width="490" height="112" rx="56" fill="#fff"/><circle cx="858" cy="146" r="54" fill="#fff"/></g>`;
+const hatOn=()=>!!(state&&state.hat&&owns('gorro'));
 function applyTheme(){
   const th=state.theme||{};let ak=th.acc;try{if(themeLocked(ak)&&shopTryPrev===null)ak='rosa'}catch(e){}
   const t=THEMES[ak]||THEMES.azul,r=document.documentElement.style;
@@ -383,11 +388,20 @@ function fxMat(tex,mode,kk=1){return new THREE.ShaderMaterial({uniforms:{kk:{val
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform sampler2D map;uniform float t;uniform float rot;uniform float mode;uniform float kk;varying vec2 vUv;vec3 hsv(float h){vec3 k=abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.;return clamp(k,0.,1.);}void main(){float a=texture2D(map,vUv).a;if(a<.05)discard;float d=vUv.x*.8+vUv.y*.6;float p=fract(t*.3+rot*.12)*2.8-.6;float band=smoothstep(.1,0.,abs(d-p));vec3 col=vec3(1.)*band*.8;if(mode>1.5){col+=hsv(fract(d*1.4+t*.1+rot*.3))*(mode>2.5?.3:.42);}if(mode>2.5){vec2 gc=floor(vUv*150.);float h=fract(sin(dot(gc,vec2(12.9898,78.233)))*43758.5453);float tw=pow(max(0.,sin(t*2.6+h*50.+rot*5.)),10.);col+=vec3(1.,.93,.72)*step(.86,h)*tw*1.3;}else{col+=vec3(.07)+vec3(1.)*smoothstep(.5,0.,length(vUv-vec2(.3,.75)))*.12;}gl_FragColor=vec4(col*a*kk,1.);}'})}
 function dotTex(){if(R3.dt)return R3.dt;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return R3.dt=new THREE.CanvasTexture(c)}
-function openFull(x,col,isNew,B){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac8fa','#30d158','#ff9f0a','#ffd60a'][Math.floor(Math.random()*5)];
-  const ov=document.createElement('div');ov.className='open3 o3-'+x.col+(B&&B.i?' o3-nx':'');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Abre tu cápsula');ov.tabIndex=0;
-  ov.innerHTML=`<div class="o3c"></div><div class="o3hint"><b>Toca la pantalla para abrirla</b><span class="dots"><i></i><i></i><i></i></span></div>
-  <div class="o3res"><h3>${x.n}</h3><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><p>${isNew?'¡Nueva para tu álbum!':`Repetida · ahora tienes ×${B?B.L[B.i].cnt:state.stk[x.id]}`}</p>
-  <div class="o3b">${!B?`<button data-o3="again">${dailyOk()||state.free?'Otra gratis':`Otra · ${COST}`}</button><button data-o3="album">Ver álbum</button><button data-o3="close">Cerrar</button>`
+/* caja de regalo 3D: se usa en lugar de la cápsula y se abre igual (tapa arriba, caja abajo) */
+function giftMesh(top,bot,mBox,mRib){const T=THREE,rb=(w,h,d,r)=>{const b=r*.5,x=w/2-b,y=h/2-b,q=Math.max(.01,r-b),S=new T.Shape();S.moveTo(-x+q,-y);S.lineTo(x-q,-y);S.quadraticCurveTo(x,-y,x,-y+q);S.lineTo(x,y-q);S.quadraticCurveTo(x,y,x-q,y);S.lineTo(-x+q,y);S.quadraticCurveTo(-x,y,-x,y-q);S.lineTo(-x,-y+q);S.quadraticCurveTo(-x,-y,-x+q,-y);
+    const g=new T.ExtrudeGeometry(S,{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:5,curveSegments:8});g.translate(0,0,-(d-2*b)/2);return g};
+  const add=(G,g,m,y)=>{const o=new T.Mesh(g,m);o.position.y=y;G.add(o);return o};
+  add(bot,rb(2,1.5,2,.16),mBox,-.6);add(bot,rb(.42,1.52,2.05,.05),mRib,-.6);add(bot,rb(2.05,1.52,.42,.05),mRib,-.6);
+  add(top,rb(2.24,.5,2.24,.16),mBox,.32);add(top,rb(.44,.53,2.29,.05),mRib,.32);add(top,rb(2.29,.53,.44,.05),mRib,.32);
+  for(const k of[-1,1]){const l=add(top,new T.TorusGeometry(.36,.13,16,40),mRib,.9);l.position.x=k*.42;l.rotation.z=k*.45;l.scale.set(1.25,.8,1.5);
+    const t=add(top,rb(.24,.62,.09,.04),mRib,.68);t.position.set(k*.34,.66,.3);t.rotation.set(-.9,0,k*.6)}
+  add(top,new T.SphereGeometry(.23,24,18),mRib,.74)}
+function openFull(x,col,isNew,B,N){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac8fa','#30d158','#ff9f0a','#ffd60a'][Math.floor(Math.random()*5)];
+  const ov=document.createElement('div');ov.className='open3 o3-'+x.col+(B&&B.i?' o3-nx':'');ov.setAttribute('role','dialog');ov.setAttribute('aria-label',N?'Regalo de Navidad de Nerito':'Abre tu cápsula');ov.tabIndex=0;
+  ov.innerHTML=`<div class="o3c"></div>${N?N.head:''}<div class="o3hint"><b>Toca la pantalla para abrirl${N?'o':'a'}</b><span class="dots"><i></i><i></i><i></i></span></div>
+  <div class="o3res">${N?N.res:`<h3>${x.n}</h3><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><p>${isNew?'¡Nueva para tu álbum!':`Repetida · ahora tienes ×${B?B.L[B.i].cnt:state.stk[x.id]}`}</p>`}
+  <div class="o3b">${N?N.btns:!B?`<button data-o3="again">${dailyOk()||state.free?'Otra gratis':`Otra · ${COST}`}</button><button data-o3="album">Ver álbum</button><button data-o3="close">Cerrar</button>`
   :''}</div>${B?`<p class="o3tap">${B.i<B.n-1?'Toca para abrir la siguiente':'Toca para ver las '+B.n}</p>`:''}</div>${B?`<div class="o3cnt">${B.i+1} de ${B.n}</div>`:''}`;
   document.body.append(ov);ov.focus();
   if(!R3.r){R3.r=new T.WebGLRenderer({antialias:true,alpha:true});R3.r.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.r.outputEncoding=T.sRGBEncoding}
@@ -396,14 +410,15 @@ function openFull(x,col,isNew,B){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac
   const fit=()=>{const W=innerWidth,H=innerHeight;r.setSize(W,H,false);cam.aspect=W/H;cam.position.z=W<H?Math.max(8,8*(H/W)*.62):8;cam.updateProjectionMatrix()};fit();addEventListener('resize',fit);
   sc.add(new T.HemisphereLight(0xffffff,0xb0b8c8,.9));const dl=new T.DirectionalLight(0xffffff,1.05);dl.position.set(2,4,5);sc.add(dl);
   const hemi=new T.SphereGeometry(1.25,56,28,0,Math.PI*2,0,Math.PI/2),mTop=new T.MeshStandardMaterial({color:col,roughness:.2,metalness:.05,transparent:true,emissive:new T.Color(col),emissiveIntensity:0}),mBot=new T.MeshStandardMaterial({color:0xffffff,roughness:.25,transparent:true});
-  const top=new T.Group(),bot=new T.Group(),tm=new T.Mesh(hemi,mTop),bm=new T.Mesh(hemi,mBot);bm.rotation.x=Math.PI;top.add(tm);bot.add(bm);
-  const band=new T.Mesh(new T.TorusGeometry(1.25,.07,12,64),mBot);band.rotation.x=Math.PI/2;bot.add(band);
+  const top=new T.Group(),bot=new T.Group();if(N){mTop.color.convertSRGBToLinear();mTop.emissive.convertSRGBToLinear();mBot.color.set('#ffbf1f').convertSRGBToLinear();giftMesh(top,bot,mTop,mBot);top.scale.setScalar(.8);bot.scale.setScalar(.8)}else{const tm=new T.Mesh(hemi,mTop),bm=new T.Mesh(hemi,mBot);bm.rotation.x=Math.PI;top.add(tm);bot.add(bm);
+  const band=new T.Mesh(new T.TorusGeometry(1.25,.07,12,64),mBot);band.rotation.x=Math.PI/2;bot.add(band)}
   const cap=new T.Group();cap.add(top,bot);cap.rotation.x=.3;cap.scale.setScalar(.001);sc.add(cap);
+  const stk=new T.Group();let fxm=null;const dust=[];if(N)N.prize(stk);else{
   const scv=drawStk(x,512),tex=new T.CanvasTexture(scv);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
   const shc=document.createElement('canvas');shc.width=shc.height=512;{const g=shc.getContext('2d');g.filter='blur(18px)';g.drawImage(scv,24,24,464,464);g.filter='none';g.globalCompositeOperation='source-in';g.fillStyle='#141a2d';g.fillRect(0,0,512,512)}
   const shTex=new T.CanvasTexture(shc);
-  const stk=new T.Group(),pg=new T.PlaneGeometry(2.5,2.5);stk.add(new T.Mesh(pg,new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.05,roughness:.35,side:T.FrontSide})));
-  const bk=new T.Mesh(pg,new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.05,color:0xdde3ea,roughness:.6,side:T.BackSide}));bk.position.z=-.04;stk.add(bk);const shm=new T.Mesh(pg,new T.MeshBasicMaterial({map:shTex,transparent:true,opacity:.2,depthWrite:false,side:T.FrontSide}));shm.position.set(.05,-.12,-.08);shm.scale.setScalar(1.06);shm.renderOrder=-1;stk.add(shm);let fxm=null,dust=[];if(x.r!=='c'){fxm=fxMat(tex,{r:1,e:2,l:3}[x.r],x.img?.55:1);const om=new T.Mesh(pg,fxm);om.position.z=.012;stk.add(om)}
+  const pg=new T.PlaneGeometry(2.5,2.5);stk.add(new T.Mesh(pg,new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.05,roughness:.35,side:T.FrontSide})));
+  const bk=new T.Mesh(pg,new T.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.05,color:0xdde3ea,roughness:.6,side:T.BackSide}));bk.position.z=-.04;stk.add(bk);const shm=new T.Mesh(pg,new T.MeshBasicMaterial({map:shTex,transparent:true,opacity:.2,depthWrite:false,side:T.FrontSide}));shm.position.set(.05,-.12,-.08);shm.scale.setScalar(1.06);shm.renderOrder=-1;stk.add(shm);if(x.r!=='c'){fxm=fxMat(tex,{r:1,e:2,l:3}[x.r],x.img?.55:1);const om=new T.Mesh(pg,fxm);om.position.z=.012;stk.add(om)}}
   if(x.r==='l')['#ffe680','#ffffff','#ffb8e6'].forEach((c,gi)=>{const n=40,pos=new Float32Array(n*3),seed=[];for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,rr=1+Math.random()*1.4;seed.push([a,rr,Math.random()*4-2,.2+Math.random()*.5]);pos.set([Math.cos(a)*rr,seed[k][2],Math.sin(a)*rr*.5],k*3)}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));const pm=new T.PointsMaterial({size:.16,map:dotTex(),color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0});const pts=new T.Points(geo,pm);pts.position.y=.5;sc.add(pts);dust.push({pts,seed,pos,gi})});stk.scale.setScalar(.001);stk.position.y=.5;sc.add(stk);
   const sg=starGeo(),scol=['#ffd60a','#ffffff','#fff3a6',col,'#ff8fb5','#5ac8fa'],stars=[],twk=[];
   for(let k=0;k<70;k++){const m=new T.Mesh(sg,new T.MeshBasicMaterial({color:scol[k%scol.length],transparent:true,side:T.DoubleSide}));const a=Math.random()*Math.PI*2,e=Math.random()*Math.PI-Math.PI/2,sp=3+Math.random()*5;
@@ -412,15 +427,15 @@ function openFull(x,col,isNew,B){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac
   let taps=0,opened=0,shakeT=-9,shakeA=0,dragV=0,dx=null,closed=false;const st=performance.now();let last=st;const dots=[...ov.querySelectorAll('.dots i')];
   const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
   const tap=()=>{if(opened||closed)return;const now=(performance.now()-st)/1000;if(now<.5)return;taps++;dots.forEach((d,j)=>d.classList.toggle('on',j<taps));
-    if(taps<3){shakeT=now;shakeA=.18*taps;mTop.emissiveIntensity=.18*taps;buzz(taps===1?25:45)}else{opened=now;buzz([30,40,80]);ov.classList.add('opened')}};
-  let tx0=null;ov.addEventListener('pointerdown',e=>{if(!B&&e.target.closest('.o3res'))return;if(opened){dx=e.clientX;tx0=e.clientX;return}tap()});
+    if(taps<3){shakeT=now;shakeA=.18*taps;mTop.emissiveIntensity=.18*taps;buzz(taps===1?25:45)}else{opened=now;buzz([30,40,80]);ov.classList.add('opened');if(N)N.open()}};
+  let tx0=null;ov.addEventListener('pointerdown',e=>{if(!B&&e.target.closest('.o3res,.xm3-later'))return;if(opened){dx=e.clientX;tx0=e.clientX;return}tap()});
   const nextB=()=>{if(closed)return;done();B.i<B.n-1?open10(B.L,B.i+1):s10Sheet(B.L)};
   ov.addEventListener('pointermove',e=>{if(dx!==null){dragV+=(e.clientX-dx)*.01;dx=e.clientX}});
   ov.addEventListener('pointerup',e=>{dx=null;if(B&&opened&&tx0!==null&&Math.abs(e.clientX-tx0)<12&&(performance.now()-st)/1000-opened>1)nextB();tx0=null});
   const done=()=>{if(closed)return;closed=true;removeEventListener('resize',fit);ov.remove()};
-  ov.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!opened)tap();else if(B&&(performance.now()-st)/1000-opened>1)nextB()}else if(e.key==='Escape'&&opened){done();if(B)s10Sheet(B.L)}});
+  ov.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!opened)tap();else if(B&&(performance.now()-st)/1000-opened>1)nextB()}else if(e.key==='Escape'&&(opened||N)){done();if(B)s10Sheet(B.L)}});
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-o3]');if(!b)return;const k=b.dataset.o3;done();
-    if(k==='again')setTimeout(spin,200);else if(k==='next')open10(B.L,B.i+1);else if(k==='sum')s10Sheet(B.L);else if(k==='album'){tab='game';sub='stk';render();openBook(pageOf(x),x.col)}});
+    if(k==='again')setTimeout(spin,200);else if(k==='next')open10(B.L,B.i+1);else if(k==='sum')s10Sheet(B.L);else if(k==='wear')xmWear();else if(k==='album'){tab='game';sub='stk';render();openBook(pageOf(x),x.col)}});
   const ease=k=>1-(1-k)**3,back_=k=>{const c1=1.70158,c3=c1+1;return 1+c3*(k-1)**3+c1*(k-1)**2};
   const loop=now=>{if(closed||!document.body.contains(r.domElement))return;const e=(now-st)/1000,dt=Math.min((now-last)/1000,.05);last=now;
     if(!opened){cap.scale.setScalar(Math.max(.001,back_(Math.min(e/.5,1))));cap.rotation.y+=dt*.8;cap.position.y=Math.sin(e*2)*.08;
@@ -432,7 +447,7 @@ function openFull(x,col,isNew,B){const T=THREE;if(x.r==='c')col=['#ff8fb5','#5ac
       for(const m of stars){if(!m.visible)continue;m.userData.v.multiplyScalar(1-1.6*dt);m.userData.v.y-=1.5*dt;m.position.addScaledVector(m.userData.v,dt);m.rotation.z+=m.userData.w*dt;const l=1-oe/m.userData.life;m.material.opacity=Math.max(0,l);if(l<=0)m.visible=false}
       const s=Math.min(Math.max((oe-.1)/.8,0),1);stk.scale.setScalar(Math.max(.001,back_(s)));
       if(s<1)stk.rotation.y=(1-ease(s))*Math.PI*4;else{dragV*=.93;stk.rotation.y+=dragV*.12;if(Math.abs(dragV)<.01)stk.rotation.y+=(Math.sin(e*1.2)*.35-stk.rotation.y)*.03}
-      stk.position.y=.5+Math.sin(e*2)*.08;stk.rotation.x=Math.sin(e*1.6)*.07;
+      stk.position.y=(N?1.35:.5)+Math.sin(e*2)*.08;stk.rotation.x=Math.sin(e*1.6)*.07;
       if(fxm){fxm.uniforms.t.value=e;fxm.uniforms.rot.value=stk.rotation.y}
       for(const D of dust){D.pts.material.opacity=.45*Math.min(1,Math.max(0,(oe-.5)*2))*(.6+.4*Math.sin(e*5+D.gi*2));D.pts.material.size=.2+.14*(.5+.5*Math.sin(e*3+D.gi*2.1));D.seed.forEach((q,k)=>{q[0]+=dt*q[3];q[2]+=dt*.35;if(q[2]>2.2)q[2]=-2;D.pos[k*3]=Math.cos(q[0])*q[1];D.pos[k*3+1]=q[2];D.pos[k*3+2]=Math.sin(q[0])*q[1]*.5});D.pts.geometry.attributes.position.needsUpdate=true}
       if(oe>.7)twk.forEach(m=>{m.visible=true;const p=.5+.5*Math.sin(e*4+m.userData.ph);m.scale.setScalar(.06+.14*p);m.material.opacity=.4+.6*p;m.rotation.z+=dt})}
@@ -1521,7 +1536,7 @@ function make(host,mood){const id='n'+(++uid);
   <g class="fig">
     <g class="legL">${img('legL')}</g><g class="legR">${img('legR')}</g>
     <g class="armL">${img('armL')}</g><g class="armR">${img('armR')}</g>
-    <g class="bod">${img('body','class="withface"')}${img('blank','class="noface"')}<g class="face"></g></g>
+    <g class="bod">${img('body','class="withface"')}${img('blank','class="noface"')}<g class="face"></g>${hatOn()?HAT:''}</g>
     <g class="fx"></g>
   </g>
   <g class="exc">${img('excL','class="eL"')}${img('excR','class="eR"')}</g>
@@ -1715,7 +1730,8 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
   ${plusCard()}
   <div class="sgh">Apariencia</div>
   <section class="g card"><div class="h2" style="margin-bottom:8px"><b>Color de la app</b><span class="lbl">${THEMES[state.theme.acc]?THEMES[state.theme.acc].n:'Azul'}</span></div>
-    <div class="sw" role="radiogroup" aria-label="Color">${Object.entries(THEMES).map(([k,t])=>`<button data-acc="${k}" role="radio" aria-checked="${state.theme.acc===k}" aria-label="${t.n}${themeLocked(k)?' (en la tienda)':''}" class="${state.theme.acc===k?'on':''} ${themeLocked(k)?'lk':''}" style="background:linear-gradient(145deg,${t.a2},${t.a})">${state.theme.acc===k?'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`).join('')}</div>
+    <div class="sw" role="radiogroup" aria-label="Color">${Object.entries(THEMES).filter(([k,t])=>!t.gift||owns(k)).map(([k,t])=>`<button data-acc="${k}" role="radio" aria-checked="${state.theme.acc===k}" aria-label="${t.n}${themeLocked(k)?' (en la tienda)':''}" class="${state.theme.acc===k?'on':''} ${themeLocked(k)?'lk':''}" style="background:linear-gradient(145deg,${t.a2},${t.a})">${state.theme.acc===k?'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`).join('')}</div>
+    ${owns('gorro')?`<label class="tog" style="margin:14px 0"><input type="checkbox" data-hat ${state.hat?'checked':''}><span></span><div><b>Gorro de Papá Noel</b><br><small class="lbl">Nerito lo lleva puesto en Inicio</small></div></label>`:''}
     <button class="swsh" data-shop="open">Temas exclusivos en la tienda →</button>
     <div class="lbl" style="margin:12px 0 6px">Modo</div>
     <div class="seg">${[['auto','Automática'],['light','Clara'],['dark','Oscura']].map(([k,l])=>`<button data-mode="${k}" class="${(state.theme.mode||'auto')===k?'on':''}">${l}</button>`).join('')}</div></section>
@@ -2277,7 +2293,7 @@ function notifAsk(){notifAsked=true;const den=notifDenied();
 function notifAuto(){clearTimeout(notifAutoT);try{
   if(notifAsked)return;const n=notifS(),sp=notifSupport();if(n.on||n.optout||sp!=='ok')return;
   if(Notification.permission==='granted'){notifSave().then(()=>{n.on=1;save()}).catch(()=>{});return}
-  if(document.querySelector('[data-ob],.xmwin')||document.body.classList.contains('sheet-on')||document.hidden){notifAutoT=setTimeout(notifAuto,2000);return}
+  if(document.querySelector('[data-ob],.xmwin,.open3')||document.body.classList.contains('sheet-on')||document.hidden){notifAutoT=setTimeout(notifAuto,2000);return}
   notifAsk()}catch(_){}}
 const notifDemo=()=>`<div class="nfdemo-w"><p class="note" style="margin:0 0 8px">Así te escribiré${meName()?`, ${esc(meName())}`:''}:</p>${notifDemoList()}</div>`;
 function notifDemoList(){const me=meSnap(true),now=new Date(),C=(k,i)=>(self.NMSG&&NMSG.compose(k,i,me,now))||null;
@@ -2466,7 +2482,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if
    NAVIDAD (solo el 25 de diciembre): regalo sorpresa y reto «Lo que me ha traído Papá Noel»
    Fuera de ese día no se ve nada. El aviso de la mañana está en api/cron.js y nmsg.js.
    ===================================================================== */
-const XM={coins:100,stk:'n_star',reto:50};
+const XM={coins:100,reto:50};
 const xmOn=()=>!!(state.dev&&state.xmSim)||today().slice(5)==='12-25';
 function xmRec(){if(!state.xm||typeof state.xm!=='object')state.xm={};const y=today().slice(0,4);return state.xm[y]=state.xm[y]||{}}
 const xmRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-rm');
@@ -2477,14 +2493,39 @@ function xmCard(){if(!xmOn())return '';const r=xmRec();
   if(!r.r&&!state.sample)return `<button class="g card xmcard" data-xm="reto"><img src="st/nav_comun_regalito_de_nerito.webp" alt="" width="56" height="56"><span><b>Lo que me ha traído Papá Noel</b><small>¿Te han regalado dinero? Guarda una parte y gana ${XM.reto} monedas</small></span>${ic('right')}</button>`;
   return ''}
 /* se abre solo una vez por visita, cuando no hay otra ventana delante */
-let xmSeen=false,xmT=0;
+let xmSeen=false,xmT=0,xmBusy=false;
+const xmBlocked=()=>document.hidden||!!pinMode||document.body.classList.contains('sheet-on')||!!document.querySelector('.onb,.wa,.don-ov,.advwin,.open3,.xmwin');
 function xmAuto(){clearTimeout(xmT);if(xmSeen||!xmOn()||!state.onb||xmRec().g)return;
-  if(document.hidden||pinMode||document.body.classList.contains('sheet-on')||document.querySelector('.onb,.wa,.don-ov,.advwin,.open3')){xmT=setTimeout(xmAuto,1500);return}
-  xmGift()}
-function xmGift(){if(document.querySelector('.xmwin'))return;
+  if(xmBlocked()){xmT=setTimeout(xmAuto,1500);return}
+  xmGift(true)}
+/* da el premio una sola vez, al abrir */
+function xmClaim(){const r=xmRec();if(r.g||!xmOn())return false;r.g=today();state.coins+=XM.coins;const o=shopS().own;o.navidad=1;o.gorro=1;checkAll();save();render();return true}
+/* mismo 3D y misma forma de abrir que las bolas de la máquina: tres toques */
+function xmGift(auto){if(xmBusy||document.querySelector('.xmwin,.open3'))return;
   if(!xmOn()){snack('El regalo de Navidad era solo para el 25 de diciembre');return}
   if(xmRec().g){snack('Ya has abierto tu regalo de Navidad');return}
-  xmSeen=true;const x=STK.find(s=>s.id===XM.stk),im=new Image();im.src=x.img;
+  if(xmRM()){xmGift2d();return}
+  xmBusy=true;loadThree(()=>{xmBusy=false;
+    if(auto===true&&xmBlocked()){xmT=setTimeout(xmAuto,1500);return}
+    if(xmRec().g||!xmOn())return;if(!window.THREE||G3.failed){xmGift2d();return}
+    xmSeen=true;
+    try{openFull({n:'Regalo de Navidad',r:'l',col:'nav'},'#d3142f',true,null,{open:xmClaim,prize:hatMesh,res:xmPrize('h3'),
+      head:`<div class="xm3-head"><h2>¡Feliz Navidad${meName()?', '+esc(meName()):''}!</h2><p>Te he dejado algo debajo del árbol.</p></div><button class="xm3-later" data-o3="close">Luego</button>`,
+      btns:'<button data-o3="wear">Estrenarlo ahora</button><button data-o3="close">Más tarde</button>'})}
+    catch(e){console.error(e);const o=document.querySelector('.open3');if(o)o.remove();xmGift2d()}})}
+const HATSVG=`<svg viewBox="300 -100 630 430" aria-hidden="true">${HAT}</svg>`;
+const xmPrize=h=>`<${h}>Navidad para tu Nerito</${h}><ul class="xm3-list"><li><i class="xm3-th"></i><span><b>Tema Navidad</b>para toda la app</span></li><li><i>${HATSVG}</i><span><b>Gorro de Papá Noel</b>para Nerito</span></li><li><i>${ic('coin')}</i><span><b>${XM.coins} monedas</b>para lo que quieras</span></li></ul>`;
+function xmWear(){state.theme.acc='navidad';state.hat=1;save();tab='home';render();scrollTo(0,0);hap('success');snack('¡Listo! Se cambia en Ajustes')}
+/* gorro en 3D: cono doblado, borde y pompón */
+function hatMesh(G){const T=THREE,red=new T.MeshStandardMaterial({color:'#d3142f',roughness:.65,side:T.DoubleSide}),wh=new T.MeshStandardMaterial({color:'#ffffff',roughness:.9});red.color.convertSRGBToLinear();
+  const bend=(x,y)=>{const k=Math.max(0,(y+.95)/1.9);return[x+1.05*k**2.2,y-.75*k**4]},g=new T.ConeGeometry(.92,1.9,48,30,true),P=g.attributes.position;
+  for(let i=0;i<P.count;i++){const[x,y]=bend(P.getX(i),P.getY(i));P.setX(i,x);P.setY(i,y)}g.computeVertexNormals();
+  const H=new T.Group();H.add(new T.Mesh(g,red));
+  const br=new T.Mesh(new T.TorusGeometry(.9,.25,24,64),wh);br.rotation.x=Math.PI/2;br.position.y=-.92;H.add(br);
+  const[tx,ty]=bend(0,.95),pm=new T.Mesh(new T.SphereGeometry(.29,28,20),wh);pm.position.set(tx,ty,0);H.add(pm);H.position.x=-.25;H.rotation.x=.18;G.add(H)}
+/* sin 3D o con movimiento reducido */
+function xmGift2d(){if(document.querySelector('.xmwin'))return;
+  xmSeen=true;
   const el=document.createElement('div');el.className='xmwin';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Regalo de Navidad de Nerito');
   el.innerHTML=`<div class="xm-snow" aria-hidden="true">${[...Array(22)].map((_,i)=>`<i style="--x:${(i*37+5)%100}%;--s:${4+i*5%7}px;--t:${7+i*3%6}s;--d:-${i*1.7%11}s"></i>`).join('')}</div>
   <div class="xm-in"><h2>¡Feliz Navidad${meName()?', '+esc(meName()):''}!</h2><p>Te he dejado algo debajo del árbol.</p><button class="xm-gift" data-xmo aria-label="Abrir el regalo">${XMBOX}</button><p class="xm-tap">Toca el regalo para abrirlo</p><button class="xm-later" data-xmx>Luego</button></div>`;
@@ -2493,15 +2534,12 @@ function xmGift(){if(document.querySelector('.xmwin'))return;
   el.addEventListener('keydown',e=>{if(e.key==='Escape')bye()});
   el.addEventListener('click',e=>{
     if(e.target.closest('[data-xmx]')){bye();return}
-    if(e.target.closest('[data-xmr]')){bye();setTimeout(xmReto,260);return}
+    if(e.target.closest('[data-xmw]')){bye();xmWear();return}
     const b=e.target.closest('[data-xmo]');if(!b||b.disabled)return;b.disabled=true;
-    const r=xmRec();if(r.g||!xmOn()){bye();render();return}
-    r.g=today();state.coins+=XM.coins;const n=state.stk[x.id]=(state.stk[x.id]||0)+1;checkAll();save();hap('heavy');
-    const show=()=>{hap('success');render();el.classList.add('open');
-      el.querySelector('.xm-in').innerHTML=`<div class="xm-prize"><div class="xm-rays"></div>${stkSvg(x,1,230)}</div><span class="rare" style="background:${RARS[x.r].col}">${RARS[x.r].n}</span><h2>¡${esc(x.n)}!</h2>
-      <p>${n>1?`Ya la tenías, así que ahora tienes ${n}. Las repetidas se cambian por tiradas en el álbum.`:'Una pegatina nueva para tu álbum de Navidad.'}</p><p class="xm-coins">${ic('coin')}<b>+${XM.coins} monedas</b></p>
-      ${state.sample||r.r?'<button class="xm-btn" data-xmx>¡Gracias, Nerito!</button>':'<button class="xm-btn" data-xmr>Me han regalado dinero</button><button class="xm-later" data-xmx>¡Gracias, Nerito!</button>'}
-      ${state.sample?'':'<p class="xm-tom">Y mañana, tu año con Nerito. Te espero.</p>'}`;el.focus({preventScroll:true})};
+    if(!xmClaim()){bye();render();return}hap('heavy');
+    const show=()=>{hap('success');el.classList.add('open');
+      el.querySelector('.xm-in').innerHTML=`<div class="xm-prize">${HATSVG}</div>${xmPrize('h2')}<button class="xm-btn" data-xmw>Estrenarlo ahora</button><button class="xm-later" data-xmx>Más tarde</button>`;
+      el.focus({preventScroll:true})};
     if(xmRM())show();else{b.classList.add('go');setTimeout(show,900)}})}
 function xmReto(){if(!xmOn()){snack('Este reto era solo para el 25 de diciembre');return}
   if(xmRec().r){snack('Ya has hecho el reto de Navidad');return}
@@ -2529,6 +2567,7 @@ function xmReto(){if(!xmOn()){snack('Este reto era solo para el 25 de diciembre'
     toast(`${ic('coin','flame')}<span>¡Reto de Navidad! +${XM.reto} monedas</span>`,'lv');
     if(!was&&g.s>=g.t){state.coins+=50;toast(`${ic('trophy','flame')}<span>¡Hucha completada! +50 monedas</span>`,'lv')}
     petReact={t:'in',a,at:Date.now()};checkAll();if(!state.sample)betCheck();save();close();tab='home';render();scrollTo(0,0);hap('success');snack(`${f(p)} guardados en «${esc(g.n)}»`)})}
+document.addEventListener('change',e=>{if(!e.target.matches('[data-hat]'))return;state.hat=e.target.checked?1:0;save();hap()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-xm]');if(!b)return;hap();if(b.dataset.xm==='open')xmGift();else xmReto()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!xmOn())return;if(tab==='home'&&!document.body.classList.contains('sheet-on'))render();xmT=setTimeout(xmAuto,900)});
 
@@ -2844,7 +2883,7 @@ function devAct(k){const t=today(),msg={c100:'+100 monedas',c1000:'+1000 monedas
   else if(k==='advreal'){state.advSim=0;msg.advreal='Adviento con la fecha real'}
   else if(k==='advrst'){if(state.adv)delete state.adv[advY()];msg.advrst='Casillas de Adviento reiniciadas'}
   else if(k==='xm'){state.xmSim=!state.xmSim;msg.xm=state.xmSim?'Simulando el 25 de diciembre: vuelve a Inicio':'Navidad con la fecha real'}
-  else if(k==='xmrst'){if(state.xm)delete state.xm[t.slice(0,4)];msg.xmrst='Regalo y reto de Navidad reiniciados'}
+  else if(k==='xmrst'){if(state.xm)delete state.xm[t.slice(0,4)];const o=shopS().own;delete o.navidad;delete o.gorro;msg.xmrst='Regalo y reto de Navidad reiniciados'}
   else if(k==='navall'){for(const x of inCol('nav'))state.stk[x.id]=state.stk[x.id]||1;msg.navall='Álbum de Navidad completo'}
   else if(k==='unlock'){state.ach={};state.pins={};state.stk={};state.ch={};state.wrapSeen={};state.feat=''}
   else if(k==='s7'||k==='s30'){const n=k==='s7'?7:30;for(let j=1;j<=n;j++){const d=addD(t,-j);if(!state.act.includes(d))state.act.push(d)}state.act.sort()}
