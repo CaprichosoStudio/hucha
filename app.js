@@ -1771,7 +1771,7 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
     <div class="lbl">Monedas y XP · ahora ${state.coins} monedas, ${state.xp} XP, nivel ${lvlOf(state.xp).L}</div>
     <div class="devb"><button data-dev="c100">+100 monedas</button><button data-dev="c1000">+1000 monedas</button><button data-dev="x100">+100 XP</button><button data-dev="x1000">+1000 XP</button><button data-dev="lvl">Subir 1 nivel</button><button data-dev="zero">Monedas y XP a 0</button></div>
     <div class="lbl">Colección</div>
-    <div class="devb"><button data-dev="all">Desbloquear todo</button><button data-dev="stk">Todas las pegatinas</button><button data-dev="dup5">+5 repetidas</button><button data-dev="free">+1 tirada gratis</button><button data-dev="daily">Reponer tirada del día</button><button data-dev="season">${state.seasonOff?'Abrir Navidad':'Cerrar Navidad (fuera de fecha)'}</button><button data-dev="navall">Todas las de Navidad</button>${advOver()?'':`<button data-dev="advn">Adviento: ${state.advSim?`día ${state.advSim} → ${state.advSim>=25?'1':state.advSim+1}`:'simular día siguiente'}</button><button data-dev="adv24">Adviento: ir al día 24</button><button data-dev="adv25">Adviento: cerrar (25 dic)</button><button data-dev="advreal">Adviento: fecha real</button><button data-dev="advrst">Adviento: reiniciar casillas</button>`}<button data-dev="xm">${state.xmSim?'Navidad: quitar simulación':'Navidad: simular el día 25'}</button><button data-dev="xmrst">Navidad: reiniciar regalo y reto</button><button data-dev="unlock">Bloquear todo de nuevo</button></div>
+    <div class="devb"><button data-dev="all">Desbloquear todo</button><button data-dev="stk">Todas las pegatinas</button><button data-dev="dup5">+5 repetidas</button><button data-dev="free">+1 tirada gratis</button><button data-dev="daily">Reponer tirada del día</button><button data-dev="season">${state.seasonOff?'Abrir Navidad':'Cerrar Navidad (fuera de fecha)'}</button><button data-dev="navall">Todas las de Navidad</button>${advOver()?'':`<button data-dev="advn">Adviento: ${state.advSim?`día ${state.advSim} → ${state.advSim>=25?'1':state.advSim+1}`:'simular día siguiente'}</button><button data-dev="adv24">Adviento: ir al día 24</button><button data-dev="adv25">Adviento: cerrar (25 dic)</button><button data-dev="advreal">Adviento: fecha real</button><button data-dev="advrst">Adviento: reiniciar casillas</button>`}<button data-dev="unlock">Bloquear todo de nuevo</button></div>
     <div class="lbl">Datos de prueba</div>
     <div class="devb"><button data-dev="s7">Racha de 7 días</button><button data-dev="s30">Racha de 30 días</button><button data-dev="tx20">20 movimientos al azar</button><button data-dev="wrap">Ver resumen de este mes</button><button data-year="${new Date().getFullYear()}">Ver «Tu año con Nerito»</button><button data-dev="betwin">Doble o nada: ganar</button><button data-dev="betlose">Doble o nada: perder</button><button data-dev="recnow">Forzar recurrentes</button><button data-dev="sample">Restaurar ejemplo</button></div>
   </div>`:''}</section>
@@ -2483,7 +2483,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if
    Fuera de ese día no se ve nada. El aviso de la mañana está en api/cron.js y nmsg.js.
    ===================================================================== */
 const XM={coins:100,reto:50};
-const xmOn=()=>!!(state.dev&&state.xmSim)||today().slice(5)==='12-25';
+const xmOn=()=>today().slice(5)==='12-25';
 function xmRec(){if(!state.xm||typeof state.xm!=='object')state.xm={};const y=today().slice(0,4);return state.xm[y]=state.xm[y]||{}}
 const xmRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-rm');
 const XMBOX=`<svg class="xm-box" viewBox="0 0 200 200" aria-hidden="true"><g><rect x="30" y="84" width="140" height="100" rx="12" fill="#1f8a4c"/><rect x="30" y="84" width="140" height="18" fill="#146b3c"/><rect x="86" y="84" width="28" height="100" fill="#ffd60a"/></g>
@@ -2882,8 +2882,6 @@ function devAct(k){const t=today(),msg={c100:'+100 monedas',c1000:'+1000 monedas
   else if(k==='adv25'){state.advSim=25;msg.adv25='Adviento cerrado (25 de diciembre)'}
   else if(k==='advreal'){state.advSim=0;msg.advreal='Adviento con la fecha real'}
   else if(k==='advrst'){if(state.adv)delete state.adv[advY()];msg.advrst='Casillas de Adviento reiniciadas'}
-  else if(k==='xm'){state.xmSim=!state.xmSim;msg.xm=state.xmSim?'Simulando el 25 de diciembre: vuelve a Inicio':'Navidad con la fecha real'}
-  else if(k==='xmrst'){if(state.xm)delete state.xm[t.slice(0,4)];const o=shopS().own;delete o.navidad;delete o.gorro;msg.xmrst='Regalo y reto de Navidad reiniciados'}
   else if(k==='navall'){for(const x of inCol('nav'))state.stk[x.id]=state.stk[x.id]||1;msg.navall='Álbum de Navidad completo'}
   else if(k==='unlock'){state.ach={};state.pins={};state.stk={};state.ch={};state.wrapSeen={};state.feat=''}
   else if(k==='s7'||k==='s30'){const n=k==='s7'?7:30;for(let j=1;j<=n;j++){const d=addD(t,-j);if(!state.act.includes(d))state.act.push(d)}state.act.sort()}
