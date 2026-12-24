@@ -298,8 +298,10 @@ const dailyOk=()=>state.daily!==today();
 /* ---------- calendario de Adviento ---------- */
 const ADV_BONUS=3;/* tiradas gratis por abrir las 24 */
 const GIFT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.6-3.4-6.2-4.2-6.2-1.5S9.6 9 12 9zm0 0c1.6-3.4 6.2-4.2 6.2-1.5S14.4 9 12 9z"/></svg>';
-function advDay(){/* 1..24 abierto, 0 antes de diciembre, 25 cerrado (desde el 25 a las 00:00) */
-  if(state.dev&&state.advSim)return state.advSim;const n=new Date();if(n.getMonth()!==11)return 0;return n.getDate()<=24?n.getDate():25}
+const ADV_END=Date.parse('2026-12-24T23:59:00+01:00');/* cierre definitivo: 24 dic 2026, 23:59 hora peninsular */
+const advOver=()=>Date.now()>=ADV_END;
+function advDay(){/* 1..24 abierto, 0 antes de diciembre, 25 cerrado */
+  if(advOver())return 25;if(state.dev&&state.advSim)return state.advSim;const n=new Date();if(n.getMonth()!==11)return 0;return n.getDate()<=24?n.getDate():25}
 const advOpen=()=>{const d=advDay();return d>=1&&d<=24};
 const advY=()=>String(new Date().getFullYear());
 function advRec(){state.adv=state.adv||{};const y=advY();if(!state.adv[y]||typeof state.adv[y]!=='object')state.adv[y]={c:{},b:''};return state.adv[y]}
@@ -316,11 +318,15 @@ function vAdvent(pop){const r=advRec(),t=advDay(),got=Object.keys(r.c).length,T=
   <div class="advsum"><span>Abiertas <b>${got} de 24</b></span><span>${gc} monedas${gf?` · ${gf} ${gf===1?'tirada':'tiradas'}`:''}</span></div>
   <div class="advbar"><i style="width:${got/24*100}%"></i></div>
   <div class="advgrid">${cells.join('')}</div>
-  <p class="note" style="text-align:left">Cada día se abre una casilla nueva hasta el 24 de diciembre. Si se te pasa alguna, puedes abrirla después mientras dure el calendario: se cierra el 25 a las 00:00. Los premios van subiendo cada semana y los domingos regalan una tirada gratis. ${r.b?'<b>Ya tienes el premio por abrirlas todas.</b>':`Si abres las 24 te llevas <b>${ADV_BONUS} tiradas gratis</b> de regalo.`}<br>En total: ${T.c} monedas y ${T.f+ADV_BONUS} tiradas gratis.</p>
+  <p class="note" style="text-align:left">Cada día se abre una casilla nueva hasta el 24 de diciembre. Si se te pasa alguna, puedes abrirla después mientras dure el calendario: se cierra el 24 de diciembre a las 23:59 (hora peninsular). Los premios van subiendo cada semana y los domingos regalan una tirada gratis. ${r.b?'<b>Ya tienes el premio por abrirlas todas.</b>':`Si abres las 24 te llevas <b>${ADV_BONUS} tiradas gratis</b> de regalo.`}<br>En total: ${T.c} monedas y ${T.f+ADV_BONUS} tiradas gratis.</p>
   <button class="btn ghost" data-act="close">Cerrar</button>`}
 function openAdvent(){if(!advOpen()){snack(advDay()===0?'El calendario de Adviento empieza el 1 de diciembre':'El calendario de Adviento ya se ha cerrado');return}open(vAdvent())}
 let advBusy=false;
-function advClaim(d){if(advBusy)return;if(!advOpen()||d>advDay()){snack('Esa casilla todavía no se puede abrir');return}const r=advRec();if(r.c[d])return;
+/* si la app está abierta (o vuelve a primer plano) al llegar el cierre, el calendario desaparece sin recargar */
+let advShown=!advOver();
+function advSweep(){if(!advShown||!advOver())return;advShown=false;if(sheet.querySelector('.advgrid'))close();if(tab==='home'||tab==='game')render()}
+if(advShown){setTimeout(advSweep,Math.min(ADV_END-Date.now()+50,2**31-1));document.addEventListener('visibilitychange',()=>{if(!document.hidden)advSweep()})}
+function advClaim(d){if(advBusy)return;if(advOver()){advSweep();snack('El calendario de Adviento ya se ha cerrado');return}if(!advOpen()||d>advDay()){snack('Esa casilla todavía no se puede abrir');return}const r=advRec();if(r.c[d])return;
   const p=advPrize(d);r.c[d]=today();if(p.free)state.free=(state.free||0)+1;else state.coins+=p.coins;
   let bonus=false;if(Object.keys(r.c).length>=24&&!r.b){r.b=today();state.free=(state.free||0)+ADV_BONUS;bonus=true}
   save();advBusy=true;
@@ -1748,7 +1754,7 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
     <div class="lbl">Monedas y XP · ahora ${state.coins} monedas, ${state.xp} XP, nivel ${lvlOf(state.xp).L}</div>
     <div class="devb"><button data-dev="c100">+100 monedas</button><button data-dev="c1000">+1000 monedas</button><button data-dev="x100">+100 XP</button><button data-dev="x1000">+1000 XP</button><button data-dev="lvl">Subir 1 nivel</button><button data-dev="zero">Monedas y XP a 0</button></div>
     <div class="lbl">Colección</div>
-    <div class="devb"><button data-dev="all">Desbloquear todo</button><button data-dev="stk">Todas las pegatinas</button><button data-dev="dup5">+5 repetidas</button><button data-dev="free">+1 tirada gratis</button><button data-dev="daily">Reponer tirada del día</button><button data-dev="season">${state.seasonOff?'Abrir Navidad':'Cerrar Navidad (fuera de fecha)'}</button><button data-dev="navall">Todas las de Navidad</button><button data-dev="advn">Adviento: ${state.advSim?`día ${state.advSim} → ${state.advSim>=25?'1':state.advSim+1}`:'simular día siguiente'}</button><button data-dev="adv24">Adviento: ir al día 24</button><button data-dev="adv25">Adviento: cerrar (25 dic)</button><button data-dev="advreal">Adviento: fecha real</button><button data-dev="advrst">Adviento: reiniciar casillas</button><button data-dev="unlock">Bloquear todo de nuevo</button></div>
+    <div class="devb"><button data-dev="all">Desbloquear todo</button><button data-dev="stk">Todas las pegatinas</button><button data-dev="dup5">+5 repetidas</button><button data-dev="free">+1 tirada gratis</button><button data-dev="daily">Reponer tirada del día</button><button data-dev="season">${state.seasonOff?'Abrir Navidad':'Cerrar Navidad (fuera de fecha)'}</button><button data-dev="navall">Todas las de Navidad</button>${advOver()?'':`<button data-dev="advn">Adviento: ${state.advSim?`día ${state.advSim} → ${state.advSim>=25?'1':state.advSim+1}`:'simular día siguiente'}</button><button data-dev="adv24">Adviento: ir al día 24</button><button data-dev="adv25">Adviento: cerrar (25 dic)</button><button data-dev="advreal">Adviento: fecha real</button><button data-dev="advrst">Adviento: reiniciar casillas</button>`}<button data-dev="unlock">Bloquear todo de nuevo</button></div>
     <div class="lbl">Datos de prueba</div>
     <div class="devb"><button data-dev="s7">Racha de 7 días</button><button data-dev="s30">Racha de 30 días</button><button data-dev="tx20">20 movimientos al azar</button><button data-dev="wrap">Ver resumen de este mes</button><button data-year="${new Date().getFullYear()}">Ver «Tu año con Nerito»</button><button data-dev="betwin">Doble o nada: ganar</button><button data-dev="betlose">Doble o nada: perder</button><button data-dev="recnow">Forzar recurrentes</button><button data-dev="sample">Restaurar ejemplo</button></div>
   </div>`:''}</section>
