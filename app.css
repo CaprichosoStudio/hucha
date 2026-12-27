@@ -1123,7 +1123,7 @@ html.a-rm .xm-snow{display:none}
 [data-skin=navidad] .btn.ghost{background:rgba(255,255,255,.10)!important;color:#ffd9a0!important}
 @media (prefers-reduced-motion:reduce){[data-skin=navidad] body::after,[data-skin=navidad] .app::before,[data-skin=navidad] .app::after{animation:none}}
 
-/* ---------- Año Nuevo (31 de diciembre y enero) ---------- */
+/* ---------- Año Nuevo (enero) ---------- */
 .g.card.nycard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;background:radial-gradient(circle at 92% 12%,rgba(255,215,106,.55) 0 2px,transparent 3px),radial-gradient(circle at 82% 78%,rgba(197,236,107,.6) 0 2px,transparent 3px),radial-gradient(circle at 60% 14%,rgba(255,111,168,.6) 0 2px,transparent 3px),linear-gradient(135deg,#2a0f47,#5a2391)}
 .nycard>span:nth-child(2){flex:1;min-width:0}.nycard b{display:block;font-size:17px}.nycard small{display:block;font-size:14px;margin-top:2px}
 .ny-ic{width:60px;height:56px;flex:none}.ny-ic svg{width:100%;height:100%;overflow:visible}.ny-ic.nyem{display:grid;place-items:center;font-size:40px}

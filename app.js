@@ -2580,18 +2580,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||!xmOn())re
 
 /* =====================================================================
    AÑO NUEVO: uvas de Nerito, propósito del año y reto de enero (hora del móvil)
-   31 dic              adelanto en Inicio con la cuenta atrás
-   1 ene, 00:15-23:59  las uvas, a tu ritmo: tema Nochevieja, gorro de fiesta y monedas
+   Antes del 1 de enero no se ve nada.
+   1 ene, todo el día  las uvas, a tu ritmo: tema Nochevieja, gorro de fiesta y monedas
    1-31 ene            propósito del año (crea la hucha) y reto de enero (guardar algo cada semana)
    31 ene-7 feb        recoger el premio del reto
    El aviso de la mañana del día 1 está en api/cron.js y nmsg.js.
    ===================================================================== */
 const NY={coins:100,wk:[[1,7],[8,14],[15,21],[22,31]],each:25,all:100};
 const nyY=()=>{const d=new Date();return d.getFullYear()+(d.getMonth()===11?1:0)};
-const nyStart=()=>new Date(nyY(),0,1,0,15).getTime();
-const nyTease=()=>['12-31','01-01'].includes(today().slice(5))&&Date.now()<nyStart();
-const nyOn=()=>today().slice(5)==='01-01'&&Date.now()>=nyStart();
-const nyJan=()=>today().slice(5,7)==='01'&&Date.now()>=nyStart();
+const nyOn=()=>today().slice(5)==='01-01';
+const nyJan=()=>today().slice(5,7)==='01';
 function nyRec(){if(!state.ny||typeof state.ny!=='object')state.ny={};const y=nyY();return state.ny[y]=state.ny[y]||{}}
 const nyPropOn=()=>nyJan()&&!state.sample&&!nyRec().p;
 function nySnap(){const r=(state.ny||{})[nyY()]||{},g=r.p&&state.goals.find(z=>z.id===r.p);return{y:nyY(),g:r.g?1:0,p:g&&g.s<g.t?g.n:''}}
@@ -2599,11 +2597,9 @@ function nySnap(){const r=(state.ny||{})[nyY()]||{},g=r.p&&state.goals.find(z=>z
 const nyMonths=dl=>{const a=pd(today()),b=pd(dl);return Math.max(1,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+1)};
 const NYBUNCH=[[52,58],[84,52],[116,52],[148,58],[66,86],[100,82],[134,86],[82,114],[118,114],[100,142],[74,136],[126,136]];
 const nyGrapes=(n=0)=>`<svg viewBox="0 0 200 176" aria-hidden="true"><path d="M100 40C98 24 104 14 114 6" fill="none" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M104 30c-18-24-46-22-58-8 14 18 40 22 58 8z" fill="#4f9a2b"/>${NYBUNCH.map(([x,y],i)=>i<n?'':`<g><circle cx="${x}" cy="${y}" r="18" fill="#a9d64a" stroke="#6f9f22" stroke-width="2.5"/><ellipse cx="${x-6}" cy="${y-7}" rx="5" ry="4" fill="#fff" opacity=".8"/></g>`).join('')}</svg>`;
-const nyLeft=()=>{const m=Math.max(1,Math.ceil((nyStart()-Date.now())/6e4)),h=Math.floor(m/60);return h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`};
 
 /* ---------- Inicio ---------- */
 function nyCard(){const y=nyY(),r=nyRec();
-  if(nyTease())return `<button class="g card nycard" data-ny="wait"><span class="ny-ic">${nyGrapes()}</span><span><b>Las uvas de Nerito</b><small>Se abren a las 00:15, después de las campanadas. Faltan <span id="ny-left">${nyLeft()}</span></small></span></button>`;
   if(nyOn()&&!r.g)return `<button class="g card nycard lit" data-ny="uvas"><span class="ny-ic">${nyGrapes(r.n||0)}</span><span><b>${r.n?`Te quedan ${12-r.n} ${r.n===11?'uva':'uvas'}`:'Las uvas de Nerito'}</b><small>A tu ritmo y solo hoy, 1 de enero. Al terminar hay premio</small></span>${ic('right')}</button>`;
   if(state.sample)return '';
   if(nyClaimOn())return `<button class="g card nycard lit" data-ny="reto"><span class="ny-ic nyem">🏆</span><span><b>Tu premio del reto de enero</b><small>${nyDone()} de 4 semanas guardando. Tienes ${nyPrize()} monedas por recoger</small></span>${ic('right')}</button>`;
@@ -2630,7 +2626,7 @@ const NYHATSVG=`<svg viewBox="380 -190 420 470" aria-hidden="true">${HATNY}</svg
 const nyPrizeH=h=>`<${h}>¡Feliz ${nyY()}${meName()?', '+esc(meName()):''}!</${h}><ul class="xm3-list"><li><i class="xm3-th ny-th"></i><span><b>Tema Nochevieja</b>para toda la app</span></li><li><i>${NYHATSVG}</i><span><b>Gorro de fiesta</b>para Nerito</span></li><li><i>${ic('coin')}</i><span><b>${NY.coins} monedas</b>para lo que quieras</span></li></ul>`;
 const nyWearTxt=()=>nyPropOn()?'Estrenarlo y elegir mi propósito':'Estrenarlo ahora';
 function nyUvas(auto){if(nyBusy||document.querySelector('.xmwin,.open3'))return;
-  if(!nyOn()){snack(nyTease()?'Las uvas se abren a las 00:15':'Las uvas eran solo para el 1 de enero');return}
+  if(!nyOn()){snack('Las uvas son solo para el 1 de enero');return}
   if(nyRec().g){snack('Ya has tomado las uvas');return}
   if(xmRM()){nyUvas2d();return}
   nyBusy=true;loadThree(()=>{nyBusy=false;
@@ -2773,17 +2769,14 @@ function nyClaimReto(){if(!nyClaimOn())return;const n=nyPrize(),all=nyDone()===4
   open(`<div class="ctaxp"><img src="st/${all?'legendaria_rey_nerito':'comun_nerito_guay'}.webp" alt="" width="150" height="150"><h3>${all?'¡Reto completado!':'¡Buen enero!'}</h3><p>${all?'Cuatro semanas de cuatro.':`Has guardado ${nyDone()} de las 4 semanas.`} Te llevas <b>${n} monedas</b>.</p><button class="btn" data-act="close">¡Genial!</button></div>`)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ny]');if(!b)return;hap();const k=b.dataset.ny;
-  if(k==='wait')snack('Se abren a las 00:15. Primero, las campanadas');else if(k==='uvas')nyUvas();else if(k==='reto')nyReto();else if(k==='pick')nyPick();else if(k==='claim')nyClaimReto();
+  if(k==='uvas')nyUvas();else if(k==='reto')nyReto();else if(k==='pick')nyPick();else if(k==='claim')nyClaimReto();
   else if(k==='prop')setTimeout(nyProp,b.dataset.wa?280:0)});
-/* cuenta atrás y apertura a las 00:15 sin recargar */
-let nyWas=nyTease(),nyM=today().slice(0,7);
+/* si la app sigue abierta (o vuelve a primer plano) al cambiar de año, Inicio pasa a enero y salen las uvas sin recargar */
+let nyM=today().slice(0,7);
 const nyHome=()=>{if(tab==='home'&&!document.body.classList.contains('sheet-on'))render()};
-function nyTick(){const n=nyTease(),el=$('#ny-left'),m=today().slice(0,7);if(n&&el)el.textContent=nyLeft();
-  /* si la app sigue abierta al cambiar de año, Inicio pasa a enero */
-  if(m!==nyM){if(month===nyM)month=m;nyM=m;nyHome()}
-  if(n!==nyWas){nyWas=n;nyHome();if(!n)nyAuto()}}
+function nyTick(){const m=today().slice(0,7);if(m===nyM)return;if(month===nyM)month=m;nyM=m;nyHome();nyAuto()}
 setInterval(nyTick,15000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;nyTick();if(!(nyTease()||nyJan()))return;nyHome();clearTimeout(nyT);nyT=setTimeout(nyAuto,900)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;nyTick();if(!nyJan())return;nyHome();clearTimeout(nyT);nyT=setTimeout(nyAuto,900)});
 
 const TABS=[['home','Inicio','home'],['list','Movimientos','list'],['add','Añadir','plus'],['goals','Planes','target'],['game','Premios','trophy']];
 function render(){finNorm(state);syncCats();if(budClean())save();
