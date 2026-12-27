@@ -51,6 +51,11 @@ module.exports = async (req, res) => {
       const [title, body] = M.xmas();
       out.push(['xmas', { title, body, tag: 'xmas', url: '/?go=xmas', kind: 'xmas' }]);
     }
+    // 5) 1 de enero, desde las 9:00: feliz año, el propósito y las uvas (solo por la mañana)
+    if ((P.daily || P.streak || P.weekly) && L.date.endsWith('-01-01') && L.min >= 540 && L.min < 870 && S.ny !== L.date) {
+      const [title, body] = M.ny(L.date.slice(0, 4));
+      out.push(['ny', { title, body, tag: 'ny', url: '/?go=ny', kind: 'ny' }]);
+    }
     if (!out.length) continue;
     let dead = false;
     for (const [k, payload] of out) {

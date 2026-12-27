@@ -1053,7 +1053,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 @keyframes yapop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
 .ya-card{margin:8px auto 14px;height:min(50vh,400px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(120,0,50,.35);background:rgba(255,255,255,.3)}
 .ya-card img{width:100%;height:100%;display:block;animation:yapop .6s both}
-.wa-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);margin-top:8px}
+.wa-btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7);margin-top:8px;mix-blend-mode:normal;height:auto}
 .ya-share{color:#c2255c}
 @media (prefers-reduced-motion:reduce){.ctaxp-i,.don-big,.don-ov.won .don-n,.don-c,.yteaser img,.yteaser::after,.ygift,.ya-float,.ya-bars i,.ya-fire,.ya-stk img,.ya-per,.ya-card img{animation:none}}
 /* detalle de un presupuesto */
@@ -1122,3 +1122,42 @@ html.a-rm .xm-snow{display:none}
 [data-skin=navidad] .btn.qi{background:linear-gradient(145deg,#1b8449,#0d5c33)!important}
 [data-skin=navidad] .btn.ghost{background:rgba(255,255,255,.10)!important;color:#ffd9a0!important}
 @media (prefers-reduced-motion:reduce){[data-skin=navidad] body::after,[data-skin=navidad] .app::before,[data-skin=navidad] .app::after{animation:none}}
+
+/* ---------- Año Nuevo (31 de diciembre y enero) ---------- */
+.g.card.nycard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;background:radial-gradient(circle at 92% 12%,rgba(255,215,106,.55) 0 2px,transparent 3px),radial-gradient(circle at 82% 78%,rgba(197,236,107,.6) 0 2px,transparent 3px),radial-gradient(circle at 60% 14%,rgba(255,111,168,.6) 0 2px,transparent 3px),linear-gradient(135deg,#2a0f47,#5a2391)}
+.nycard>span:nth-child(2){flex:1;min-width:0}.nycard b{display:block;font-size:17px}.nycard small{display:block;font-size:14px;margin-top:2px}
+.ny-ic{width:60px;height:56px;flex:none}.ny-ic svg{width:100%;height:100%;overflow:visible}.ny-ic.nyem{display:grid;place-items:center;font-size:40px}
+.nycard.lit .ny-ic{animation:xmwig 2.4s ease-in-out infinite}
+.open3.o3-ny{--blue:#5a2391;background:radial-gradient(circle at 50% 34%,#6a2fae,#2f1257 52%,#14071f)}
+.o3-ny .o3c{z-index:1;pointer-events:none}.o3-ny .xm3-head,.o3-ny .xm3-later,.o3-ny .o3res,.o3-ny .ny-say{z-index:2}
+.o3-ny .xm3-head h2{color:#ffe3a3}
+.ny-ner{position:absolute;left:50%;bottom:calc(66px + env(safe-area-inset-bottom));width:min(25vh,210px);aspect-ratio:1;transform:translateX(-50%);transition:opacity .3s,transform .3s;pointer-events:none}.ny-ner svg{display:block;width:100%;height:100%;overflow:visible}
+.ny-say{position:absolute;left:24px;right:24px;bottom:calc(66px + min(25vh,210px) + 12px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;max-width:340px;padding:10px 18px;border-radius:20px;background:#fff;color:#2a0f47;font-weight:700;font-size:16px;line-height:1.3;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .3s}
+.ny-say::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;margin-left:-8px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.ny-say.pop{animation:nypop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes nypop{from{transform:scale(.8)}}
+.open3.opened .ny-ner,.open3.opened .ny-say{opacity:0}
+.o3-ny .o3b button:first-child{flex:1 0 100%}
+.xm3-list .ny-th{background:radial-gradient(circle at 30% 32%,#ffd76a 0 2px,transparent 3px),radial-gradient(circle at 68% 26%,#ff6fa8 0 2px,transparent 3px),linear-gradient(135deg,#2a0f47 50%,#a6d63f 50%)}
+.xmwin.nywin{background:radial-gradient(circle at 50% 34%,#6a2fae,#2f1257 52%,#14071f)}.nywin .xm-btn{color:#2a0f47}
+.ny-b{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:232px;margin:6px 0}
+.ny-b button{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 5px,transparent 7px),radial-gradient(circle at 40% 36%,#c9ec72,#8fc22e 72%)}.ny-b button:disabled{opacity:.16}
+.ny-say2{min-height:2.8em;font-weight:700}
+.ny-k .on{background:var(--blue);color:#fff}
+.ny-calc{padding:14px 16px;border-radius:18px;background:var(--fill)}.ny-calc b{display:block;font-size:24px;font-weight:800}.ny-calc span{display:block;font-size:14px;color:var(--mute);line-height:1.4}
+.ny-w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.ny-w>div{padding:10px 2px;border-radius:16px;background:var(--fill)}.ny-w i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:var(--line);font-style:normal;font-weight:800}
+.ny-w b{display:block;font-size:14px}.ny-w small{display:block;font-size:12px;color:var(--mute)}
+.ny-w .ok i{background:#3f8a1c;color:#fff}.ny-w .td{box-shadow:inset 0 0 0 2px var(--blue)}.ny-w .ko b{color:var(--mute)}
+#nyreto .btn,.ny-w~.btn{margin-top:12px}
+
+/* ---------- tema Nochevieja (premio de las uvas) ---------- */
+[data-skin=nochevieja]{--glass:rgba(38,18,60,.68);--glass2:rgba(58,30,88,.9);--edge:rgba(255,215,106,.2);--hi:rgba(255,255,255,.10);--ink:#f8f3ff;--mute:#bfaed3;--ringc:#c5ec6b;--streak:#ffd76a;--green:#c5ec6b;--red:#ff8fb0}
+[data-skin=nochevieja] body::before{opacity:.95}
+[data-skin=nochevieja] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'><defs><g id='f' fill='none' stroke-linecap='round'><g stroke-width='3'><path id='a' d='M0-18V-52'/><use href='%23a' transform='rotate(30)'/><use href='%23a' transform='rotate(60)'/><use href='%23a' transform='rotate(90)'/><use href='%23a' transform='rotate(120)'/><use href='%23a' transform='rotate(150)'/><use href='%23a' transform='rotate(180)'/><use href='%23a' transform='rotate(210)'/><use href='%23a' transform='rotate(240)'/><use href='%23a' transform='rotate(270)'/><use href='%23a' transform='rotate(300)'/><use href='%23a' transform='rotate(330)'/></g><circle r='64' stroke-width='5' stroke-dasharray='0 33.5'/></g></defs><use href='%23f' transform='translate(62 120)' stroke='%23ffd76a'/><use href='%23f' transform='translate(330 230) scale(1.3)' stroke='%23ff6fa8'/><use href='%23f' transform='translate(70 480) scale(1.15)' stroke='%238fe3ff'/><use href='%23f' transform='translate(320 640)' stroke='%23c5ec6b'/></svg>") center/cover;opacity:.6;animation:nyglow 5s ease-in-out infinite}
+@keyframes nyglow{0%,100%{opacity:.35}50%{opacity:.75}}
+[data-skin=nochevieja] .top h1,[data-skin=nochevieja] .big{font-family:"Nunito",system-ui,sans-serif;font-weight:900;color:#ffe3a3}
+[data-skin=nochevieja] .btn:not(.ghost):not(.danger),[data-skin=nochevieja] .tabs .add .plus{background:linear-gradient(145deg,#d3f27f,#94c932)!important;color:#1d2a05!important}
+[data-skin=nochevieja] .tabs button.on,[data-skin=nochevieja] .h2 button,[data-skin=nochevieja] .swsh,[data-skin=nochevieja] .bubble b{color:#c5ec6b}
+[data-skin=nochevieja] .btn.qo{background:linear-gradient(145deg,#ffe08a,#e8b13a)!important;color:#2b1d02!important}
+[data-skin=nochevieja] .btn.ghost{background:rgba(255,255,255,.10)!important;color:#d9f59a!important}
+@media (prefers-reduced-motion:reduce){[data-skin=nochevieja] body::after,.ny-say.pop,.nycard *{animation:none!important}}

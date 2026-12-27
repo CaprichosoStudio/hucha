@@ -82,6 +82,12 @@
       } else L = [['Domingo de hucha, {N}', 'Café, peli y repaso de la semana. Yo pongo los gráficos 📊']];
     } else if (kind === 'xmas') {
       L = [['¡Feliz Navidad, {N}! 🎄', 'Te he dejado un regalo debajo del árbol. Es solo para hoy: ven a abrirlo 🎁']];
+    } else if (kind === 'ny') {
+      // la ficha dice si ya tomó las uvas (g) y si ya eligió propósito (p)
+      const y = now.getFullYear(), r = me.ny && me.ny.y === y ? me.ny : {}, v = { y, g: r.p };
+      L = [['¡Feliz {y}, {N}! 🎆', r.p ? '«{g}» ya está en marcha. ¿Le echamos la primera moneda?'
+        : r.g ? '¿Cuál es tu propósito? Cuéntamelo y te preparo la hucha.'
+        : '¿Cuál es tu propósito? Ven a contármelo. Y si no has tomado mis uvas, hoy aún estás a tiempo 🍇', v]];
     } else if (kind === 'test') {
       // un ejemplo que se entienda solo: presupuesto o mes; si no, la hucha
       const ideas = dataIdeas(me, now).filter((x) => /\{(cat|s)\}/.test(x[1]));

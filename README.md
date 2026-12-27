@@ -25,3 +25,4 @@ Pon tu icono de 1024×1024 como `icono.png` y ejecuta `python3 make_icons.py ico
 - Las claves VAPID se generan solas la primera vez y se guardan en Redis (`push:vapid`).
 - Los textos de Nerito están en `lib/msgs.js`.
 - El 25 de diciembre sale además un aviso de Navidad a las 9:00 (o en cuanto se pueda, hasta las 14:00) (hora de cada persona), una sola vez, a quien tenga algún recordatorio activado.
+- El 1 de enero sale otro igual, de 9:00 a 14:00, para felicitar el año e invitar a elegir propósito.
