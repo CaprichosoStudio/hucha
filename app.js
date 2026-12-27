@@ -190,10 +190,14 @@ galaxia:{n:'Galaxia',x:1,dk:1,bg:['#070818','#070818'],a:'#8b7bff',a2:'#4fd8ff',
 arcade:{n:'Arcade neón',x:1,dk:1,bg:['#120a1f','#120a1f'],a:'#ff2bd6',a2:'#00f0ff',w:['#5a0a7a','#05506a','#7a0a4a'],d:['#5a0a7a','#05506a','#7a0a4a']},
 /* regalo del 25 de diciembre: no se vende, solo lo ve quien lo tiene */
 navidad:{n:'Navidad',x:1,gift:1,dk:1,bg:['#0b3a25','#0b3a25'],a:'#f2505e',a2:'#ffd27a',w:['#1c8a50','#0f6b4a','#8a1a2c'],d:['#1c8a50','#0f6b4a','#8a1a2c']},
+/* premio de las uvas del 1 de enero: igual, solo lo ve quien lo tiene */
+nochevieja:{n:'Nochevieja',x:1,gift:1,dk:1,bg:['#170a26','#170a26'],a:'#549c2c',a2:'#c5ec6b',w:['#4a1f78','#7a1f5c','#2a3f8a'],d:['#4a1f78','#7a1f5c','#2a3f8a']},
 };
 /* gorro de Papá Noel de Nerito, en las coordenadas de su dibujo */
 const HAT=`<g class="hat" stroke="#360a01" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"><path d="M365 250C390 90 490-62 640-70c125-6 205 80 214 200-34-48-72-62-104-44 26 48 38 100 40 164z" fill="#e0243a"/><path d="M750 86c-26-34-60-54-100-58" fill="none" stroke-width="11"/><rect x="330" y="196" width="490" height="112" rx="56" fill="#fff"/><circle cx="858" cy="146" r="54" fill="#fff"/></g>`;
-const hatOn=()=>!!(state&&state.hat&&owns('gorro'));
+/* gorro de fiesta (uvas de Nochevieja). state.hat: 0 ninguno, 1 Papá Noel, 'fiesta' */
+const HATNY=`<g class="hat" stroke="#360a01" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"><path d="M432 236L590-92 742 214C650 262 520 270 432 236z" fill="#7b3fc4"/><path d="M498 98C560 128 630 122 682 92L714 156C640 190 540 192 468 160z" fill="#c5ec6b" stroke-width="9"/><path d="M552-14c26 12 52 10 76 0" fill="none" stroke="#ffd76a" stroke-width="16"/><path d="M432 236c90 34 218 26 310-22" fill="none" stroke="#360a01" stroke-width="40"/><path d="M432 236c90 34 218 26 310-22" fill="none" stroke="#ffd76a" stroke-width="18"/><path d="M590-168l16 42 44-16-20 42 42 20-44 12 8 46-38-28-32 34-4-46-46-4 34-32-28-38 46 8z" fill="#ffd76a" stroke-width="11"/></g>`;
+const hatOn=()=>!state||!state.hat?'':state.hat==='fiesta'?(owns('fiesta')?HATNY:''):owns('gorro')?HAT:'';
 function applyTheme(){
   const th=state.theme||{};let ak=th.acc;try{if(themeLocked(ak)&&shopTryPrev===null)ak='rosa'}catch(e){}
   const t=THEMES[ak]||THEMES.azul,r=document.documentElement.style;
@@ -698,9 +702,9 @@ const budCarry=(k,m)=>r2(budEff(k,m)-(+(state.budgets||{})[k]||0));
 /* ---------- huchas: fecha objetivo y ritmo ---------- */
 function goalPace(g){const left=g.t-g.s;if(left<=0)return '';const t=today(),L=[];
   if(g.dl){const days=Math.round((pd(g.dl)-pd(t))/864e5);if(days<=0)L.push(`<b>La fecha objetivo ya ha pasado</b>. Faltan ${f0(left)}`);
-    else{const mo=Math.max(1,days/30.44),wk=Math.max(1,days/7);L.push(`Para el ${dLbl(g.dl)}: <b>${f0(Math.ceil(left/mo))} al mes</b> o ${f0(Math.ceil(left/wk))} a la semana`)}}
+    else{const mo=g.ny?nyMonths(g.dl):Math.max(1,days/30.44),wk=Math.max(1,days/7);L.push(`Para el ${dLbl(g.dl)}: <b>${f0(Math.ceil(left/mo))} al mes</b> o ${f0(Math.ceil(left/wk))} a la semana`)}}
   const since=addD(t,-90),c=state.contrib.filter(x=>x.g===g.id&&x.d>=since).reduce((s,x)=>s+x.a,0);
-  if(c>0){const pm=c/3,mo=Math.ceil(left/pm),d=pd(t);d.setMonth(d.getMonth()+mo);L.push(`A tu ritmo (${f0(pm)} al mes) la llenas en ${mo===1?'1 mes':mo+' meses'}, hacia ${MES[d.getMonth()]} de ${d.getFullYear()}`)}
+  if(c>0&&!(g.ny&&t<g.ny+'-04-01')){/* un propósito nuevo aún no tiene 3 meses de historia */const pm=c/3,mo=Math.ceil(left/pm),d=pd(t);d.setMonth(d.getMonth()+mo);L.push(`A tu ritmo (${f0(pm)} al mes) la llenas en ${mo===1?'1 mes':mo+' meses'}, hacia ${MES[d.getMonth()]} de ${d.getFullYear()}`)}
   return L.length?`<div class="pace">${L.join('<br>')}</div>`:''}
 
 /* ---------- deudas y préstamos ---------- */
@@ -1536,7 +1540,7 @@ function make(host,mood){const id='n'+(++uid);
   <g class="fig">
     <g class="legL">${img('legL')}</g><g class="legR">${img('legR')}</g>
     <g class="armL">${img('armL')}</g><g class="armR">${img('armR')}</g>
-    <g class="bod">${img('body','class="withface"')}${img('blank','class="noface"')}<g class="face"></g>${hatOn()?HAT:''}</g>
+    <g class="bod">${img('body','class="withface"')}${img('blank','class="noface"')}<g class="face"></g>${hatOn()}</g>
     <g class="fx"></g>
   </g>
   <g class="exc">${img('excL','class="eL"')}${img('excR','class="eR"')}</g>
@@ -1635,6 +1639,7 @@ function vHome(){
   </header>
   ${state.sample?`<div class="banner g card"><span>Datos de ejemplo</span><button data-act="reset">Empezar de cero</button></div>`:''}
   ${cur?xmCard():''}
+  ${cur?nyCard():''}
   ${cur?yearCard():''}
   ${cur?homeNudges():''}
   <section class="g card">
@@ -1648,7 +1653,7 @@ function vHome(){
   </section>
   ${homeShortcuts()}
   ${cur?petHTML(bal,rate,mtx.length,st):''}
-  ${(()=>{const it=[];if(cur&&dailyOk()&&seasonOpen('bas'))it.push(`<button class="srow" data-act="spingo"><span class="ci" style="background:var(--blue)">${GIFT}</span><span><b>Tirada gratis del día</b><small>Máquina de pegatinas</small></span>${ic('right')}</button>`);
+  ${(()=>{const it=cur?nyRows():[];if(cur&&dailyOk()&&seasonOpen('bas'))it.push(`<button class="srow" data-act="spingo"><span class="ci" style="background:var(--blue)">${GIFT}</span><span><b>Tirada gratis del día</b><small>Máquina de pegatinas</small></span>${ic('right')}</button>`);
     {const M=dayMissionsLeft();if(cur&&M.left&&!state.sample)it.push(`<button class="srow" data-gm="go"><span class="ci" style="background:#30b55c">${ic('cal')}</span><span><b>Misiones de hoy</b><small>${M.done} de ${M.tot} hechas · ganan XP y monedas</small></span>${ic('right')}</button>`)}
     if(cur&&!(state.sample&&!state.tx.length)){const A=aiAlerts();if(A.length)it.push(`<button class="srow" data-ai="open"><span class="ci" style="background:linear-gradient(145deg,#bf5af2,var(--blue))">${ic('star')}</span><span><b>Nerito ha visto algo</b><small>${esc(A[0].t)}</small></span>${ic('right')}</button>`)}
     if(cur&&wm&&state.tx.some(t=>t.d.slice(0,7)===wm))it.push(`<button class="srow" data-wrap="${wm}"><span class="ci" style="background:linear-gradient(145deg,var(--acc2),var(--blue))">${ic('cal2')}</span><span><b>Tu resumen de ${MES[+wm.slice(5)-1]}</b><small>${state.wrapSeen[wm]?'Vuelve a verlo':'Nuevo · +50 monedas al verlo'}</small></span>${ic('right')}</button>`);
@@ -1705,6 +1710,7 @@ function vGame(){
   ${frzCard()}
   ${betCard()}
   ${missionsCard()}
+  ${nyRetoCard()}
   ${svrCard()}
   ${nearCard(c)}
   <section class="g card"><div class="h2"><h2>Vitrina de pines</h2><span class="lbl">${PINS.filter(p=>state.pins[p.id]).length} de ${PINS.length}</span></div>
@@ -1731,7 +1737,8 @@ function vSettings(){const L=(ico,t,sub,attr,col)=>`<button class="srow" ${attr}
   <div class="sgh">Apariencia</div>
   <section class="g card"><div class="h2" style="margin-bottom:8px"><b>Color de la app</b><span class="lbl">${THEMES[state.theme.acc]?THEMES[state.theme.acc].n:'Azul'}</span></div>
     <div class="sw" role="radiogroup" aria-label="Color">${Object.entries(THEMES).filter(([k,t])=>!t.gift||owns(k)).map(([k,t])=>`<button data-acc="${k}" role="radio" aria-checked="${state.theme.acc===k}" aria-label="${t.n}${themeLocked(k)?' (en la tienda)':''}" class="${state.theme.acc===k?'on':''} ${themeLocked(k)?'lk':''}" style="background:linear-gradient(145deg,${t.a2},${t.a})">${state.theme.acc===k?'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`).join('')}</div>
-    ${owns('gorro')?`<label class="tog" style="margin:14px 0"><input type="checkbox" data-hat ${state.hat?'checked':''}><span></span><div><b>Gorro de Papá Noel</b><br><small class="lbl">Nerito lo lleva puesto en Inicio</small></div></label>`:''}
+    ${owns('gorro')?`<label class="tog" style="margin:14px 0"><input type="checkbox" data-hat="1" ${state.hat===1?'checked':''}><span></span><div><b>Gorro de Papá Noel</b><br><small class="lbl">Nerito lo lleva puesto en Inicio</small></div></label>`:''}
+    ${owns('fiesta')?`<label class="tog" style="margin:14px 0"><input type="checkbox" data-hat="fiesta" ${state.hat==='fiesta'?'checked':''}><span></span><div><b>Gorro de fiesta</b><br><small class="lbl">Nerito lo lleva puesto en Inicio</small></div></label>`:''}
     <button class="swsh" data-shop="open">Temas exclusivos en la tienda →</button>
     <div class="lbl" style="margin:12px 0 6px">Modo</div>
     <div class="seg">${[['auto','Automática'],['light','Clara'],['dark','Oscura']].map(([k,l])=>`<button data-mode="${k}" class="${(state.theme.mode||'auto')===k?'on':''}">${l}</button>`).join('')}</div></section>
@@ -2310,7 +2317,7 @@ function meSnap(demo){const t=today(),m=t.slice(0,7),x=monthSum(m),now=pd(t),mon
   return{v:1,id:notifS().id,name:meName(),day:t,mon:m,streak:streaks().cur,
     bud:real?budList(m).filter(b=>b.b>0).map(b=>({n:cat(b.k).n,pc:b.pc,sp:b.sp,b:b.b,left:Math.max(0,b.b-b.sp)})):[],
     goals:real?state.goals.filter(g=>g.t>0&&g.s<g.t).map(g=>({n:g.n,pc:g.s/g.t*100,left:g.t-g.s})):[],
-    mi:real?x.i:0,mo:real?x.o:0,wk:real?{k,o,p}:null}}
+    mi:real?x.i:0,mo:real?x.o:0,wk:real?{k,o,p}:null,ny:real?nySnap():null}}
 let meT=0;function meSoon(){clearTimeout(meT);meT=setTimeout(meWrite,1500)}
 function meWrite(){try{if(!('caches' in self)||!self.NMSG)return;const j=JSON.stringify(meSnap());
   caches.open(NMSG.CACHE).then(c=>c.put(NMSG.KEY,new Response(j,{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(_){}}
@@ -2470,7 +2477,7 @@ function openYear(y,demo){const w=yearData(y,demo),P=yearPersona(w),V=yearVicio(
   if(w.rare)S.push({bg:'linear-gradient(160deg,#da77f2,#e64980)',h:`<div class="wa-k">Tu colección</div><h2 class="wa-t sm">${w.stk} ${w.stk===1?'pegatina':'pegatinas'} en tu álbum</h2><div class="ya-stk"><img src="${w.rare.img}" alt="" width="200" height="200"><span style="background:${RARS[w.rare.r].col}">${RARS[w.rare.r].n}</span></div><p class="wa-p">La más rara: <b>${esc(w.rare.n)}</b>.</p>`});
   S.push({bg:'linear-gradient(160deg,#3b0a2a,#c2255c)',h:`<div class="wa-k">Este año has sido</div><img class="ya-per" src="${P[2]}" alt="" width="230" height="230"><h2 class="wa-t">${P[0]}</h2><p class="wa-p">${P[1]}</p>`});
   S.push({bg:'linear-gradient(160deg,#ffc2d6,#ff5c93)',last:1,h:`<div class="ya-card"><div class="ya-ph"></div></div>
-    <button class="wa-btn ya-share" data-yshare>Compartir mi año</button>${!demo&&state.yearSeen&&state.yearSeen[y]===today()?'<p class="wa-coin">+100 monedas por ver tu año</p>':''}<button class="wa-btn ghost" data-wa="close">Cerrar</button>`,
+    <button class="wa-btn ya-share" data-yshare>Compartir mi año</button>${!demo&&state.yearSeen&&state.yearSeen[y]===today()?'<p class="wa-coin">+100 monedas por ver tu año</p>':''}${!demo&&nyPropOn()&&y===nyY()-1?`<button class="wa-btn ghost" data-wa="close" data-ny="prop">Elegir mi propósito de ${y+1}</button>`:'<button class="wa-btn ghost" data-wa="close">Cerrar</button>'}`,
     on:st=>{yearImg(w).then(({url})=>{const p=st.querySelector('.ya-ph');if(p)p.outerHTML=`<img src="${url}" alt="Tarjeta de tu año con Nerito">`});const b=st.querySelector('[data-yshare]');b.addEventListener('click',ev=>{ev.stopPropagation();yearShare(w,b)})}});
   storyPlay(S,`Tu ${w.y} con Nerito`)}
 function yearCard(){const Y=yearNow();if(!Y||state.sample&&!state.dev)return '';
@@ -2567,9 +2574,209 @@ function xmReto(){if(!xmOn()){snack('Este reto era solo para el 25 de diciembre'
     toast(`${ic('coin','flame')}<span>¡Reto de Navidad! +${XM.reto} monedas</span>`,'lv');
     if(!was&&g.s>=g.t){state.coins+=50;toast(`${ic('trophy','flame')}<span>¡Hucha completada! +50 monedas</span>`,'lv')}
     petReact={t:'in',a,at:Date.now()};checkAll();if(!state.sample)betCheck();save();close();tab='home';render();scrollTo(0,0);hap('success');snack(`${f(p)} guardados en «${esc(g.n)}»`)})}
-document.addEventListener('change',e=>{if(!e.target.matches('[data-hat]'))return;state.hat=e.target.checked?1:0;save();hap()});
+document.addEventListener('change',e=>{if(!e.target.matches('[data-hat]'))return;const v=e.target.dataset.hat;state.hat=e.target.checked?(v==='fiesta'?v:1):0;document.querySelectorAll('[data-hat]').forEach(z=>{if(z!==e.target)z.checked=false});save();hap()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-xm]');if(!b)return;hap();if(b.dataset.xm==='open')xmGift();else xmReto()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!xmOn())return;if(tab==='home'&&!document.body.classList.contains('sheet-on'))render();xmT=setTimeout(xmAuto,900)});
+
+/* =====================================================================
+   AÑO NUEVO: uvas de Nerito, propósito del año y reto de enero (hora del móvil)
+   Antes del 1 de enero no se ve nada.
+   1 ene, todo el día  las uvas, a tu ritmo: tema Nochevieja, gorro de fiesta y monedas
+   1-31 ene            propósito del año (crea la hucha) y reto de enero (guardar algo cada semana)
+   31 ene-7 feb        recoger el premio del reto
+   El aviso de la mañana del día 1 está en api/cron.js y nmsg.js.
+   ===================================================================== */
+const NY={coins:100,wk:[[1,7],[8,14],[15,21],[22,31]],each:25,all:100};
+const nyY=()=>{const d=new Date();return d.getFullYear()+(d.getMonth()===11?1:0)};
+const nyOn=()=>today().slice(5)==='01-01';
+const nyJan=()=>today().slice(5,7)==='01';
+function nyRec(){if(!state.ny||typeof state.ny!=='object')state.ny={};const y=nyY();return state.ny[y]=state.ny[y]||{}}
+const nyPropOn=()=>nyJan()&&!state.sample&&!nyRec().p;
+function nySnap(){const r=(state.ny||{})[nyY()]||{},g=r.p&&state.goals.find(z=>z.id===r.p);return{y:nyY(),g:r.g?1:0,p:g&&g.s<g.t?g.n:''}}
+/* meses que quedan, contando el actual: de enero a diciembre son 12 */
+const nyMonths=dl=>{const a=pd(today()),b=pd(dl);return Math.max(1,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+1)};
+const NYBUNCH=[[52,58],[84,52],[116,52],[148,58],[66,86],[100,82],[134,86],[82,114],[118,114],[100,142],[74,136],[126,136]];
+const nyGrapes=(n=0)=>`<svg viewBox="0 0 200 176" aria-hidden="true"><path d="M100 40C98 24 104 14 114 6" fill="none" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M104 30c-18-24-46-22-58-8 14 18 40 22 58 8z" fill="#4f9a2b"/>${NYBUNCH.map(([x,y],i)=>i<n?'':`<g><circle cx="${x}" cy="${y}" r="18" fill="#a9d64a" stroke="#6f9f22" stroke-width="2.5"/><ellipse cx="${x-6}" cy="${y-7}" rx="5" ry="4" fill="#fff" opacity=".8"/></g>`).join('')}</svg>`;
+
+/* ---------- Inicio ---------- */
+function nyCard(){const y=nyY(),r=nyRec();
+  if(nyOn()&&!r.g)return `<button class="g card nycard lit" data-ny="uvas"><span class="ny-ic">${nyGrapes(r.n||0)}</span><span><b>${r.n?`Te quedan ${12-r.n} ${r.n===11?'uva':'uvas'}`:'Las uvas de Nerito'}</b><small>A tu ritmo y solo hoy, 1 de enero. Al terminar hay premio</small></span>${ic('right')}</button>`;
+  if(state.sample)return '';
+  if(nyClaimOn())return `<button class="g card nycard lit" data-ny="reto"><span class="ny-ic nyem">🏆</span><span><b>Tu premio del reto de enero</b><small>${nyDone()} de 4 semanas guardando. Tienes ${nyPrize()} monedas por recoger</small></span>${ic('right')}</button>`;
+  if(nyPropOn()&&+today().slice(8)<=7)return `<button class="g card nycard" data-ny="prop"><span class="ny-ic nyem">🎯</span><span><b>Mi propósito de ${y}</b><small>Elige una meta y te digo cuánto apartar al mes</small></span>${ic('right')}</button>`;
+  return ''}
+function nyRows(){const L=[];if(state.sample||!nyJan())return L;const d=+today().slice(8),k=nyWk();
+  if(nyPropOn()&&d>7)L.push(`<button class="srow" data-ny="prop"><span class="ci" style="background:#7b3fc4">${ic('target')}</span><span><b>Mi propósito de ${nyY()}</b><small>Elige una meta y te digo cuánto apartar</small></span>${ic('right')}</button>`);
+  if(!nyRec().c&&!nyWeeks()[k])L.push(`<button class="srow" data-ny="reto"><span class="ci" style="background:#549c2c">${ic('pig')}</span><span><b>Reto de enero · semana ${k+1} de 4</b><small>Guarda algo antes del ${NY.wk[k][1]} de enero</small></span>${ic('right')}</button>`);
+  return L}
+
+/* ---------- las uvas ---------- */
+const NYW=y=>['Por un enero sin cuesta.','Por los cafés que sí merecen la pena.','Por darte de baja de lo que no usas.','Por un colchón para los sustos.','Por los viajes con la hucha llena.','Por comprar en rebajas solo lo que querías.','Por llegar a fin de mes con margen.','Por las cenas en casa que saben a gloria.','Por una racha que no se apague.','Por los caprichos sin culpa.','Por mirar el banco sin taparte los ojos.',`Por ti. ¡Y por un gran ${y}!`];
+let nySeen=false,nyT=0,nyBusy=false;
+function nyAuto(){clearTimeout(nyT);if(nySeen||!nyOn()||!state.onb||nyRec().g)return;
+  if(xmBlocked()){nyT=setTimeout(nyAuto,1500);return}
+  nyUvas(true)}
+/* desde el aviso: las uvas si aún se pueden tomar; si no, el propósito; si no, el reto */
+function nyGo(){if(!state.onb||!nyJan())return;if(xmBlocked()){setTimeout(nyGo,1000);return}
+  if(nyOn()&&!nyRec().g)nyUvas();else if(state.sample)return;else if(nyPropOn())nyProp();else nyReto()}
+/* suma una uva; con la última da el premio (una sola vez) */
+function nyEat(){const r=nyRec();r.n=Math.min(12,(r.n||0)+1);if(r.n===12&&!r.g){r.g=today();state.coins+=NY.coins;const o=shopS().own;o.nochevieja=1;o.fiesta=1;checkAll()}save();return r.n}
+function nyWear(){state.theme.acc='nochevieja';state.hat='fiesta';save();tab='home';render();scrollTo(0,0);hap('success');if(nyPropOn())setTimeout(nyProp,450);else snack('¡Listo! Se cambia en Ajustes')}
+const NYHATSVG=`<svg viewBox="380 -190 420 470" aria-hidden="true">${HATNY}</svg>`;
+const nyPrizeH=h=>`<${h}>¡Feliz ${nyY()}${meName()?', '+esc(meName()):''}!</${h}><ul class="xm3-list"><li><i class="xm3-th ny-th"></i><span><b>Tema Nochevieja</b>para toda la app</span></li><li><i>${NYHATSVG}</i><span><b>Gorro de fiesta</b>para Nerito</span></li><li><i>${ic('coin')}</i><span><b>${NY.coins} monedas</b>para lo que quieras</span></li></ul>`;
+const nyWearTxt=()=>nyPropOn()?'Estrenarlo y elegir mi propósito':'Estrenarlo ahora';
+function nyUvas(auto){if(nyBusy||document.querySelector('.xmwin,.open3'))return;
+  if(!nyOn()){snack('Las uvas son solo para el 1 de enero');return}
+  if(nyRec().g){snack('Ya has tomado las uvas');return}
+  if(xmRM()){nyUvas2d();return}
+  nyBusy=true;loadThree(()=>{nyBusy=false;
+    if(auto===true&&xmBlocked()){nyT=setTimeout(nyAuto,1500);return}
+    if(nyRec().g||!nyOn())return;if(!window.THREE||G3.failed){nyUvas2d();return}
+    nySeen=true;
+    try{nyUvas3d()}catch(e){console.error(e);const o=document.querySelector('.open3');if(o)o.remove();nyUvas2d()}})}
+/* gorro de fiesta en 3D: cono a rayas, ribete y pompón */
+function nyHatMesh(G){const T=THREE,c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.fillStyle='#7b3fc4';g.fillRect(0,0,512,512);
+  g.lineWidth=44;['#c5ec6b','#ffd76a'].forEach((k,j)=>{g.strokeStyle=k;for(let i=-3;i<7;i++){g.beginPath();g.moveTo(i*170.67+j*85,512);g.lineTo(i*170.67+j*85+341.33,0);g.stroke()}});
+  const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.wrapS=T.RepeatWrapping;
+  const H=new T.Group(),gold=new T.MeshStandardMaterial({color:'#ffc933',roughness:.3,metalness:.1});gold.color.convertSRGBToLinear();
+  H.add(new T.Mesh(new T.ConeGeometry(.85,2,56,1,true),new T.MeshStandardMaterial({map:tx,roughness:.3,side:T.DoubleSide})));
+  const br=new T.Mesh(new T.TorusGeometry(.85,.12,20,64),gold);br.rotation.x=Math.PI/2;br.position.y=-1;H.add(br);
+  const pm=new T.Group();pm.position.y=1;for(let i=0;i<26;i++){const y=1-2*(i+.5)/26,q=Math.sqrt(1-y*y),a=i*2.39996,m=new T.Mesh(new T.ConeGeometry(.07,.42,8),gold);m.position.set(Math.cos(a)*q*.2,y*.2,Math.sin(a)*q*.2);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),m.position.clone().normalize());pm.add(m)}H.add(pm);
+  H.rotation.z=-.2;H.rotation.x=.15;G.add(H)}
+/* fuegos artificiales: unas pocas nubes de puntos que se reciclan */
+function nyFireworks(sc){const T=THREE,N=80,C=['#ffd76a','#ff6fa8','#8fe3ff','#c5ec6b','#ffffff','#ff9f5a'],B=[];
+  for(let i=0;i<7;i++){const g=new T.BufferGeometry(),p=new Float32Array(N*3);g.setAttribute('position',new T.BufferAttribute(p,3));
+    const m=new T.PointsMaterial({size:.2,map:dotTex(),color:C[i%6],transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}),o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=-2;sc.add(o);B.push({o,p,v:[],t:-1,at:.05+i*.42})}
+  return(t,w)=>{for(const b of B){
+    if(b.t<0){if(t<b.at)continue;b.t=0;b.x=(Math.random()-.5)*w*.9;b.y=.6+Math.random()*2.4;b.o.material.color.set(C[Math.floor(Math.random()*6)]);b.v=[];
+      for(let k=0;k<N;k++){const y=1-2*(k+.5)/N,q=Math.sqrt(1-y*y),a=k*2.39996,s=1.5+Math.random()*.5;b.v.push(Math.cos(a)*q*s,y*s,Math.sin(a)*q*s)}b.t0=t}
+    const e=t-b.t0,d=(1-Math.exp(-2.2*e))/2.2*1.7;for(let k=0;k<N;k++){b.p[k*3]=b.x+b.v[k*3]*d;b.p[k*3+1]=b.y+b.v[k*3+1]*d-.28*e*e;b.p[k*3+2]=-2+b.v[k*3+2]*d}
+    b.o.geometry.attributes.position.needsUpdate=true;b.o.material.opacity=Math.max(0,1-e/1.9);b.o.material.size=.36*(1-e/2.6);
+    if(e>1.9){b.t=-1;b.at=t+.2+Math.random()*.9}}}}
+function nyUvas3d(){const T=THREE,W12=NYW(nyY());let eaten=nyRec().n||0;
+  const ov=document.createElement('div');ov.className='open3 o3-ny';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Las uvas de Nerito');ov.tabIndex=0;
+  ov.innerHTML=`<div class="ny-ner"></div><div class="o3c"></div><div class="xm3-head"><h2>Las uvas de Nerito</h2><p id="ny-cnt"></p></div>
+  <div class="ny-say" aria-live="polite"></div><button class="xm3-later" data-nyx="close">Luego</button>
+  <div class="o3res">${nyPrizeH('h3')}<div class="o3b"><button data-nyx="wear">${nyWearTxt()}</button><button data-nyx="close">Más tarde</button></div></div>`;
+  document.body.append(ov);ov.focus({preventScroll:true});
+  if(!R3.r){R3.r=new T.WebGLRenderer({antialias:true,alpha:true});R3.r.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.r.outputEncoding=T.sRGBEncoding}
+  const r=R3.r;ov.querySelector('.o3c').append(r.domElement);const ner=ov.querySelector('.ny-ner'),I=NeritoRig.mount(ner,'happy'),say=ov.querySelector('.ny-say'),cnt=ov.querySelector('#ny-cnt');
+  const txt=()=>{cnt.textContent=eaten?`${eaten} de 12`:'Tócalas a tu ritmo. Sin prisa y sin atragantarse.'};txt();
+  say.textContent=eaten?'¿Seguimos por donde íbamos?':'Yo abro la boca. Tú tocas las uvas.';
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,60);cam.position.set(0,0,8);
+  /* hueco libre en pantalla (px) -> centro y escala en la escena, para que nada se pise en móviles bajitos */
+  const hud=ov.querySelector('.xm3-head'),res=ov.querySelector('.o3res'),bz={y:.75,s:.92},pz={y:1.5,s:.95};
+  const fit=()=>{const W=innerWidth,H=innerHeight;r.setSize(W,H,false);cam.aspect=W/H;cam.position.z=W<H?Math.max(8,8*(H/W)*.62):8;cam.updateProjectionMatrix();
+    const u=2*Math.tan(19*Math.PI/180)*cam.position.z/H,put=(o,a,b,h,mid,mx)=>{const free=Math.max(90,b-a);o.s=Math.min(mx,free*u/h,W*u/3.1);o.y=(H/2-(a+b)/2)*u-mid*o.s};
+    put(bz,hud.offsetTop+hud.offsetHeight+6,say.offsetTop-10,4,.3,.95);put(pz,16,H-res.offsetHeight-10,2.9,.1,1)};fit();addEventListener('resize',fit);
+  sc.add(new T.HemisphereLight(0xffffff,0x8a6fb0,.85));const dl=new T.DirectionalLight(0xffffff,.95);dl.position.set(-2,4,5);sc.add(dl);const rl=new T.PointLight(0xe6ff9a,.7,20);rl.position.set(3,-2,3);sc.add(rl);
+  const lin=c=>new T.Color(c).convertSRGBToLinear(),bun=new T.Group();bun.scale.setScalar(.001);sc.add(bun);
+  /* 12 uvas en racimo, de arriba abajo; las de delante se comen primero con el teclado */
+  const POS=[[-1.02,.95,.05],[-.36,1.05,.42],[.36,1.05,.42],[1.02,.95,.05],[0,.95,-.45],[-.7,.3,.3],[0,.34,.68],[.7,.3,.3],[-.36,-.36,.42],[.36,-.36,.42],[0,-.42,-.25],[0,-1.02,.25]];
+  const geo=new T.SphereGeometry(.44,40,28),gs=[],glG=new T.SphereGeometry(.09,14,10),glM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75});
+  POS.forEach(([x,y,z],i)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:lin(['#a6d63f','#b7df55','#98cb36'][i%3]),roughness:.16,metalness:.02,emissive:lin('#4d7a12'),emissiveIntensity:.35}));
+    const gl=new T.Mesh(glG,glM);gl.position.set(-.17,.2,.35);gl.scale.set(1.3,.8,.35);m.add(gl);m.position.set(x,y,z);m.scale.y=1.08;m.userData={i,ph:i*1.7,b:m.position.clone()};bun.add(m);gs.push(m)});
+  {const br=new T.MeshStandardMaterial({color:lin('#8a5a2b'),roughness:.7}),st=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,.9,0),new T.Vector3(.02,1.6,0),new T.Vector3(.22,2.05,0)]),20,.075,10),br);bun.add(st);
+    const S=new T.Shape();S.moveTo(0,0);S.bezierCurveTo(.25,.5,.75,.55,1.15,.15);S.bezierCurveTo(.8,-.3,.35,-.35,0,0);
+    const lf=new T.Mesh(new T.ExtrudeGeometry(S,{depth:.05,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:4,curveSegments:16}),new T.MeshStandardMaterial({color:lin('#4f9a2b'),roughness:.4}));lf.position.set(.05,1.5,.1);lf.rotation.set(.1,-.35,.25);bun.add(lf);const l2=lf.clone();l2.position.set(-.02,1.5,.05);l2.rotation.set(.1,Math.PI+.35,-.2);l2.scale.setScalar(.8);bun.add(l2)}
+  /* si volvió a medias, faltan las que ya se comió */
+  for(let k=0;k<eaten;k++)gs[11-k].visible=false;
+  const left=()=>gs.filter(m=>m.visible&&!m.userData.f);
+  const prize=new T.Group();nyHatMesh(prize);prize.visible=false;sc.add(prize);let fw=null,openT=0,closed=false,drag=0,rot=0,px=null,x0=0,y0=0;
+  const st=performance.now();let last=st;const now=()=>(performance.now()-st)/1000;
+  /* boca de Nerito, en coordenadas de la escena (plano z=2) */
+  const mouth=()=>{const b=ner.getBoundingClientRect(),v=new T.Vector3((b.left+b.width*.475)/innerWidth*2-1,-((b.top+b.height*.6)/innerHeight*2-1),.5).unproject(cam).sub(cam.position);return cam.position.clone().add(v.multiplyScalar((2-cam.position.z)/v.z))};
+  const eat=m=>{if(openT||!m||eaten>=12||now()<.5)return;const u=m.userData;u.f=now();m.updateMatrixWorld();m.getWorldPosition(u.a=new T.Vector3());sc.attach(m);u.s=m.scale.x;u.to=mouth();u.k=eaten;eaten=nyEat();txt();hap();
+    setTimeout(()=>{if(closed)return;NeritoRig.tap(I);say.textContent=W12[u.k];say.classList.remove('pop');void say.offsetWidth;say.classList.add('pop')},520);
+    if(eaten===12)setTimeout(()=>{if(closed)return;openT=now();fw=nyFireworks(sc);prize.visible=true;bun.visible=false;ov.classList.add('opened');hap('success');try{navigator.vibrate&&navigator.vibrate([30,40,80])}catch(e){}},1900)};
+  const ray=new T.Raycaster(),pick=(x,y)=>{const L=left();ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);const h=ray.intersectObjects(L)[0];if(h)return h.object;
+    let b=null,bd=52;for(const m of L){const p=m.getWorldPosition(new T.Vector3()).project(cam),d=Math.hypot((p.x+1)/2*innerWidth-x,(1-p.y)/2*innerHeight-y);if(d<bd){bd=d;b=m}}return b};
+  ov.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;px=x0=e.clientX;y0=e.clientY});
+  ov.addEventListener('pointermove',e=>{if(px===null)return;drag+=(e.clientX-px)*.012;px=e.clientX});
+  ov.addEventListener('pointerup',e=>{if(px===null)return;px=null;if(!openT&&Math.hypot(e.clientX-x0,e.clientY-y0)<12)eat(pick(e.clientX,e.clientY))});
+  ov.addEventListener('pointercancel',()=>{px=null});
+  const done=()=>{if(closed)return;closed=true;removeEventListener('resize',fit);ov.remove();render()};
+  ov.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();eat(left().pop())}else if(e.key==='Escape')done()});
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-nyx]');if(!b)return;hap();done();if(b.dataset.nyx==='wear')nyWear()});
+  const loop=t=>{if(closed||!document.body.contains(r.domElement))return;const e=now(),dt=Math.min((t-last)/1000,.05);last=t;
+    const k=Math.min(e/.6,1),c1=1.70158;bun.scale.setScalar(Math.max(.001,1+(c1+1)*(k-1)**3+c1*(k-1)**2)*bz.s);bun.position.y=bz.y;
+    drag*=.9;rot=(rot+drag*.12)*(px===null?.97:1);bun.rotation.y=rot+Math.sin(e*.8)*.16;bun.rotation.z=Math.sin(e*1.1)*.03;
+    for(const m of gs){const u=m.userData;if(!m.visible)continue;if(!u.f){m.position.y=u.b.y+Math.sin(e*2+u.ph)*.012;continue}
+      const q=(e-u.f)/.6;if(q>=1){m.visible=false;continue}
+      if(q<.2){m.scale.setScalar(u.s*(1+q))}else{const w=(q-.2)/.8,z=w*w;m.position.lerpVectors(u.a,u.to,z);m.position.y+=Math.sin(w*Math.PI)*.35;m.position.z+=Math.sin(w*Math.PI)*.8;m.scale.setScalar(u.s*(1.2-.75*w));m.rotation.z+=dt*7}}
+    if(openT){const oe=e-openT,s=Math.min(oe/.8,1);prize.scale.setScalar(Math.max(.001,1+(c1+1)*(s-1)**3+c1*(s-1)**2)*pz.s);prize.rotation.y=oe*1.1+rot;prize.position.y=pz.y+Math.sin(e*2)*.07;const H=2*Math.tan(19*Math.PI/180)*cam.position.z;fw(oe,H*cam.aspect)}
+    r.render(sc,cam);requestAnimationFrame(loop)};
+  requestAnimationFrame(loop)}
+/* sin 3D o con movimiento reducido: las mismas 12 uvas, en plano */
+function nyUvas2d(){if(document.querySelector('.xmwin'))return;nySeen=true;const W12=NYW(nyY()),n0=nyRec().n||0;
+  const el=document.createElement('div');el.className='xmwin nywin';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Las uvas de Nerito');
+  el.innerHTML=`<div class="xm-in"><h2>Las uvas de Nerito</h2><p id="ny-cnt">${n0?`${n0} de 12`:'Tócalas a tu ritmo. Sin prisa y sin atragantarse.'}</p>
+  <div class="ny-b">${[...Array(12)].map((_,i)=>`<button data-uva aria-label="Uva" ${i>=12-n0?'disabled':''}></button>`).join('')}</div>
+  <img src="nerito.webp" alt="" width="120" height="120"><p class="ny-say2" aria-live="polite">Yo abro la boca. Tú tocas las uvas.</p><button class="xm-later" data-nyx="close">Luego</button></div>`;
+  document.body.append(el);el.tabIndex=-1;el.focus({preventScroll:true});
+  const bye=()=>{el.classList.add('out');setTimeout(()=>{el.remove();render()},240)};
+  el.addEventListener('keydown',e=>{if(e.key==='Escape')bye()});
+  el.addEventListener('click',e=>{const x=e.target.closest('[data-nyx]');if(x){hap();if(x.dataset.nyx==='wear'){el.remove();nyWear()}else bye();return}
+    const b=e.target.closest('[data-uva]');if(!b||b.disabled||(nyRec().n||0)>=12)return;b.disabled=true;hap();const n=nyEat();
+    el.querySelector('#ny-cnt').textContent=`${n} de 12`;el.querySelector('.ny-say2').textContent=W12[n-1];
+    const nx=el.querySelector('[data-uva]:not(:disabled)');if(nx)nx.focus({preventScroll:true});
+    if(n===12)setTimeout(()=>{hap('success');el.querySelector('.xm-in').innerHTML=`<div class="xm-prize">${NYHATSVG}</div>${nyPrizeH('h2')}<button class="xm-btn" data-nyx="wear">${nyWearTxt()}</button><button class="xm-later" data-nyx="close">Más tarde</button>`;el.focus({preventScroll:true})},1500)})}
+
+/* ---------- mi propósito ---------- */
+function nyProp(){if(!nyPropOn()){snack(nyRec().p?'Tu propósito ya está en Planes':'El propósito se elige en enero');return}
+  const y=nyY(),K=[['Ahorrar',`Mi ahorro de ${y}`,600],['Un viaje','Mi viaje',900],['Un colchón','Colchón para imprevistos',1000],['Otra cosa','',0]],w=yearData(y-1),sv=avgSave();
+  let k=0,dl=`${y}-12-31`;
+  open(`<form id="nyf"><div class="ctaxp"><img src="st/rara_super_nerito.webp" alt="" width="104" height="104"><h3>Mi propósito de ${y}</h3><p>${w.n>=10&&w.bal>0?`En ${y-1} te quedaron <b>${f0(w.bal)}</b>. ¿A por qué vamos este año?`:'Elige una meta. Yo te hago la hucha y las cuentas.'}</p></div>
+  <div class="quick ny-k" role="group" aria-label="Tipo de propósito">${K.map((x,i)=>`<button type="button" data-nyk="${i}" aria-pressed="${!i}" class="${i?'':'on'}">${x[0]}</button>`).join('')}</div>
+  <label class="flbl" for="ny-n">Nombre de la hucha</label><input class="field" id="ny-n" maxlength="40" value="${K[0][1]}" placeholder="Por ejemplo, Bici nueva">
+  <label class="flbl" for="ny-a">¿Cuánto quieres juntar?</label><div class="amt" style="margin-top:0"><input id="ny-a" inputmode="decimal" autocomplete="off" value="600" placeholder="0"><span>€</span></div>
+  <span class="flbl">¿Para cuándo?</span><div class="seg" style="margin-bottom:12px">${[['06-30','Junio'],['09-30','Septiembre'],['12-31','Diciembre']].map(([d,l])=>`<label><input type="radio" name="dl" value="${y}-${d}" ${d==='12-31'?'checked':''}><span>${l}</span></label>`).join('')}</div>
+  <div class="ny-calc" id="ny-c" aria-live="polite"></div>
+  <p class="note" id="err" role="alert" style="color:var(--red);min-height:1.4em;margin:0"></p>
+  <button class="btn" type="submit">Crear mi hucha</button><button class="btn ghost" type="button" data-act="close">Ahora no</button></form>`);
+  const fm=$('#nyf'),upd=()=>{const a=numIn($('#ny-a').value||'0'),c=$('#ny-c');if(!(a>0)){c.innerHTML='<b>Pon una cantidad</b><span>y te digo cuánto apartar al mes.</span>';return}
+    const m=Math.ceil(a/nyMonths(dl)),wk=Math.ceil(a/Math.max(1,(pd(dl)-pd(today()))/864e5/7));
+    c.innerHTML=`<b>${f0(m)} al mes</b><span>o unos ${f0(wk)} a la semana. ${sv>0?(m<=sv?`Sueles ahorrar ${f0(sv)} al mes: te da de sobra.`:`Sueles ahorrar ${f0(sv)} al mes, así que toca apretar o dar más plazo.`):'Poco a poco se llena.'}</span>`};upd();
+  $('#ny-a').addEventListener('input',upd);
+  fm.addEventListener('change',e=>{if(e.target.name==='dl'){dl=e.target.value;hap();upd()}});
+  fm.addEventListener('click',e=>{const b=e.target.closest('[data-nyk]');if(!b)return;k=+b.dataset.nyk;fm.querySelectorAll('[data-nyk]').forEach(z=>{z.classList.toggle('on',z===b);z.setAttribute('aria-pressed',z===b)});
+    $('#ny-n').value=K[k][1];$('#ny-a').value=K[k][2]||'';hap();upd();if(!K[k][1])$('#ny-n').focus()});
+  fm.addEventListener('submit',e=>{e.preventDefault();const n=$('#ny-n').value.trim(),t=numIn($('#ny-a').value||'0'),r=nyRec();if(r.p)return;
+    if(!n||!(t>0)){$('#err').textContent='Ponle nombre a la hucha y una cantidad mayor que cero.';return}
+    const g={id:nid(),n,t,s:0,dl,ny:y},m=Math.ceil(t/nyMonths(dl));state.goals.push(g);r.p=g.id;checkAll();save();render();hap('success');
+    open(`<div class="ctaxp"><img src="st/comun_nerito_bailongo.webp" alt="" width="132" height="132"><h3>¡Propósito en marcha!</h3><p>«${esc(n)}» ya está en Planes. Aparta <b>${f0(m)} al mes</b> y llegas a ${f0(t)} en ${MES[+dl.slice(5,7)-1]}.</p>
+    <p class="lbl">${nyWeeks()[nyWk()]?'Esta semana del reto de enero ya la tienes.':`Con la primera aportación empiezas el <b>reto de enero</b>: guarda algo cada semana y gana hasta ${NY.each*4+NY.all} monedas.`}</p>
+    <button class="btn" data-give="${g.id}">Hacer la primera aportación</button><button class="btn ghost" data-act="close">Luego</button></div>`)})}
+
+/* ---------- reto de enero: guardar algo en cualquier hucha cada semana ---------- */
+const nyWk=()=>{const d=today().slice(5,7)==='01'?+today().slice(8):31;return NY.wk.findIndex(([a,b])=>d>=a&&d<=b)};
+const nyWeeks=()=>NY.wk.map(([a,b])=>(state.contrib||[]).filter(c=>c.a>0&&c.d>=`${nyY()}-01-${pad(a)}`&&c.d<=`${nyY()}-01-${pad(b)}`).reduce((s,c)=>s+c.a,0));
+const nyDone=()=>nyWeeks().filter(v=>v>0).length;
+const nyPrize=()=>{const n=nyDone();return n*NY.each+(n===4?NY.all:0)};
+const nyClaimOn=()=>{const m=today().slice(5);return (m==='01-31'||m>='02-01'&&m<='02-07')&&!state.sample&&!nyRec().c&&nyDone()>0};
+const nyRetoOn=()=>!state.sample&&!nyRec().c&&(nyJan()||nyClaimOn());
+function nyRetoBody(){const W=nyWeeks(),k=nyWk(),jan=nyJan();
+  return `<div class="ny-w">${W.map((v,i)=>`<div class="${v>0?'ok':jan&&i===k?'td':i<k||!jan?'ko':''}"><i>${v>0?'✓':i+1}</i><b>${v>0?f0(v):jan&&i===k?'Ahora':i<k||!jan?'Nada':'—'}</b><small>${NY.wk[i][0]}-${NY.wk[i][1]} ene</small></div>`).join('')}</div>
+  <p class="note" style="margin:10px 0 0">Guarda lo que quieras en cualquier hucha una vez por semana. Cada semana son ${NY.each} monedas, y si haces las cuatro, ${NY.all} más. El premio se recoge del 31 de enero al 7 de febrero.</p>`}
+function nyRetoBtns(){const G=state.goals.filter(g=>g.s<g.t),need=nyJan()&&!nyWeeks()[nyWk()];
+  const give=G.length===1?`data-give="${esc(G[0].id)}"`:G.length?'data-ny="pick"':nyPropOn()?'data-ny="prop"':'data-act="newgoal"';
+  return `${need?`<button class="btn" ${give}>${G.length?'Guardar esta semana':'Crear una hucha'}</button>`:''}${nyClaimOn()?`<button class="btn ${need?'ghost':''}" data-ny="claim">Recoger ${nyPrize()} monedas</button>`:''}`}
+function nyRetoCard(){return nyRetoOn()?`<section class="g card" id="nyreto"><div class="h2"><h2>Reto de enero</h2><span class="lbl">${nyDone()} de 4 semanas</span></div>${nyRetoBody()}${nyRetoBtns()}</section>`:''}
+function nyReto(){if(!nyRetoOn()){snack(nyRec().c?'Ya has recogido el premio del reto':'El reto de enero no está abierto');return}
+  open(`<div class="ctaxp"><img src="st/rara_nerito_forzudo.webp" alt="" width="104" height="104"><h3>Reto de enero</h3><p>La cuesta de enero, pero hacia arriba.</p></div>${nyRetoBody()}${nyRetoBtns()}<button class="btn ghost" data-act="close">Cerrar</button>`)}
+function nyPick(){open(`<h3>¿En qué hucha?</h3><div class="g card slist">${state.goals.filter(g=>g.s<g.t).map(g=>`<button class="srow" data-give="${esc(g.id)}"><span class="ci" style="background:#549c2c">${ic('pig')}</span><span><b>${esc(g.n)}</b><small>Faltan ${f0(g.t-g.s)}</small></span>${ic('right')}</button>`).join('')}</div><button class="btn ghost" data-act="close">Cancelar</button>`)}
+function nyClaimReto(){if(!nyClaimOn())return;const n=nyPrize(),all=nyDone()===4;nyRec().c=today();state.coins+=n;checkAll();save();render();hap('success');
+  open(`<div class="ctaxp"><img src="st/${all?'legendaria_rey_nerito':'comun_nerito_guay'}.webp" alt="" width="150" height="150"><h3>${all?'¡Reto completado!':'¡Buen enero!'}</h3><p>${all?'Cuatro semanas de cuatro.':`Has guardado ${nyDone()} de las 4 semanas.`} Te llevas <b>${n} monedas</b>.</p><button class="btn" data-act="close">¡Genial!</button></div>`)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ny]');if(!b)return;hap();const k=b.dataset.ny;
+  if(k==='uvas')nyUvas();else if(k==='reto')nyReto();else if(k==='pick')nyPick();else if(k==='claim')nyClaimReto();
+  else if(k==='prop')setTimeout(nyProp,b.dataset.wa?280:0)});
+/* si la app sigue abierta (o vuelve a primer plano) al cambiar de año, Inicio pasa a enero y salen las uvas sin recargar */
+let nyM=today().slice(0,7);
+const nyHome=()=>{if(tab==='home'&&!document.body.classList.contains('sheet-on'))render()};
+function nyTick(){const m=today().slice(0,7);if(m===nyM)return;if(month===nyM)month=m;nyM=m;nyHome();nyAuto()}
+setInterval(nyTick,15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;nyTick();if(!nyJan())return;nyHome();clearTimeout(nyT);nyT=setTimeout(nyAuto,900)});
 
 const TABS=[['home','Inicio','home'],['list','Movimientos','list'],['add','Añadir','plus'],['goals','Planes','target'],['game','Premios','trophy']];
 function render(){finNorm(state);syncCats();if(budClean())save();
@@ -3129,7 +3336,7 @@ function dayCheck(){if(!state.onb||state.sample)return;let ch=false;const fz=app
   if(betCheck())ch=true;
   const r=monthClose();if(r)ch=true;if(ch){checkAll();save();render()}
   if(r&&r.show){if(pinMode)pendClose=r;else setTimeout(()=>{if(pinMode){pendClose=r;return}closeSheet(r)},fz?2600:400)}}
-function initExtras(){if(!state.onb){onbStep=0;showOnb();return}if(getLock())showLock('unlock');setTimeout(dayCheck,600);xmT=setTimeout(xmAuto,1600)}
+function initExtras(){if(!state.onb){onbStep=0;showOnb();return}if(getLock())showLock('unlock');setTimeout(dayCheck,600);xmT=setTimeout(xmAuto,1600);nyT=setTimeout(nyAuto,1600)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   if(hiddenAt&&getLock()&&!pinMode&&state.onb&&Date.now()-hiddenAt>60000)showLock('unlock');if(hiddenAt)dayCheck()});
 
@@ -3255,5 +3462,5 @@ sync();
 initExtras();
 /* al abrir desde una notificación */
 {const u=new URLSearchParams(location.search);if(u.has('add')||u.has('go')){try{history.replaceState(null,'',location.pathname)}catch(e){}
-  setTimeout(()=>{if(u.get('go')==='stats')openStats();else if(u.get('go')==='xmas')xmAuto();else{const b=document.querySelector('[data-add="out"]');if(b)b.click()}},350)}}
+  setTimeout(()=>{if(u.get('go')==='stats')openStats();else if(u.get('go')==='xmas')xmAuto();else if(u.get('go')==='ny')nyGo();else{const b=document.querySelector('[data-add="out"]');if(b)b.click()}},350)}}
 }
